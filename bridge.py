@@ -49,7 +49,7 @@ def usb():
             else "Connect your phone via USB and enable debugging."
         )
     if len(ready) != 1:
-        raise RuntimeError("Connect just one USB-device.")
+        raise RuntimeError("Connect only one phone via USB.")
     adb = m7.Adb(ready[0])
     info = (
         adb.shell(
@@ -65,7 +65,9 @@ def usb():
     )
     component = resolved.strip().splitlines()[-1] if resolved.strip() else ""
     if not re.fullmatch(re.escape(PACKAGE) + r"/[\w.$]+", component):
-        raise RuntimeError("International client HSR not found in the current profile.")
+        raise RuntimeError(
+            "The international HSR client was not found in the current profile."
+        )
     return adb, component, {"model": info[0], "android": info[1], "api": int(info[2])}
 
 
@@ -120,7 +122,7 @@ class Session:
         self.client = self.handle.connect(timeout=4)
         state = self.ask("status")["power"]
         if not state.get("interactive") or state.get("keyguard_locked") is not False:
-            raise RuntimeError("Unlock the phone and re-start.")
+            raise RuntimeError("Unlock the phone and try again.")
         self.ask("keep_awake", on=True)
         disp = self.ask(
             "create_display", width=1280, height=720, dpi=240, name="HSR Worker"

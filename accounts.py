@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import cv2
 
 from bridge import PACKAGE
+from consent import sdk_status
 from dungeons import FarmView
 from routine import Halt, Plan, Routine
 from screens import MENU, START, WORLD, View
@@ -39,23 +40,6 @@ def other_row(rgb):
     if max(scores) < 0.89 or min(scores) > 0.84:
         return None
     return 497 if scores[0] > scores[1] else 400
-
-
-def sdk_status(session, expected):
-    status = session.ask("status")
-    dog = status.get("watchdog", {})
-    task = dog.get("task") or {}
-    power = status.get("power", {})
-    return (
-        session.display
-        and session.display > 0
-        and dog.get("package") == PACKAGE
-        and dog.get("target_display_id") == task.get("display_id") == session.display
-        and power.get("interactive")
-        and power.get("keyguard_locked") is False
-        and task.get("visible")
-        and dog.get("sdk_window") == task.get("top_activity") == expected
-    )
 
 
 class PairRoutine(Routine):
@@ -152,6 +136,7 @@ class PairRoutine(Routine):
             try:
                 if number == 2:
                     self.switch()
+                    self.active = "Login"
                 self.login()
                 identity = self.account_id()
                 if identity in seen:

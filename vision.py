@@ -166,7 +166,7 @@ def classify(scores):
     def found(key, threshold=0.86):
         return scores.get(key, (0,))[0] >= threshold
 
-    if found("TOS_AGREE_CHECKBOX", 0.75):
+    if found("TOS_AGREE_CHECKBOX", 0.75) or found("HSR_TERMS", 0.94):
         return "Terms • Open it on your phone"
     if found("ITEMS_EN") and (
         found("GET_REWARD") or found("GET_REWARD.2") or found("item_reward")

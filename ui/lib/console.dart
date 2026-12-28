@@ -23,6 +23,24 @@ extension Console on DeskState {
                   'Unlock the phone and allow debugging over USB. Select English text and server Europe. The game screen will appear on this computer.',
                   style: tx(15, color: sub),
                 ),
+                gap(8),
+                StatefulBuilder(
+                  builder: (context, update) => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Accept HSR agreements on next run',
+                      style: tx(15),
+                    ),
+                    subtitle: Text(
+                      'I agree to the current HSR Terms of Service and Privacy Policy for the selected accounts. Allow HSR Worker to accept both during the next automated run only.',
+                      style: tx(13, color: sub),
+                    ),
+                    value: acceptTerms,
+                    onChanged: busy || starting
+                        ? null
+                        : (v) => update(() => acceptTerms = v),
+                  ),
+                ),
                 gap(14),
                 const Divider(color: line),
                 gap(8),
@@ -205,7 +223,7 @@ extension Console on DeskState {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Selected  ${tasks.length} from ${flags.length}',
+                            '${tasks.length} of ${flags.length} selected',
                             style: tx(20, color: gold, weight: FontWeight.bold),
                           ),
                           gap(10),

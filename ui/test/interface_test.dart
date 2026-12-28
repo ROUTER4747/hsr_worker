@@ -12,6 +12,13 @@ void main() {
           .map((v) => Dungeon(v))
           .toList();
   itemLabels = jsonDecode(File('assets/items.json').readAsStringSync());
+  test('only newer stable versions trigger an update', () {
+    expect(newerRelease('v0.10.0', '0.9.9'), isTrue);
+    expect(newerRelease('0.7.1', '0.7.0'), isTrue);
+    for (final tag in ['v0.7.0', '0.6.13', '0.8.0-beta', 'broken']) {
+      expect(newerRelease(tag, '0.7.0'), isFalse);
+    }
+  });
   test('catalog and loot', () {
     expect(catalog.length, 96);
     for (final d in catalog) {
@@ -58,6 +65,22 @@ void main() {
     await t.pumpAndSettle();
     return s;
   }
+
+  testWidgets('agreement permission is optional and expires after one run', (
+    t,
+  ) async {
+    final s = await boot(t, const Size(960, 620));
+    expect(s.acceptTerms, isFalse);
+    s.settings();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Accept HSR agreements on next run'));
+    await t.pumpAndSettle();
+    expect(s.acceptTerms, isTrue);
+    s.send('probe');
+    expect(s.acceptTerms, isTrue);
+    s.send('run');
+    expect(s.acceptTerms, isFalse);
+  });
 
   for (final size in [
     const Size(960, 620),

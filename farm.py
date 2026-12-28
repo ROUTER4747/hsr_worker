@@ -90,7 +90,7 @@ class FarmRoutine(Combat, Routine):
             )
             if self.progress[-1] < 500:
                 text.append(
-                    f"Up to 500 left {500 - self.progress[-1]}. Separate tasks were not carried out."
+                    f"{500 - self.progress[-1]} points short of 500. Complete additional tasks manually."
                 )
         return "\n".join(text)
 

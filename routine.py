@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from bridge import m7
+from consent import accept_notice
 from routes import GUIDE_TABS, LINKS, next_link
 from screens import (
     ACH,
@@ -163,16 +164,17 @@ class Routine:
         if not self.pause.is_set():
             return False
         t = time.monotonic()
-        self.note("Pause · control stopped")
+        self.note("Paused · input suspended")
         while self.pause.is_set():
             self.frame()
             self.stop.wait(0.14)
         self.paused_seconds += time.monotonic() - t
-        self.note("Keep going · screen-check")
+        self.note("Resumed · verifying screen")
         return True
 
     def wait(self, *expected, timeout=9, when=None):
         end = self.clock() + timeout
+        accepted = False
         prev = None
         last = "no fresh frame"
         while self.clock() < end:
@@ -182,9 +184,14 @@ class Routine:
             if a is not None:
                 last = a.page
                 if last == TERMS:
-                    raise Halt("Check the Terms of Service on the phone")
+                    if accepted or START not in expected:
+                        raise Halt("Review the Terms of Service on the phone")
+                    accept_notice(self)
+                    accepted = True
+                    prev = None
+                    continue
                 if last == SERVER and prev == SERVER:
-                    raise Halt("server Europe not confirmed")
+                    raise Halt("Could not verify the Europe server")
                 if last in expected and (when is None or when(a)):
                     if last == prev and not self.pause.is_set():
                         self.check()
@@ -201,9 +208,9 @@ class Routine:
 
     def tap(self, a, target, label, *, reward=False, before_input=None, hold_ms=0):
         if reward and not self.plan.collect:
-            raise Halt("In check mode, the collection is turned off")
+            raise Halt("Claiming rewards is disabled in check mode")
         if self.count >= self.tap_limit:
-            raise Halt("Limits to action reached")
+            raise Halt("Action limit reached")
         self.check()
         pt = target(a)
         if not pt:
@@ -228,7 +235,7 @@ class Routine:
         self.check()
         if self.pause.is_set():
             self.pending = ""
-            raise Halt("Pause before pressing · undone")
+            raise Halt("Paused before tap · action cancelled")
         if before_input is not None:
             before_input()
             self.check()
@@ -273,7 +280,7 @@ class Routine:
                 supplied = True
                 b = self.wait(JADE, RECEIPT, WORLD, timeout=14)
                 if b.page == WORLD:
-                    raise Halt("There was no confirmation of subscription")
+                    raise Halt("Could not verify the Express Supply Pass reward")
                 self.set("Claimed", "Express Supply Pass")
                 self.pending = ""
                 if b.page == RECEIPT:
@@ -297,7 +304,7 @@ class Routine:
                     *[p for p in (START, TAP, WORLD, SUPPLY, JADE) if p != a.page],
                     timeout=85,
                 )
-        raise Halt("Entrance unconfirmed")
+        raise Halt("Login not confirmed")
 
     def navigate(self, *goals, optional_pass=False):
         a = self.wait(*LINKS)
@@ -586,7 +593,7 @@ class Routine:
             if result.pass_claim() is False:
                 self.pending = ""
                 return result, "The button’s gone · extradition not confirmed"
-            raise Halt("Not confirmed in the pass")
+            raise Halt("Could not verify the Nameless Honor screen")
         return self.wait(page), "Missed · button not confirmed"
 
     def battle_pass(self):

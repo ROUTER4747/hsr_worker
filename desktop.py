@@ -233,7 +233,7 @@ class Desktop(SessionWorker):
             age=age,
         )
 
-    def run_plan(self, plan):
+    def run_plan(self, plan, accept_terms=False):
         if self.busy or (self.live and self.stop.is_set()):
             raise Halt("Session busy")
         if isinstance(plan, FarmPlan) and plan.collect:
@@ -244,7 +244,7 @@ class Desktop(SessionWorker):
                     book.usage(book.bound(), game_day()) if book.bound() else Usage()
                 )
                 if not schedule(plan.config, usage, 300, 0):
-                    raise Halt("Check the daily limits and the rest of the attempts")
+                    raise Halt("Check the daily limits and remaining runs")
         self.last_plan = plan
         self.last_job = self.final_frame = None
         self.transitions.clear()
@@ -259,7 +259,7 @@ class Desktop(SessionWorker):
         if plan:
             self.busy = self.auto = True
             self.farming = isinstance(plan, FarmPlan) and plan.collect
-            self.pending.put(("routine", (plan,)))
+            self.pending.put(("routine", (plan, True) if accept_terms else (plan,)))
         self.state()
         emit("started")
 
@@ -328,13 +328,13 @@ class Desktop(SessionWorker):
             plan = WeeklyPlan(mode=d["mode"], action=d["action"])
             if plan.action == "resume" and not self.live:
                 raise Halt("Open the game session to continue")
-            self.run_plan(plan)
+            self.run_plan(plan, d.get("acceptTerms") is True)
         elif op in ("save", "run"):
             cfg = config(d["config"]) if "config" in d else None
             if cfg:
                 cfg.save(self.home / ("quick-farm.json" if cfg.quick else "farm.json"))
             if op == "run":
-                self.run_plan(make_plan(d, cfg))
+                self.run_plan(make_plan(d, cfg), d.get("acceptTerms") is True)
             else:
                 emit("saved")
         elif op == "manual" and not self.live:

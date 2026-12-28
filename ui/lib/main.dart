@@ -151,6 +151,7 @@ class DeskState extends State<Desk> {
       stage = '';
   Json? lastTeam;
   String? file;
+  bool acceptTerms = false;
   bool live = false,
       busy = false,
       auto = false,
@@ -274,7 +275,11 @@ class DeskState extends State<Desk> {
   }
 
   void send(String op, [Json? args]) {
-    process?.stdin.writeln(jsonEncode({'op': op, ...?args}));
+    final authorize = acceptTerms && (op == 'run' || op == 'weekly');
+    if (authorize) acceptTerms = false;
+    process?.stdin.writeln(
+      jsonEncode({'op': op, ...?args, if (authorize) 'acceptTerms': true}),
+    );
   }
 
   void notify(String text) {
@@ -433,6 +438,8 @@ class DeskState extends State<Desk> {
           if (!live) 'The game will restart on a virtual display.',
           if (both)
             'Run on the current Europe profile, then sign in to the other saved account. The game stays on the second profile.',
+          if (!hand && acceptTerms)
+            'HSR Worker may accept the current Terms of Service and Privacy Policy for the selected accounts during this run.',
           if (!hand)
             collect
                 ? 'Claim selected free rewards without spending power.'

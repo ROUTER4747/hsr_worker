@@ -18,7 +18,7 @@ def message(error):
     if isinstance(error, m7.DeviceError):
         return f"Android • {error.code}"
     if isinstance(error, (ConnectionError, OSError)):
-        return "Connection lost USB and unlock."
+        return "Connection lost. Check the USB cable and unlock the phone."
     if (
         isinstance(error, RuntimeError)
         and str(error)
@@ -46,9 +46,13 @@ class SessionWorker:
         def push(s, view=None):
             rgb = s.read() if view is None else view.rgb
             scores = measure(rgb) if view is None else view.s
+            # Keep masked account labels out of the desktop preview and exports.
+            image = Image.fromarray(rgb)
+            if scores.get("AC_LOGO", (0,))[0] >= 0.88:
+                ImageDraw.Draw(image).rectangle((380, 250, 904, 580), fill="#101621")
             self.latest = (
                 time.monotonic(),
-                Image.fromarray(rgb),
+                image,
                 classify(scores),
                 describe(scores) if view is None else view.page,
                 s.seq,
@@ -117,6 +121,7 @@ class SessionWorker:
                                 lambda v: push(s, v),
                                 **options,
                             )
+                            job.accept_terms = len(args) > 1 and args[1] is True
                             self.last_job = job
                             if isinstance(job, WeeklyRoutine):
                                 job.monitor.roster_signal = lambda team: send(
