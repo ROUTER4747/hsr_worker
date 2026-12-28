@@ -47,7 +47,7 @@ class Economy(unittest.TestCase):
         job.wait = Mock(return_value=a)
         job.clock = Mock(side_effect=iter(i * 0.5 for i in range(100)))
         self.assertFalse(job.run())
-        self.assertIn("Повтор отключён", job.problem)
+        self.assertIn("Repeat is off", job.problem)
         self.assertEqual(job.match.purchases, 0)
         self.assertEqual(job.s.input.call_count, 1)
         with tempfile.TemporaryDirectory() as d:
@@ -146,7 +146,7 @@ class Recovery(unittest.TestCase):
 
     def test_cycle(self):
         monitor = Monitor()
-        state = Observation("Подготовка", "2-3", 44)
+        state = Observation("Preparation", "2-3", 44)
         a, b = Move("a", kind="hide"), Move("b", kind="shop")
         for step in (a, b, a, b, a):
             monitor.sent(state, step)

@@ -1,270 +1,203 @@
 {
   "Stellar Jade": {
-    "icon": "item1",
-    "ru": "Звёздный нефрит"
+    "icon": "item1"
   },
   "Credit": {
-    "icon": "item2",
-    "ru": "Кредиты"
+    "icon": "item2"
   },
   "Oneiric Shard": {
-    "icon": "item3",
-    "ru": "Сущность древних снов"
+    "icon": "item3"
   },
   "Trailblaze Power": {
-    "icon": "item11",
-    "ru": "Энергия Освоения"
+    "icon": "item11"
   },
   "Trailblaze EXP": {
-    "icon": "item22",
-    "ru": "Опыт Освоения"
+    "icon": "item22"
   },
   "Star Rail Pass": {
-    "icon": "item101",
-    "ru": "Звёздный пропуск"
+    "icon": "item101"
   },
   "Star Rail Special Pass": {
-    "icon": "item102",
-    "ru": "Особый звёздный пропуск"
+    "icon": "item102"
   },
   "Adventure Log": {
-    "icon": "item212",
-    "ru": "Журнал приключений"
+    "icon": "item212"
   },
   "Traveler's Guide": {
-    "icon": "item213",
-    "ru": "Путеводитель путешественника"
+    "icon": "item213"
   },
   "Condensed Aether": {
-    "icon": "item222",
-    "ru": "Конденсированный эфир"
+    "icon": "item222"
   },
   "Refined Aether": {
-    "icon": "item223",
-    "ru": "Очищенный эфир"
+    "icon": "item223"
   },
   "Lost Lightdust": {
-    "icon": "item231",
-    "ru": "Потерянная пыль света"
+    "icon": "item231"
   },
   "Lost Gold Fragment": {
-    "icon": "item232",
-    "ru": "Утраченные золотые частицы"
+    "icon": "item232"
   },
   "Lost Crystal": {
-    "icon": "item233",
-    "ru": "Утраченный кристалл"
+    "icon": "item233"
   },
   "Worldbreaker Blade": {
-    "icon": "item110113",
-    "ru": "Всеразрушающий клинок"
+    "icon": "item110113"
   },
   "Arrow of the Starchaser": {
-    "icon": "item110123",
-    "ru": "Стрела охотника за звёздами"
+    "icon": "item110123"
   },
   "Key of Wisdom": {
-    "icon": "item110133",
-    "ru": "Ключ к мудрости"
+    "icon": "item110133"
   },
   "Safeguard of Amber": {
-    "icon": "item110143",
-    "ru": "Страж янтаря"
+    "icon": "item110143"
   },
   "Obsidian of Obsession": {
-    "icon": "item110153",
-    "ru": "Обсидиан одержимости"
+    "icon": "item110153"
   },
   "Stellaris Symphony": {
-    "icon": "item110163",
-    "ru": "Симфония созвездий"
+    "icon": "item110163"
   },
   "Flower of Eternity": {
-    "icon": "item110173",
-    "ru": "Цветок вечности"
+    "icon": "item110173"
   },
   "Moon Rage Fang": {
-    "icon": "item110183",
-    "ru": "Клыки лунного озверения"
+    "icon": "item110183"
   },
   "Countertemporal Shot": {
-    "icon": "item110193",
-    "ru": "Выстрел против часовой"
+    "icon": "item110193"
   },
   "Exquisite Colored Draft": {
-    "icon": "item110203",
-    "ru": "Мастерский цветной набросок"
+    "icon": "item110203"
   },
   "Divine Amber": {
-    "icon": "item110213",
-    "ru": "Божественный янтарь"
+    "icon": "item110213"
   },
   "Heaven Incinerator": {
-    "icon": "item110223",
-    "ru": "Небесный крематор"
+    "icon": "item110223"
   },
   "Heavenly Melody": {
-    "icon": "item110233",
-    "ru": "Небесная мелодия"
+    "icon": "item110233"
   },
   "Myriad Fruit": {
-    "icon": "item110243",
-    "ru": "Плод многообразия"
+    "icon": "item110243"
   },
   "Flower of Ālaya": {
-    "icon": "item110253",
-    "ru": "Бутон сознания"
+    "icon": "item110253"
   },
   "The Fluffy Collector's Edition": {
-    "icon": "item110263",
-    "ru": "Коллекционное собрание «Пушистого скитальца»"
+    "icon": "item110263"
   },
   "Lance of Retribution": {
-    "icon": "item110273",
-    "ru": "Копьё возмездия"
+    "icon": "item110273"
   },
   "Omnicolor, Fool's Own": {
-    "icon": "item110283",
-    "ru": "Мириады оттенков: Судьба в руках Недотёпы"
+    "icon": "item110283"
   },
   "Cosmic Sandpit": {
-    "icon": "item110293",
-    "ru": "Космическая диорама"
+    "icon": "item110293"
   },
   "Heart of Phagousa": {
-    "icon": "item110313",
-    "ru": "Сердце Фагусы"
+    "icon": "item110313"
   },
   "Broken Teeth of Iron Wolf": {
-    "icon": "item110401",
-    "ru": "Сломанные зубы железного волка"
+    "icon": "item110401"
   },
   "Endotherm Chitin": {
-    "icon": "item110402",
-    "ru": "Эндотермический хитин"
+    "icon": "item110402"
   },
   "Horn of Snow": {
-    "icon": "item110403",
-    "ru": "Снежный рог"
+    "icon": "item110403"
   },
   "Lightning Crown of the Past Shadow": {
-    "icon": "item110404",
-    "ru": "Электрическая корона тени прошлого"
+    "icon": "item110404"
   },
   "Storm Eye": {
-    "icon": "item110405",
-    "ru": "Глаз бури"
+    "icon": "item110405"
   },
   "Void Cast Iron": {
-    "icon": "item110406",
-    "ru": "Чугун пустоты"
+    "icon": "item110406"
   },
   "Golden Crown of the Past Shadow": {
-    "icon": "item110407",
-    "ru": "Золотая корона тени прошлого"
+    "icon": "item110407"
   },
   "Netherworld Token": {
-    "icon": "item110411",
-    "ru": "Призрачный пропуск"
+    "icon": "item110411"
   },
   "Searing Steel Blade": {
-    "icon": "item110412",
-    "ru": "Раскалённое лезвие"
+    "icon": "item110412"
   },
   "Gelid Chitin": {
-    "icon": "item110413",
-    "ru": "Гелидный хитин"
+    "icon": "item110413"
   },
   "Shape Shifter's Lightning Staff": {
-    "icon": "item110414",
-    "ru": "Электрический посох оборотня"
+    "icon": "item110414"
   },
   "Ascendant Debris": {
-    "icon": "item110415",
-    "ru": "Прах вознёсшейся"
+    "icon": "item110415"
   },
   "Nail of the Ape": {
-    "icon": "item110416",
-    "ru": "Обезьяний шип"
+    "icon": "item110416"
   },
   "Suppressing Edict": {
-    "icon": "item110417",
-    "ru": "Усмиряющий талисман"
+    "icon": "item110417"
   },
   "IPC Work Permit": {
-    "icon": "item110421",
-    "ru": "Разрешение на работу КММ"
+    "icon": "item110421"
   },
   "Raging Heart": {
-    "icon": "item110422",
-    "ru": "Пылающее сердце"
+    "icon": "item110422"
   },
   "Dream Fridge": {
-    "icon": "item110423",
-    "ru": "Холодильник грёз"
+    "icon": "item110423"
   },
   "Nail of the Beast Coffin": {
-    "icon": "item110424",
-    "ru": "Гвоздь звериного гроба"
+    "icon": "item110424"
   },
   "A Glass of the Besotted Era": {
-    "icon": "item110425",
-    "ru": "Бокал пьяных времён"
+    "icon": "item110425"
   },
   "Dream Flamer": {
-    "icon": "item110426",
-    "ru": "Огнемёт грёз"
+    "icon": "item110426"
   },
   "Chordal Mirage": {
-    "icon": "item110427",
-    "ru": "Аккордный мираж"
+    "icon": "item110427"
   },
   "Invasive Clot": {
-    "icon": "item110431",
-    "ru": "Агрессивный сгусток"
+    "icon": "item110431"
   },
   "Radiant Prominence": {
-    "icon": "item110432",
-    "ru": "Ослепительный протуберанец"
+    "icon": "item110432"
   },
   "Sea Siren's Torn Fin": {
-    "icon": "item110433",
-    "ru": "Рваный плавник сирены"
+    "icon": "item110433"
   },
   "Thunder Strum": {
-    "icon": "item110434",
-    "ru": "Громовое бренчание"
+    "icon": "item110434"
   },
   "Charred Bud of Twilight": {
-    "icon": "item110435",
-    "ru": "Сумеречный бутон"
+    "icon": "item110435"
   },
   "Darkveil Moonlight": {
-    "icon": "item110436",
-    "ru": "Тусклый лунный блеск"
+    "icon": "item110436"
   },
   "Harbinger of Strife": {
-    "icon": "item110437",
-    "ru": "Предвестник раздора"
+    "icon": "item110437"
   },
   "Sneering Harlequin": {
-    "icon": "item110443",
-    "ru": "Ухмылка шута"
+    "icon": "item110443"
   },
   "Tatters of Thought": {
-    "icon": "item114011",
-    "ru": "Кусочки мыслей"
+    "icon": "item114011"
   },
   "Fear-Stomped Flesh": {
-    "icon": "item115001",
-    "ru": "Раздавленная страхом плоть"
+    "icon": "item115001"
   },
   "Ethereal Omen": {
-    "icon": "item115011",
-    "ru": "Зловещее предзнаменование"
+    "icon": "item115011"
   },
   "Whimsy Wax": {
-    "icon": "item116001",
-    "ru": "Мелок детства"
+    "icon": "item116001"
   }
 }

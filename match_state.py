@@ -34,20 +34,20 @@ class Observation:
     def read(cls, v):
         h = v.has
         if h("boxSelect", "boxDetails"):
-            return cls("Выбор награды")
+            return cls("Choosing a reward")
         if h("benchSell"):
-            return cls("Карточка")
+            return cls("Card")
         if h("shortTeam") or h("chimera") or h("shifu") or h("armor"):
-            return cls("Выбор")
+            return cls("Choice")
         if v.currency_combat():
-            return cls("Бой")
+            return cls("Fight")
         if h("won") or h("lost") or h("resultsOver"):
-            return cls("Итоги")
+            return cls("Results")
         shop = h("hide") and v.shop_visible
         board = v.shop_board if shop else v.field if h("prep", "store") else None
         if not board:
             return cls(v.page)
-        phase = "Магазин" if shop else "Переполнение" if v.overflowing else "Подготовка"
+        phase = "Shop" if shop else "Overflow" if v.overflowing else "Preparation"
         return cls(
             phase,
             board.stage,
@@ -68,17 +68,17 @@ class Observation:
     def line(self):
         values = [self.stage, self.phase]
         if self.focus:
-            values.append(f"Цель {self.focus} ({self.position})")
+            values.append(f"Target {self.focus} ({self.position})")
         if self.level is not None:
-            values.append(f"Ур. {self.level}")
+            values.append(f"Lv. {self.level}")
         if self.capacity:
-            values.append(f"Поле {self.used}/{self.capacity}")
+            values.append(f"Field {self.used}/{self.capacity}")
         if self.spare is not None:
-            values.append(f"Запас {self.spare}/9")
+            values.append(f"Bench {self.spare}/9")
         if self.gold is not None:
-            values.append(f"{self.gold} мон.")
+            values.append(f"{self.gold} coins.")
         if self.drops:
-            values.append("Есть сферы")
+            values.append("There are spheres")
         return "  ·  ".join(x for x in values if x)
 
 
@@ -94,7 +94,7 @@ class Pending:
         if s.kind == "xp":
             level, gold, xp = s.key
             return (
-                after.phase in ("Подготовка", "Переполнение")
+                after.phase in ("Preparation", "Overflow")
                 and after.gold == gold - s.price
                 and (
                     after.level == level + 1
@@ -108,11 +108,11 @@ class Pending:
             )
         if s.kind == "sellReserve":
             return (
-                after.phase == "Подготовка"
+                after.phase == "Preparation"
                 and s.balance is not None
                 and after.gold == s.balance + s.key[-1]
             )
-        if after.phase != "Магазин":
+        if after.phase != "Shop":
             return False
         if s.kind == "recruit":
             gold, col, cost = s.key
@@ -151,16 +151,12 @@ class Monitor:
 
     def observe(self, v, step):
         state = v.observation
-        if (
-            self.roster_signal
-            and state.phase in ("Подготовка", "Переполнение")
-            and step
-        ):
+        if self.roster_signal and state.phase in ("Preparation", "Overflow") and step:
             team = v.roster.display()
             if team != self.last_team:
                 self.roster_signal(team)
                 self.last_team = team
-        label = step.description if step else "Ожидание"
+        label = step.description if step else "Waiting"
         if (state, label) != self.last:
             self.last = state, label
             self.history.append(
@@ -170,7 +166,7 @@ class Monitor:
                     "markers": [k for k in v.w if v.has(k)],
                 }
             )
-            line = state.line() if state.phase != "Не определён" else ""
+            line = state.line() if state.phase != "Unknown" else ""
             if self.match_signal and line != self.last_line:
                 self.match_signal(line)
                 self.last_line = line
@@ -223,7 +219,7 @@ class Monitor:
                     self.decisions.clear()
                     return True
                 raise Halt(
-                    f"Повтор переходов без прогресса · {step.description}. Последняя команда отменена."
+                    f"Repeat transitions without progress · {step.description}. Last team canceled."
                 )
         return False
 

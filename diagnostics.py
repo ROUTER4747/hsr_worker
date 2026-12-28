@@ -42,7 +42,7 @@ PRIVATE = re.compile(
 
 def clean(data):
     if isinstance(data, str):
-        return PRIVATE.sub("[скрыто]", data)
+        return PRIVATE.sub("[redacted]", data)
     if isinstance(data, (tuple, list)):
         return [clean(v) for v in data]
     if isinstance(data, dict):
@@ -67,7 +67,7 @@ def export(app):
     now = datetime.now().astimezone()
     job = app.last_job
     data = {
-        "version": "0.6.5",
+        "version": "0.7.0",
         "created": now.isoformat(timespec="seconds"),
         "macOS": platform.mac_ver()[0],
         "arch": platform.machine(),
@@ -112,7 +112,7 @@ def export(app):
         }
         if (
             (scene in SAFE or title in SAFE)
-            and scene in SAFE | {"Не определён"}
+            and scene in SAFE | {"Unknown"}
             and img.size == (1280, 720)
         ):
             buf = io.BytesIO()

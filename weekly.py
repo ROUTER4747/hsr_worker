@@ -20,14 +20,16 @@ from vision import GUIDE, load_templates, measure
 ROGUE = load_templates(True)
 
 MODES = {
-    "currency": "Валютные войны",
-    "divergent": "Расходящаяся вселенная",
-    "simulated": "Виртуальная вселенная",
+    "currency": "Currency Wars",
+    "divergent": "Divergent Universe",
+    "simulated": "Simulated Universe",
 }
 BASE = Path(__file__).parent / "calibration"
 PATTERNS = {
     k: (cv2.imread(str(BASE / ("wk_" + k + ".png")), 0), search, area)
-    for k, (area, search) in json.loads((BASE / "weekly.json").read_text()).items()
+    for k, (area, search) in json.loads(
+        (BASE / "weekly.json").read_text(encoding="utf-8")
+    ).items()
 }
 
 
@@ -47,7 +49,7 @@ class WeeklyPlan(Plan):
             or self.tasks
             or self.close
         ):
-            raise ValueError("Недопустимый сценарий режима")
+            raise ValueError("Invalid mode settings")
 
 
 class WeeklyView(CurrencyView, FarmView):
@@ -122,7 +124,7 @@ class WeeklyView(CurrencyView, FarmView):
         h = self.has
         if mode == "simulated" and h("domain", "mapicon", "exit"):
             if h("enemy_lv"):
-                return Move("Вступаю в бой", 1065, 547)
+                return Move("Coming in", 1065, 547)
             # Fixed minimap. Only walk if an enemy is within the forward cone.
             im = self.rgb[53:198, 44:189].astype(int)
             r, g, b = im.transpose(2, 0, 1)
@@ -139,7 +141,7 @@ class WeeklyView(CurrencyView, FarmView):
                     and 6 < x < 64
                     and abs(y - 73) < 12
                 ):
-                    return Move("Приближаюсь · бой", 246, 560, (246, 405), 1.25)
+                    return Move("Approaching · fight", 246, 560, (246, 405), 1.25)
         if not any(h(k) for k in ("characters", "path", "bonus", "bless")):
             return
         src = measure(self.rgb, ROGUE)
@@ -150,36 +152,36 @@ class WeeklyView(CurrencyView, FarmView):
                     for x in (559, 646, 733, 822)
                 ):
                     return Move(
-                        "Выберите отряд из четырёх персонажей вручную и нажмите «Продолжить»"
+                        "Select a squad of four characters manually and click Continue”"
                     )
-                return Move("Запуск мира 9", 1050, 651)
+                return Move("Starting world 9", 1050, 651)
             if h("path", "hunt") and src["PAGE_ROGUE_PATH"][0] > 0.79:
-                return Move("Путь Охоты", 871, 375)
+                return Move("The Hunt", 871, 375)
             if (
                 h("path", "huntok")
                 and src["CHECK_THE_HUNT"][0] > 0.89
                 and src["CONFIRM_PATH"][0] > 0.9
                 and self.light(1188, 651)
             ):
-                return Move("Подтверждаю Охоту", 1095, 654)
+                return Move("Confirm The Hunt", 1095, 654)
             if h("bonus", "gift"):
                 if h("giftok") and self.light(747, 650):
-                    return Move("Принимаю бонус", 640, 650)
-                return Move("Бонус · благословение", 972, 320)
+                    return Move("I accept the bonus", 640, 650)
+                return Move("Bonus · blessing", 972, 320)
         if h("bless", "resonance", "huntlabel") and src["COSMIC_FRAGMENT"][0] > 0.9:
             if h("blessok") and self.light(1190, 650):
-                return Move("Подтверждаю резонанс", 1095, 650)
-            return Move("Резонанс Охоты", 640, 320)
+                return Move("Confirmed resonance", 1095, 650)
+            return Move("Path Resonance • The Hunt", 640, 320)
         if (
             h("bless", "reset")
             and src["COSMIC_FRAGMENT"][0] > 0.9
             and src["BOTTOM_WHITE_BAR"][0] > 0.66
         ):
             if h("blessok") and self.light(1190, 650):
-                return Move("Подтверждаю благословение", 1095, 650)
+                return Move("Affirmation of blessing", 1095, 650)
             if h("huntlabel"):
-                return Move("Благословение Охоты", self.w["huntlabel"][1][0], 320)
-            return Move("Благословение в центре", 640, 320)
+                return Move("The Hunt blessing", self.w["huntlabel"][1][0], 320)
+            return Move("Blessing in the center", 640, 320)
 
     def decide(self, plan, match=None):
         mode = plan.mode
@@ -190,11 +192,11 @@ class WeeklyView(CurrencyView, FarmView):
                 return Move(match.outcome)
             return self.currency(opening, match)
         if h("rewards", "close"):
-            return Move("Закрываю таблицу очков", 1191, 194, anchor="close")
+            return Move("Closing the points table", 1191, 194, anchor="close")
         if h("points") and (h("cwname") or h("duname")):
-            return Move("Обновление очков", 646, 574)
+            return Move("Update of points", 646, 574)
         if h("updated", "blank"):
-            return Move("Обновление вселенной", 640, 617, anchor="blank")
+            return Move("Renewal of the universe", 640, 617, anchor="blank")
         if (
             (
                 h("cosmic")
@@ -208,43 +210,43 @@ class WeeklyView(CurrencyView, FarmView):
         ):
             if mode == "currency":
                 if h("currency", "locked"):
-                    return Move("Режим закрыт на этом аккаунте")
+                    return Move("The mode is closed on this account")
                 if h("currency", "ascending", "go"):
-                    return Move("Вход в Валютные войны", 1040, 616, anchor="go")
+                    return Move("Entrance to Currency Wars", 1040, 616, anchor="go")
                 if h("du"):
-                    return Move("Раздел Валютных войн", 235, 213)
+                    return Move("Section of Currency Wars", 235, 213)
             else:
                 if h("currency"):
-                    return Move("Раздел вселенных", 275, 311)
+                    return Move("Universes", 275, 311)
                 if h("du", "classic"):
                     if mode == "simulated":
-                        return Move("Вход в Виртуальную вселенную", 518, 234)
+                        return Move("Enter Simulated Universe", 518, 234)
                     if h("go"):
                         return Move(
-                            "Вход в Расходящуюся вселенную", 1040, 616, anchor="go"
+                            "Entrance to the Divergent Universe", 1040, 616, anchor="go"
                         )
             return
         if self.page in (GUIDE, INDEX, DAILY) and h("tab"):
-            return Move("Еженедельные режимы", 366, 111, anchor="tab")
+            return Move("Weekly modes", 366, 111, anchor="tab")
         if mode == "currency":
             return self.currency(opening, match or Match(), plan.action == "resume")
         if mode == "simulated":
             if h("sim", "ability"):
                 if opening:
-                    return Move("Виртуальная вселенная открыта")
+                    return Move("Simulated Universe open")
                 if h("nine"):
-                    return Move("Мир 9", 898, 370)
+                    return Move("World 9", 898, 370)
             if not opening and h("sim", "four", "download"):
-                return Move("Загрузка персонажей", 1040, 654)
+                return Move("Download characters", 1040, 654)
         if mode == "divergent":
             if h("duname", "dustart"):
                 return (
-                    Move("Расходящаяся вселенная открыта")
+                    Move("The divergent universe is open")
                     if opening
-                    else Move("Выбор экстраполяции", 1005, 642)
+                    else Move("Choosing extrapolation", 1005, 642)
                 )
             if not opening and h("cycle", "ordinary"):
-                return Move("Циклическая экстраполяция", 341, 409)
+                return Move("Cyclical Extrapolation", 341, 409)
             if (
                 not opening
                 and h("week", "five", "threshold", "duready")
@@ -253,11 +255,11 @@ class WeeklyView(CurrencyView, FarmView):
                     for x in (636, 713, 790, 868)
                 )
             ):
-                return Move("Циклическая экстраполяция · V", 1080, 644)
+                return Move("Cyclical Extrapolation · V", 1080, 644)
         if not opening and (step := self.universe(mode)):
             return step
         if not opening and self.page == FIGHT and self.auto is False:
-            return Move("Включаю автобой", 1148, 40, kind="auto")
+            return Move("Enabling auto-battle", 1148, 40, kind="auto")
 
 
 class WeeklyRoutine(Routine):
@@ -292,23 +294,23 @@ class WeeklyRoutine(Routine):
                 previous = signature
             else:
                 previous = None
-                if view and self.monitor.last != (view.observation, "Ожидание"):
+                if view and self.monitor.last != (view.observation, "Waiting"):
                     self.monitor.observe(view, None)
                     self.monitor.capture(view)
             self.stop.wait(0.16)
         raise Halt(
-            f"Не подтверждено · {pending.step.description}. Проверьте баланс. Повтор отключён."
+            f"Not confirmed · {pending.step.description}. Check the balance. Repeat is off."
         )
 
     def summary(self):
         return "\n".join(
             [
-                f"HSR Worker 0.6.5 · {self.started:%d.%m.%Y %H:%M}",
+                f"HSR Worker 0.7.0 · {self.started:%d.%m.%Y %H:%M}",
                 MODES[self.plan.mode],
                 *(self.match.report() if self.match else []),
                 *self.steps,
                 self.problem
-                or ("Управление передано игроку" if not self.steps else ""),
+                or ("Control transferred to the player" if not self.steps else ""),
             ]
         )
 
@@ -319,7 +321,7 @@ class WeeklyRoutine(Routine):
             self.tap_limit = 220
         self.note(MODES[self.plan.mode])
         if self.match and self.plan.action != "open":
-            self.note("0.6.5 · один матч A0 · без повтора")
+            self.note("0.7.0 · match-up A0 · no repeat")
         try:
             if self.plan.action != "resume":
                 a = self.frame()
@@ -336,7 +338,7 @@ class WeeklyRoutine(Routine):
             self.note(self.problem)
             return False
         except Exception:
-            self.problem = "Сеанс прерван"
+            self.problem = "Session interrupted"
             raise
 
     def verify_deployment(self, step):
@@ -365,15 +367,13 @@ class WeeklyRoutine(Routine):
                     and self.s.age + 1000 * (time.monotonic() - started) < 600
                 ):
                     if attempt or self.count >= self.tap_limit:
-                        self.note(
-                            f"{step.stage} · перенос не засчитан · ищу другой вариант"
-                        )
+                        self.note(f"{step.stage} · miss · I’m looking for another way")
                         self.match.moves.add(
                             (step.stage, step.kind, (step.x, step.y), step.end)
                         )
                         return False
                     self.check()
-                    self.note("Поле не изменилось · повторяю перенос медленнее")
+                    self.note("The field hasn’t changed · repeat the transfer")
                     self.s.drag((step.x, step.y), step.end, 0.85, self.stop)
                     self.count += 1
                     self.stop.wait(1.35)
@@ -401,7 +401,7 @@ class WeeklyRoutine(Routine):
                 stable = 0
             self.stop.wait(0.15)
         raise Halt(
-            f"{step.stage} · не удалось подтвердить выход {step.key[0]} на поле. Проверьте состав."
+            f"{step.stage} · failed to confirm the exit {step.key[0]} In the field, check the lineup."
         )
 
     def play(self):
@@ -421,7 +421,7 @@ class WeeklyRoutine(Routine):
             step = a.decide(self.plan, self.match) if a else None
             if self.match and a:
                 state = self.monitor.observe(a, step)
-                if state.phase in ("Подготовка", "Переполнение") and step:
+                if state.phase in ("Preparation", "Overflow") and step:
                     self.match.record_team(a.roster)
                 if (step and step != last) or (
                     not step
@@ -441,7 +441,7 @@ class WeeklyRoutine(Routine):
                 if self.match:
                     fight_start = fight_start or last_fight
                     if last_fight - fight_start > 600:
-                        raise Halt("Бой длится более 10 минут. Проверьте автобой.")
+                        raise Halt("The fight lasts longer 10 Check auto-battle.")
             if (
                 last
                 and last.kind == "loot"
@@ -449,12 +449,12 @@ class WeeklyRoutine(Routine):
                 and step.kind != "loot"
                 and a.field
             ):
-                status = "сферы собраны"
+                status = "Orbs collected"
                 if a.drops:
                     status = (
-                        "часть сфер осталась"
+                        "part of the spheres remained"
                         if a.field.has_bench_space
-                        else "запас полон, часть сфер осталась"
+                        else "Bench full, some orbs remain"
                     )
                 if not self.steps[-1].endswith(status):
                     self.steps.append(f"{last.stage} · {status}")
@@ -466,7 +466,7 @@ class WeeklyRoutine(Routine):
                 and a.field
                 and a.field.stage == last.stage
             ):
-                status = f"{last.stage} · на поле {a.field.used}/{a.field.capacity}"
+                status = f"{last.stage} · deployed {a.field.used}/{a.field.capacity}"
                 if self.steps[-1] != status:
                     self.steps.append(status)
             if step and step.kind in ("victory", "loss", "fight", "finish"):
@@ -476,7 +476,7 @@ class WeeklyRoutine(Routine):
             ):
                 if self.match and self.match.outcome:
                     raise Halt(
-                        self.match.outcome + " · проверьте последнюю страницу итогов"
+                        self.match.outcome + " · Check the last page of the results"
                     )
                 if (
                     a
@@ -486,29 +486,27 @@ class WeeklyRoutine(Routine):
                     and a.field.used < a.field.capacity
                 ):
                     raise Halt(
-                        f"{a.field.stage} · состав {a.field.used}/{a.field.capacity} · не найден подходящий герой для свободного места."
+                        f"{a.field.stage} · lineup {a.field.used}/{a.field.capacity} · Not a suitable hero for free space."
                     )
                 if a and self.match and (a.overflowing or self.match.sale_check):
-                    raise Halt(
-                        "Переполнение запаса · не удалось безопасно освободить место. Проверьте запас вручную."
-                    )
+                    raise Halt("Bench full · I couldn’t safely vacate the space.")
                 if a and self.match and a.has("hide"):
-                    stage = a.shop_board.stage if a.shop_board else "этап не распознан"
+                    stage = a.shop_board.stage if a.shop_board else "stage unrecognized"
                     raise Halt(
-                        f"Магазин · {stage} · не подтверждён переход. Проверьте карты и нажмите «Продолжить»."
+                        f"Shop · {stage} · You’ve not confirmed the transition. Check the maps and press ’Continue.’”."
                     )
                 if last and last == step:
                     raise Halt(
-                        f"Экран не изменился · {last.description}. Автоповтор отключён."
+                        f"The screen hasn’t changed · {last.description}. Automatic recovery disabled."
                     )
                 raise Halt(
-                    "Нужен ручной шаг. Проверьте экран игры и нажмите «Продолжить» в режимах."
+                    "You need a manual step. Check the game screen and press Continue in modes."
                 )
             retry = bool(step and step == last and not step.end)
             if retry and step.anchor and self.clock() - changed >= 2.5:
                 if retries >= 2:
                     raise Halt(
-                        f"Экран не изменился · {step.label} · два повтора. Проверьте игру."
+                        f"The screen hasn’t changed · {step.label} · Two replays, check the game."
                     )
             elif not step or retry:
                 self.stop.wait(0.26)
@@ -525,9 +523,7 @@ class WeeklyRoutine(Routine):
                 ):
                     continue
                 if self.match and self.match.active and not self.match.outcome:
-                    raise Halt(
-                        "Возврат в меню без подтверждения результата. Повтор отключён."
-                    )
+                    raise Halt("Returned to the menu without a result. Repeat is off.")
                 self.steps.append(step.label)
                 self.note(step.label)
                 return
@@ -535,26 +531,26 @@ class WeeklyRoutine(Routine):
                 if step.duration == 1.25:
                     walks += 1
                     if walks > 4:
-                        raise Halt("Проведите отряд к следующему противнику вручную")
+                        raise Halt("Take the squad to the next opponent by hand")
                 elif step == last and step.duration != 0.25:
-                    raise Halt("Расстановка не изменилась. Проверьте поле вручную.")
+                    raise Halt("The placement hasn’t changed.")
                 if step.duration == 0.25:
                     rank_steps += 1
                     if rank_steps > 18:
-                        raise Halt("Выберите A0 вручную")
+                        raise Halt("Choose A0 manually")
             if step.label in (
-                "Выбор формата",
-                "Выбор экстраполяции",
-                "Мир 9",
+                "Selection of format",
+                "Choosing extrapolation",
+                "World 9",
             ) and self.steps.count(step.label):
-                raise Halt("Возврат в меню режима. Повторный запуск отключён")
+                raise Halt("Return to the mode menu. Re-start disabled")
             if self.match and not retry:
                 if self.monitor.cycle(state, step):
                     self.match.visited.add(state.stage)
-                    self.note("Повтор входа в магазин · продолжаю без покупок")
+                    self.note("Re-entry into the store · go on without shopping")
                     continue
                 if step.kind == "sellReserve" and step.balance is None:
-                    raise Halt("Баланс перед продажей не распознан")
+                    raise Halt("The balance before the sale is not recognized")
             try:
                 if step.end:
                     b = self.wait(a.page, timeout=4)
@@ -584,14 +580,14 @@ class WeeklyRoutine(Routine):
                         lambda v, step=step: v.target(step, self.plan, self.match),
                         step.description
                         if not retry
-                        else f"{step.description} · повтор {retries + 1}/2",
+                        else f"{step.description} · repeat {retries + 1}/2",
                         hold_ms=200 if step.kind == "box" else 100 if retry else 0,
                     )
             except TargetChanged:
                 continue
             if retry:
                 retries += 1
-                self.steps.append(f"{step.description} · повтор {retries}/2")
+                self.steps.append(f"{step.description} · repeat {retries}/2")
                 changed = self.clock()
                 continue
             if self.match:
@@ -607,13 +603,13 @@ class WeeklyRoutine(Routine):
             if self.match:
                 self.match.commit(step)
                 if step.kind in ("victory", "loss") or step.label in (
-                    "Применяю стратегию",
-                    "Переход между планами",
-                    "Получаю снабжение",
+                    "Applying strategy",
+                    "Transition between plans",
+                    "Getting supplies",
                 ):
                     self.stop.wait(2.4)
                 if step.kind in ("shop", "box", "boxChoice"):
                     self.stop.wait(0.68)
             last = step
             changed = self.clock()
-        raise Halt("Лимит сеанса. Для продолжения проверьте игру.")
+        raise Halt("Session limit. To continue, check the game.")

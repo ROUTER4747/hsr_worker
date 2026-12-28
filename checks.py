@@ -18,15 +18,13 @@ def verify(s, expected, stop, timeout=6):
             previous = -1
         stop.wait(0.09)
     raise RuntimeError(
-        "Проверка остановлена"
-        if stop.is_set()
-        else "Не подтверждён экран «" + expected + "»"
+        "Check stopped" if stop.is_set() else "Screen not confirmed “" + expected + "”"
     )
 
 
 def tour(s, stop, report=print, rounds=5):
     if not 1 <= rounds <= 5:
-        raise ValueError("Допустимо от 1 до 5 циклов.")
+        raise ValueError("Permissible 1 up to 5 cycle.")
     current = WORLD
     for i in range(rounds * 2):
         scores = verify(s, current, stop, timeout=3)

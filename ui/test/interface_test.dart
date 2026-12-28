@@ -24,7 +24,7 @@ void main() {
           78,
           71,
         ]);
-        expect(x['ru'], isNotEmpty);
+        expect(x['en'], isNotEmpty);
       }
     }
   });
@@ -66,13 +66,13 @@ void main() {
   ]) {
     testWidgets('panels $size', (t) async {
       final s = await boot(t, size);
-      expect(find.text('По 40 за прохождение'), findsOneWidget);
+      expect(find.text('Cost 40 per run'), findsOneWidget);
       expect(s.canPay, isTrue);
-      expect(find.text('Сохранить лог'), findsOneWidget);
-      expect(find.textContaining('Нужно 40'), findsNothing);
-      await t.tap(find.text('По количеству'));
+      expect(find.text('Save log'), findsOneWidget);
+      expect(find.textContaining('Need 40'), findsNothing);
+      await t.tap(find.text('Set runs'));
       await t.pumpAndSettle();
-      expect(find.text('До 1 × 40 = 40'), findsOneWidget);
+      expect(find.text('Up to 1 × 40 = 40'), findsOneWidget);
       for (final i in [1, 4, 2, 3, 0]) {
         if (i == 3) {
           s.receive({
@@ -83,19 +83,19 @@ void main() {
             'event': 'report',
             'file': '2026-12-13_19-48-56_948402.txt',
             'text':
-                'Итоги\nВход  —  В игре\nТренировка · Stellar Jade × 40, Credit × 100',
+                'Results\nEntrance - In Play\nDaily Training · Stellar Jade × 40, Credit × 100',
           });
         }
         s.go(i);
         await t.pumpAndSettle();
       }
-      await t.tap(find.text('Очередь и лимиты'));
+      await t.tap(find.text('Queue & limits'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Добавить цель'));
+      await t.tap(find.text('Add target'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Отмена'));
+      await t.tap(find.text('Cancel'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Быстрый фарм'));
+      await t.tap(find.text('Quick farm'));
       await t.pumpAndSettle();
       s.receive({
         'event': 'state',
@@ -111,12 +111,12 @@ void main() {
       s.go(2);
       await t.pumpAndSettle();
       const line =
-          '2-3  ·  Магазин  ·  Ур. 6  ·  Поле 6/6  ·  Запас 2/9  ·  74 мон.';
+          '2-3  ·  Shop  ·  Lv. 6  ·  Field 6/6  ·  Bench 2/9  ·  74 coins.';
       s.receive({'event': 'match', 'text': line});
       await t.pumpAndSettle();
       expect(find.text(line), findsOneWidget);
-      expect(find.text('Пауза'), findsOneWidget);
-      expect(find.text('Остановить после серии'), findsOneWidget);
+      expect(find.text('Pause'), findsOneWidget);
+      expect(find.text('Stop after batch'), findsOneWidget);
     });
   }
   testWidgets('Recognized party and bench on a compact screen', (t) async {
@@ -127,7 +127,7 @@ void main() {
       'team': {
         'stage': '2-5',
         'focus': 'Firefly',
-        'position': 'в запасе',
+        'position': 'on bench',
         'front': ['TheHerta', 'Fugue', 'Boothill', 'Robin'],
         'back': ['Rappa', 'BlackSwan', 'Sparxie', 'AventurineWaveflair'],
         'bench': [
@@ -145,15 +145,15 @@ void main() {
     s.receive({
       'event': 'match',
       'text':
-          '2-5  ·  Подготовка  ·  Цель Firefly (в запасе)  ·  Ур. 8  ·  Поле 8/8  ·  Запас 8/9  ·  47 мон.',
+          '2-5  ·  Preparation  ·  Target Firefly (on bench)  ·  Lv. 8  ·  Field 8/8  ·  Bench 8/9  ·  47 coins.',
     });
     await t.pumpAndSettle();
-    await t.tap(find.text('Состав'));
+    await t.tap(find.text('Lineup'));
     await t.pumpAndSettle();
-    expect(find.text('Приоритет  ·  Firefly (в запасе)'), findsOneWidget);
+    expect(find.text('Priority  ·  Firefly (on bench)'), findsOneWidget);
     expect(find.text('Fugue'), findsOneWidget);
-    expect(find.text('Запас'), findsOneWidget);
-    await t.tap(find.text('Закрыть'));
+    expect(find.text('Bench'), findsOneWidget);
+    await t.tap(find.text('Close'));
     await t.pumpAndSettle();
     s.receive({'event': 'started'});
     await t.pumpAndSettle();
@@ -161,7 +161,7 @@ void main() {
   });
   testWidgets('Ornaments and weekly modes in compact window', (t) async {
     final s = await boot(t, const Size(960, 620));
-    await t.tap(find.text("Планарки"));
+    await t.tap(find.text("Ornaments"));
     await t.pumpAndSettle();
     expect(s.kind, 'ornament');
     await t.enterText(find.byType(EditableText), 'dramatis');
@@ -172,14 +172,14 @@ void main() {
     expect(s.quick['id'], 370);
     expect(s.quick['mode'], 'all');
     expect(s.canPay, isTrue);
-    await t.tap(find.text('Режимы').first);
+    await t.tap(find.text('Modes').first);
     await t.pumpAndSettle();
     for (final mode in activities) {
       await t.tap(find.text(mode.$2).first);
       await t.pumpAndSettle();
       expect(activities[s.weeklyIndex].$1, mode.$1);
     }
-    expect(find.text('Продолжить'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
     expect(s.quick['id'], 370);
   });
 
@@ -187,33 +187,33 @@ void main() {
     final semantics = t.ensureSemantics();
     final s = await boot(t, const Size(960, 620));
     s.go(2);
-    for (final value in ['Вход', 'Валютные войны', 'Еженедельные режимы']) {
+    for (final value in ['Login', 'Currency Wars', 'Weekly modes']) {
       s.receive({'event': 'stage', 'text': value});
       await t.pump();
       expect(find.byType(EditableText), findsNothing);
     }
-    expect(find.textContaining('Еженедельные режимы'), findsWidgets);
+    expect(find.textContaining('Weekly modes'), findsWidgets);
     semantics.dispose();
   });
-  testWidgets('Russian and English search', (t) async {
+  testWidgets('English search', (t) async {
     final s = await boot(t, const Size(1150, 720));
-    await t.enterText(find.byType(EditableText), 'актер');
+    await t.enterText(find.byType(EditableText), 'actor');
     await t.pumpAndSettle();
     expect(find.text('Path of Insight'), findsNothing);
     await t.enterText(find.byType(EditableText), 'diviner');
     await t.pumpAndSettle();
-    expect(find.text('Выбери цель'), findsOneWidget);
+    expect(find.text('Pick a target'), findsOneWidget);
     await t.tap(find.text('Path of Possession').first);
     await t.pumpAndSettle();
     expect(s.quick['id'], 1215);
-    await t.tap(find.text('Следы'));
+    await t.tap(find.text('Traces'));
     await t.pumpAndSettle();
     expect(s.target, isNull);
   });
   testWidgets('offline and unresolved expense block paid run', (t) async {
     final s = await boot(t, const Size(960, 620));
     expect(s.canPay, isTrue);
-    s.receive({'event': 'usb', 'error': 'Нет USB'});
+    s.receive({'event': 'usb', 'error': 'No USB'});
     expect(s.available, isFalse);
     await t.pumpAndSettle();
     s.receive({'event': 'usb', 'model': 'SM-S938B', 'android': '17'});

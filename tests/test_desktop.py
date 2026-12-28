@@ -110,7 +110,7 @@ class DesktopTests(unittest.TestCase):
             time.monotonic(),
             Image.new("RGB", (1280, 720)),
             WORLD,
-            "Мир",
+            "World",
             7,
             20,
         )
@@ -135,12 +135,12 @@ class DesktopTests(unittest.TestCase):
     def test_archive(self):
         reports = self.home / "Reports"
         reports.mkdir()
-        (reports / "1.txt").write_text("Тест")
+        (reports / "1.txt").write_text("Test")
         (reports / "link.txt").symlink_to(reports / "1.txt")
         self.app.reports()
         self.assertEqual(list(self.app.paths), ["1.txt"])
         self.app.command({"op": "read", "file": "1.txt"})
-        self.output.assert_called_with("report", text="Тест", file="1.txt")
+        self.output.assert_called_with("report", text="Test", file="1.txt")
 
     def test_catalog_matches_game(self):
         ui = Path(__file__).resolve().parents[1] / "ui/assets"
@@ -155,7 +155,7 @@ class DesktopTests(unittest.TestCase):
     def test_close_releases_display(self):
         s = Mock()
         s.info = {"model": "demo", "android": "17"}
-        s.read.side_effect = RuntimeError("Остановлено")
+        s.read.side_effect = RuntimeError("Stopped")
         with patch("session_worker.Session") as factory:
             factory.return_value.__enter__.return_value = s
             self.app.worker()

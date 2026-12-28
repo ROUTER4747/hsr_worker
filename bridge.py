@@ -44,12 +44,12 @@ def usb():
     ]
     if not ready:
         raise RuntimeError(
-            "Разблокируйте телефон и подтвердите отладку по USB."
+            "Unlock the phone and authorize debugging over USB."
             if lines
-            else "Подключите телефон по USB и включите отладку."
+            else "Connect your phone via USB and enable debugging."
         )
     if len(ready) != 1:
-        raise RuntimeError("Оставьте подключённым одно USB-устройство.")
+        raise RuntimeError("Connect just one USB-device.")
     adb = m7.Adb(ready[0])
     info = (
         adb.shell(
@@ -59,13 +59,13 @@ def usb():
         .splitlines()
     )
     if int(info[2]) < 29:
-        raise RuntimeError("Нужен Android 10 или новее.")
+        raise RuntimeError("Requires Android 10 or newer.")
     resolved = adb.shell(
         f"cmd package resolve-activity --brief --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER {PACKAGE}"
     )
     component = resolved.strip().splitlines()[-1] if resolved.strip() else ""
     if not re.fullmatch(re.escape(PACKAGE) + r"/[\w.$]+", component):
-        raise RuntimeError("Международный клиент HSR не найден в текущем профиле.")
+        raise RuntimeError("International client HSR not found in the current profile.")
     return adb, component, {"model": info[0], "android": info[1], "api": int(info[2])}
 
 
@@ -101,16 +101,16 @@ class Session:
     def open(self, launch=True, stop=None):
         def check_stopped():
             if stop and stop.is_set():
-                raise RuntimeError("Остановлено пользователем")
+                raise RuntimeError("Stopped by user")
 
         check_stopped()
         self.adb, component, self.info = usb()
         jar = ROOT / "service.jar"
         if (
             hashlib.sha256(jar.read_bytes()).hexdigest()
-            != (ROOT / "service.sha256").read_text().split()[0]
+            != (ROOT / "service.sha256").read_text(encoding="utf-8").split()[0]
         ):
-            raise RuntimeError("Неверная контрольная сумма службы.")
+            raise RuntimeError("Incorrect service checksum.")
         # Keep adjacent runs independent. Do not replace an existing M7A instance.
         m7.REMOTE_JAR = self.remote + ".jar"
         m7.REMOTE_LOG = self.remote + ".log"
@@ -120,13 +120,13 @@ class Session:
         self.client = self.handle.connect(timeout=4)
         state = self.ask("status")["power"]
         if not state.get("interactive") or state.get("keyguard_locked") is not False:
-            raise RuntimeError("Разблокируйте телефон и повторите запуск.")
+            raise RuntimeError("Unlock the phone and re-start.")
         self.ask("keep_awake", on=True)
         disp = self.ask(
             "create_display", width=1280, height=720, dpi=240, name="HSR Worker"
         )
         if disp["display_id"] <= 0 or (disp["width"], disp["height"]) != SIZE:
-            raise RuntimeError("Изолированный экран не создан.")
+            raise RuntimeError("Isolated screen not created.")
         self.display = disp["display_id"]
         if launch:
             check_stopped()
@@ -162,7 +162,7 @@ class Session:
             or (h["width"], h["height"]) != SIZE
             or len(p) != 1280 * 720 * 3
         ):
-            raise RuntimeError("Кадр не соответствует дисплею игры.")
+            raise RuntimeError("The frame does not match the game’s display.")
         self.seq = h["seq"]
         self.age = h["age_ms"]
         return np.frombuffer(p, dtype=np.uint8).reshape((720, 1280, 3))
@@ -174,7 +174,7 @@ class Session:
             or finger not in (0, 1)
             or not (0 <= x < 1280 and 0 <= y < 720)
         ):
-            raise ValueError("Недопустимый дисплей или координаты")
+            raise ValueError("Inadmissible display or coordinates")
         if action not in ("tap", "down", "move", "up"):
             raise ValueError(action)
         if action in ("tap", "down"):
@@ -183,13 +183,11 @@ class Session:
                 not playable(st, self.display)
                 or not 0 <= st["frame"].get("age_ms", -1) <= 1250
             ):
-                raise RuntimeError(
-                    "Нет свежего кадра, игра вне дисплея или телефон заблокирован."
-                )
+                raise RuntimeError("No fresh shot, play off-display or phone locked.")
         if action in ("move", "up") and finger not in self.held:
-            raise ValueError("Нет активного касания")
+            raise ValueError("No active touch")
         if action in ("tap", "down") and finger in self.held:
-            raise ValueError("Касание уже активно")
+            raise ValueError("Touching is active")
         args = {
             "display_id": self.display,
             "x": int(x),
@@ -205,7 +203,7 @@ class Session:
             if action == "up":
                 self.held.discard(finger)
         if not out.get("delivered") or out["display_id"] != self.display:
-            raise RuntimeError("Android не подтвердил касание.")
+            raise RuntimeError("Android failed to confirm the touch.")
         if action != "move":
             self.recent_inputs.append(
                 {

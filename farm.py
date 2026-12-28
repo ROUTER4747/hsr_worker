@@ -47,47 +47,50 @@ class FarmRoutine(Combat, Routine):
         self.account = None
         self.guide_identity = None
         self.inside_guide = False
-        self.results[TASKS["daily"]] = "Не проверено"
-        self.results[TASKS["energy"]] = "Не проверено"
+        self.results[TASKS["daily"]] = "Not checked"
+        self.results[TASKS["energy"]] = "Not checked"
 
     def summary(self):
         text = super().summary().splitlines()
         cfg = self.plan.config
-        text[0] = f"HSR Worker 0.6.5   ·   {self.started:%d.%m.%Y %H:%M}   ·   " + (
-            "Проверка плана" if not self.plan.collect else MODES[cfg.mode]
+        text[0] = f"HSR Worker 0.7.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   " + (
+            "Verification of the plan" if not self.plan.collect else MODES[cfg.mode]
         )
         text.extend(
             [
                 "",
-                f"Игровой день Europe · {self.day}",
+                f"Game day Europe · {self.day}",
                 (
-                    "Обычная энергия на момент запуска · максимальная сложность"
+                    "Regular energy at launch time · maximum difficulty"
                     if cfg.quick
-                    else f"Лимит сеанса {cfg.session} · дня {cfg.day} · оставить {cfg.keep}"
+                    else f"Session limit {cfg.session} · daily {cfg.day} · keep {cfg.keep}"
                 ),
             ]
         )
         if self.quoted:
-            text.extend(["", "Расчёт до запуска", self.quoted.description()])
+            text.extend(["", "Calculation before launch", self.quoted.description()])
         text.extend(
             [
                 "",
-                "Результаты",
+                "Results",
                 *self.details,
-                f"Подтверждённый расход · {self.actual} обычной энергии",
+                f"Confirmed expenditure · {self.actual} regular power",
             ]
         )
         if self.key:
-            text.append(
-                "Остался резерв. Перед новым запуском проверьте его в плане фарма."
-            )
+            text.append("Review the reservation before restarting.")
         if self.progress:
             text.extend(
-                ["", "Тренировка · " + " → ".join(map(str, self.progress)) + " / 500"]
+                [
+                    "",
+                    "Daily Training · "
+                    + " → ".join(map(str, self.progress))
+                    + " / 500",
+                ]
             )
             if self.progress[-1] < 500:
                 text.append(
-                    f"До 500 осталось {500 - self.progress[-1]}. Отдельные задания не выполнялись."
+                    f"Up to 500 left {500 - self.progress[-1]}. Separate tasks were not carried out."
                 )
         return "\n".join(text)
 
@@ -96,14 +99,14 @@ class FarmRoutine(Combat, Routine):
         uid = a.account
         self.wait(WORLD, when=lambda v: v.account == uid, timeout=5)
         if self.account and uid != self.account:
-            raise Halt("Изменился профиль игры")
+            raise Halt("The game profile has changed")
         return uid
 
     def verify_guide_identity(self):
         before = self.paused_seconds
         uid = self.profile()
         if before != self.paused_seconds or uid != self.account:
-            raise Halt("Не удалось подтвердить профиль перед входом в путеводитель")
+            raise Halt("Failed to confirm profile before entering guidebook")
         self.guide_identity = (uid, before)
         self.inside_guide = False
 
@@ -117,7 +120,7 @@ class FarmRoutine(Combat, Routine):
 
     def verify_clock(self):
         if not self.clock_sample:
-            raise Halt("Не подтверждён таймер обновления Europe")
+            raise Halt("Update timer not confirmed Europe")
         left, then = self.clock_sample
         remaining = left - (time.monotonic() - then) / 60
         if (
@@ -126,7 +129,7 @@ class FarmRoutine(Combat, Routine):
             or remaining < 36
         ):
             raise Halt(
-                "Сброс дня близко или таймер игры расходится с Europe. Новый бой запрещён"
+                "Resetting the day close or the game timer diverges from Europe. New fight is forbidden"
             )
 
     def training(self):
@@ -136,11 +139,11 @@ class FarmRoutine(Combat, Routine):
             DAILY, when=lambda v: v.activity == a.activity and v.stages == a.stages
         )
         if self.activity is not None and a.activity < self.activity:
-            raise Halt("Шкала тренировки уменьшилась. Проверьте игровой день")
+            raise Halt("The training scale has decreased. Check the game day")
         self.activity = a.activity
         if not self.progress or self.progress[-1] != self.activity:
             self.progress.append(self.activity)
-        self.details.append("Тренировка · " + self.results[self.active])
+        self.details.append("Daily Training · " + self.results[self.active])
         for title, (current, total) in a.training_counts.items():
             self.details.append(f"  {title} · {current}/{total}")
         left = a.reset_minutes
@@ -163,12 +166,12 @@ class FarmRoutine(Combat, Routine):
         if self.book.bound() in (None, self.account):
             self.book.remember_balance(self.account, b.balance)
         self.set(
-            f"{self.first_balance} → {b.balance}/300 · резерв {self.initial_reserve} → {b.reserve_balance}"
+            f"{self.first_balance} → {b.balance}/300 · reserve {self.initial_reserve} → {b.reserve_balance}"
         )
         if self.plan.collect and (
             b.reserve_balance is None or b.reserve_balance != self.initial_reserve
         ):
-            raise Halt("Резервная энергия не подтверждена или изменилась")
+            raise Halt("Reserve energy not confirmed or changed")
         return b.balance
 
     def inspect_targets(self):
@@ -178,17 +181,17 @@ class FarmRoutine(Combat, Routine):
             self.active = t.dungeon.name
             a = self.locate(t)
             if t.dungeon.kind == "ornament":
-                text = f"{t.dungeon.label} · V · 40 за попытку · погружатели {a.immersifiers} · пресет {t.team:02d}"
+                text = f"{t.dungeon.label} · V · 40 per run · Immersifiers {a.immersifiers} · preset {t.team:02d}"
                 self.details.append(text)
                 self.note(text)
                 self.back_from_prep(a)
                 continue
             result = (
-                f"{t.dungeon.label} · сложность {ROMAN[a.difficulty]} · цена {a.price} · пополнение "
-                + {True: "включено", False: "отключено", None: "неизвестно"}[a.refill]
+                f"{t.dungeon.label} · difficulty {ROMAN[a.difficulty]} · price {a.price} · replenishment "
+                + {True: "included", False: "disconnected", None: "unknown"}[a.refill]
             )
             if a.difficulty != t.difficulty:
-                result += f" · перед боем будет выбрана {ROMAN[t.difficulty]}"
+                result += f" · before the fight will be chosen {ROMAN[t.difficulty]}"
             if (
                 a.attempts == 1
                 and a.price == t.dungeon.price
@@ -207,27 +210,27 @@ class FarmRoutine(Combat, Routine):
                         and v.balance >= v.price
                         else None
                     ),
-                    "Просмотр отряда без запуска",
+                    "Viewing the squad without launching",
                 )
                 a = self.wait(TEAM, when=lambda v: bool(v.team))
-                result += f" · выбран отряд {a.team:02d}"
+                result += f" · team {a.team:02d}"
                 if a.team != t.team:
-                    result += f" · в плане {t.team:02d}"
+                    result += f" · ornaments {t.team:02d}"
             else:
-                result += " · отряд не проверен"
+                result += " · squad untested"
             self.details.append(result)
             self.note(result)
             self.back_from_prep(a)
 
     def run_farm(self):
         cfg = self.plan.config
-        self.active = "Вход"
+        self.active = "Login"
         self.login()
         if self.plan.collect and not (
             self.verified_europe or getattr(self.s, "europe_verified", False)
         ):
             raise Halt(
-                "Нужен новый вход с подтверждением Europe. Завершите сеанс и откройте план заново"
+                "Sign in again and verify Europe. End the session and open the plan again"
             )
         if self.verified_europe:
             self.s.europe_verified = True
@@ -235,15 +238,15 @@ class FarmRoutine(Combat, Routine):
         self.identified = True
         if self.plan.collect:
             if self.book.bound() not in (None, self.account):
-                raise Halt("Сменился аккаунт. Проверьте привязку в плане фарма")
+                raise Halt("Changed your account, check the link in the farming plan")
             if self.book.pending():
-                raise Halt("Проверьте резерв в плане фарма перед повтором")
+                raise Halt("Check the reserve in the farming plan before repeating")
         self.details.append(
-            "Учтено до сеанса · "
+            "Spent before session · "
             + str(self.book.usage(self.account, self.day).spent)
-            + " энергии"
+            + " power"
         )
-        for k in ("assign", "mail", "support", "calendar"):
+        for k in ("assign", "mail", "support", "achievements", "calendar"):
             if k in self.plan.tasks:
                 self.active = TASKS[k]
                 getattr(self, k)()
@@ -254,25 +257,25 @@ class FarmRoutine(Combat, Routine):
         self.training()
         balance = self.read_balance()
         q = self.quoted = self.book.quote(cfg, self.account, balance, self.activity)
-        self.active = "План фарма"
+        self.active = "Farming plan"
         if not self.plan.collect:
             if self.book.pending():
                 self.details.append(
-                    "Есть незавершённый бой. Новый запуск заблокирован."
+                    "There’s an unfinished battle. New launch is blocked."
                 )
             if self.book.bound() not in (None, self.account):
-                self.details.append("Аккаунт не совпадает с привязкой")
+                self.details.append("The account does not match the binding")
             self.inspect_targets()
             self.home()
-            self.set("Проверено без запуска боёв", "План фарма")
+            self.set("Checked without a fight", "Farming plan")
             return
         if not q.batches:
             self.set(
-                "Уже 500/500"
+                "Already 500/500"
                 if cfg.mode == "daily" and self.activity == 500
-                else f"Для одного прохождения требуется {cfg.targets[0].dungeon.price} энергии, доступно {balance}"
+                else f"One pass is required {cfg.targets[0].dungeon.price} energy available {balance}"
                 if cfg.quick
-                else "Нет разрешённых серий при текущих лимитах и балансе"
+                else "No allowed series with current limits and balance"
             )
         else:
             self.verify_clock()
@@ -280,23 +283,21 @@ class FarmRoutine(Combat, Routine):
             if q.config != cfg or q.total > min(
                 cfg.session, cfg.day, balance - cfg.keep
             ):
-                raise Halt("Расчёт расходится с запущенным планом")
-            self.note(f"Выполняю план · до {q.total} обычной энергии")
+                raise Halt("The calculation differs from the running plan")
+            self.note(f"Running plan · up to {q.total} regular power")
             self.approved = q
             for i, batch in enumerate(q.batches, 1):
                 if self.after_batch and self.after_batch.is_set():
-                    self.details.append("Остановлено после серии по команде")
+                    self.details.append("Stopped after a series on command")
                     break
                 if cfg.mode == "daily" and self.activity == 500:
-                    self.details.append(
-                        "500/500 подтверждено. Остаток очереди пропущен"
-                    )
+                    self.details.append("500/500 The rest of the queue has been missed")
                     break
                 self.verify_clock()
-                self.active = f"Серия {i}"
+                self.active = f"Batch {i}"
                 t = batch.target
                 self.note(
-                    f"Серия {i}/{len(q.batches)} · {t.dungeon.label} · {batch.cost} энергии"
+                    f"Batch {i}/{len(q.batches)} · {t.dungeon.label} · {batch.cost} power"
                 )
                 self.start_batch(q, batch)
                 a = self.observe(batch.count)
@@ -308,14 +309,14 @@ class FarmRoutine(Combat, Routine):
                 self.pending = ""
                 self.actual += batch.cost
                 self.details.append(
-                    f"Подтверждено · {t.label} · × {batch.count} · {batch.cost} энергии · остаток {balance}"
+                    f"Confirmed · {t.label} · × {batch.count} · {batch.cost} power · remainder {balance}"
                 )
                 if recovered:
                     self.details.append(
-                        f"Баланс с учётом восстановления · +{recovered} энергии за время серии"
+                        f"Balance with recovery · +{recovered} power during this batch"
                     )
                 self.training()
-            self.set(f"Подтверждено {self.actual} из {q.total} энергии", "План фарма")
+            self.set(f"Confirmed {self.actual} from {q.total} power", "Farming plan")
         if "pass" in self.plan.tasks:
             self.active = TASKS["pass"]
             self.battle_pass()
@@ -326,12 +327,12 @@ class FarmRoutine(Combat, Routine):
             with exclusive(self.folder), Ledger(self.folder) as book:
                 self.book = book
                 self.run_farm()
-            self.note("Сеанс завершён · вернулись в мир")
+            self.note("Session complete · come back")
             return True
         except Halt as e:
             self.problem = str(e)
-            self.note("Остановка · " + self.problem)
+            self.note("Stopped · " + self.problem)
             return False
         except Exception:
-            self.problem = "Сеанс прерван · " + self.active
+            self.problem = "Session interrupted · " + self.active
             raise

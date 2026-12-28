@@ -7,11 +7,12 @@ import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
 
 from bridge import m7
 from routes import GUIDE_TABS, LINKS, next_link
 from screens import (
+    ACH,
+    ACH_RESULTS,
     ASSIGN,
     CALENDAR,
     DAILY,
@@ -39,18 +40,19 @@ from screens import (
 )
 
 TASKS = {
-    "mail": "Почта",
-    "assign": "Поручения",
-    "support": "Поддержка",
-    "calendar": "Календарь входа",
-    "daily": "Тренировка",
-    "pass": "Боевой пропуск",
-    "energy": "Энергия",
+    "achievements": "Achievements",
+    "mail": "Mail",
+    "assign": "Assignments",
+    "support": "Support",
+    "calendar": "Login calendar",
+    "daily": "Daily Training",
+    "pass": "Nameless Honor",
+    "energy": "Power",
 }
 DEFAULT = tuple(TASKS)
-EMPTY = "Нет доступных наград"
-READY = "Можно забрать"
-UNKNOWN_RESULT = "Не удалось проверить"
+EMPTY = "Nothing to claim"
+READY = "Ready to claim"
+UNKNOWN_RESULT = "Unverified"
 
 
 @dataclass(frozen=True)
@@ -96,10 +98,10 @@ class Routine:
         self.note = note
         self.preview = preview
         self.started = datetime.now()
-        self.active = "Вход"
-        self.results = {"Вход": "Не проверено", "Подписка": "Не проверено"}
+        self.active = "Login"
+        self.results = {"Login": "Not checked", "Express Supply Pass": "Not checked"}
         self.results.update(
-            (v, "Не проверено") for k, v in TASKS.items() if k in plan.tasks
+            (v, "Not checked") for k, v in TASKS.items() if k in plan.tasks
         )
         self.receipts = []
         self.problem = ""
@@ -109,23 +111,23 @@ class Routine:
         self.count = 0
 
     def summary(self):
-        title = "Сбор наград" if self.plan.collect else "Только проверка"
-        rows = [f"HSR Worker 0.6.5   ·   {self.started:%d.%m.%Y %H:%M}   ·   {title}"]
+        title = "Collect rewards" if self.plan.collect else "Check only"
+        rows = [f"HSR Worker 0.7.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   {title}"]
         rows.extend(f"{k}  —  {v}" for k, v in self.results.items())
         if self.receipts:
             rows += [
                 "",
-                "Распознанные предметы из окон выдачи · список может быть неполным",
+                "Items read from reward screens · the list may be incomplete",
                 *self.receipts,
             ]
         if self.pending:
-            rows += ["", "Результат не подтверждён · " + self.pending]
+            rows += ["", "Result not confirmed · " + self.pending]
         if self.problem:
-            rows += ["", "Остановка · " + self.problem]
+            rows += ["", "Stopped · " + self.problem]
             if self.active == TASKS["pass"]:
-                rows += ["Награду с выбором предмета проверьте вручную."]
+                rows += ["Claim selectable rewards manually."]
             rows += [
-                "Для продолжения вернитесь в мир в ручном режиме и выберите оставшиеся разделы."
+                "To continue, return to the world manually and select the remaining sections."
             ]
         return "\n".join(rows)
 
@@ -136,7 +138,7 @@ class Routine:
 
     def check(self):
         if self.stop.is_set():
-            raise Halt("Остановлено пользователем")
+            raise Halt("Stopped by user")
 
     def clock(self):
         return time.monotonic() - self.paused_seconds
@@ -161,18 +163,18 @@ class Routine:
         if not self.pause.is_set():
             return False
         t = time.monotonic()
-        self.note("Пауза · управление остановлено")
+        self.note("Pause · control stopped")
         while self.pause.is_set():
             self.frame()
             self.stop.wait(0.14)
         self.paused_seconds += time.monotonic() - t
-        self.note("Продолжаю · проверяю экран")
+        self.note("Keep going · screen-check")
         return True
 
     def wait(self, *expected, timeout=9, when=None):
         end = self.clock() + timeout
         prev = None
-        last = "нет свежего кадра"
+        last = "no fresh frame"
         while self.clock() < end:
             if self.hold():
                 prev = None
@@ -180,9 +182,9 @@ class Routine:
             if a is not None:
                 last = a.page
                 if last == TERMS:
-                    raise Halt("Условия игры нужно проверить на телефоне")
+                    raise Halt("Check the Terms of Service on the phone")
                 if last == SERVER and prev == SERVER:
-                    raise Halt("Сервер Europe не подтверждён")
+                    raise Halt("server Europe not confirmed")
                 if last in expected and (when is None or when(a)):
                     if last == prev and not self.pause.is_set():
                         self.check()
@@ -194,18 +196,18 @@ class Routine:
                 prev = None
             self.stop.wait(0.09)
         if last in expected:
-            raise Halt("Не подтверждено состояние кнопок · " + last)
-        raise Halt("Ожидалось «" + " / ".join(expected) + "». На экране · " + last)
+            raise Halt("Unconfirmed status of buttons · " + last)
+        raise Halt("Expected “" + " / ".join(expected) + "”. On screen · " + last)
 
     def tap(self, a, target, label, *, reward=False, before_input=None, hold_ms=0):
         if reward and not self.plan.collect:
-            raise Halt("В режиме проверки сбор отключён")
+            raise Halt("In check mode, the collection is turned off")
         if self.count >= self.tap_limit:
-            raise Halt("Достигнут предел действий")
+            raise Halt("Limits to action reached")
         self.check()
         pt = target(a)
         if not pt:
-            raise Halt("Кнопка не подтверждена · " + label)
+            raise Halt("Button not confirmed · " + label)
         # Re-evaluate the exact target on a separate fresh frame, including after a pause.
         while True:
             self.hold()
@@ -215,9 +217,9 @@ class Routine:
             if self.pause.is_set():
                 continue
             if not xy or max(abs(x - y) for x, y in zip(pt, xy)) > 5:
-                raise TargetChanged("Кнопка изменилась · " + label)
+                raise TargetChanged("The button has changed · " + label)
             if (time.monotonic() - t) * 1000 + self.s.age > 750:
-                raise TargetChanged("Кадр устарел · " + label)
+                raise TargetChanged("Footage is outdated · " + label)
             break
         self.check()
         if reward:
@@ -226,12 +228,12 @@ class Routine:
         self.check()
         if self.pause.is_set():
             self.pending = ""
-            raise Halt("Пауза перед нажатием · действие отменено")
+            raise Halt("Pause before pressing · undone")
         if before_input is not None:
             before_input()
             self.check()
             if self.pause.is_set() or (time.monotonic() - t) * 1000 + self.s.age > 750:
-                raise Halt("Кадр устарел перед стартом. Проверьте резерв")
+                raise Halt("Stale frame before battle")
         if hold_ms:
             self.s.drag(xy, xy, hold_ms / 1000, self.stop)
         else:
@@ -245,7 +247,7 @@ class Routine:
         started = False
         tapped = False
         supplied = False
-        self.note("Ожидаю вход на Europe")
+        self.note("Waiting to enter Europe")
         for _ in range(6):
             a = self.wait(START, TAP, WORLD, SUPPLY, JADE, timeout=95)
             if a.page == START and not started and not tapped:
@@ -257,52 +259,52 @@ class Routine:
                 self.tap(a, lambda v: v.point("TAP_EN", 0.8), "Tap to Start")
                 tapped = True
             elif a.page == SUPPLY and not supplied:
-                self.set("Показано окно", "Подписка")
+                self.set("The window is shown", "Express Supply Pass")
                 if not self.plan.collect or not self.plan.monthly:
-                    raise Halt("Пропуск закрывает игру. Автосбор подписки выключен")
+                    raise Halt(
+                        "Express Supply Pass is blocking login. Enable collection or claim it manually"
+                    )
                 self.tap(
                     a,
                     lambda v: (895, 570) if v.page == SUPPLY else None,
-                    "Получаю награду подписки",
+                    "Claiming Express Supply Pass",
                     reward=True,
                 )
                 supplied = True
                 b = self.wait(JADE, RECEIPT, WORLD, timeout=14)
                 if b.page == WORLD:
-                    raise Halt("Не было подтверждения выдачи подписки")
-                self.set("Получено", "Подписка")
+                    raise Halt("There was no confirmation of subscription")
+                self.set("Claimed", "Express Supply Pass")
                 self.pending = ""
                 if b.page == RECEIPT:
-                    self.close_receipt(b, "Подписка")
+                    self.close_receipt(b, "Express Supply Pass")
                 else:
                     self.tap(
                         b,
                         lambda v: (895, 570) if v.page == JADE else None,
-                        "Закрываю награду подписки",
+                        "Closing Express Supply Pass",
                     )
             elif a.page == WORLD:
                 if not supplied:
-                    self.results["Подписка"] = "Окно не появилось"
-                self.set("В игре")
+                    self.results["Express Supply Pass"] = "No pop-up"
+                self.set("In game")
                 return
             elif a.page == TAP and not started:
-                raise Halt(
-                    "Не удалось проверить сервер. Войдите вручную до открытого мира"
-                )
+                raise Halt("I couldn’t check the server. Manually enter the open world")
             else:
                 # The start screen can persist during the connection animation.
                 self.wait(
                     *[p for p in (START, TAP, WORLD, SUPPLY, JADE) if p != a.page],
                     timeout=85,
                 )
-        raise Halt("Вход не подтверждён")
+        raise Halt("Entrance unconfirmed")
 
     def navigate(self, *goals, optional_pass=False):
         a = self.wait(*LINKS)
         visited = set()
         while a.page not in goals:
             if a.page in visited or len(visited) >= 7:
-                raise Halt("Переход зациклился · " + a.page)
+                raise Halt("The transition is looping · " + a.page)
             visited.add(a.page)
             unavailable = ()
             if a.page == MENU:
@@ -318,9 +320,9 @@ class Routine:
             ):
                 return None
             label = (
-                "Назад · " + a.page
+                "Back · " + a.page
                 if link.key == "CLOSE"
-                else "Открываю · " + link.destination
+                else "Opening · " + link.destination
             )
             self.tap(a, lambda v, edge=link: v.point(edge.key, edge.cut), label)
             a = self.wait(
@@ -359,34 +361,34 @@ class Routine:
                 self.tap(
                     a,
                     lambda v: v.point(key, link.cut) if ready(v) else None,
-                    "Открываю · " + page,
+                    "Opening · " + page,
                 )
             except TargetChanged:
                 if attempt:
                     raise
                 continue
             return self.wait(page)
-        raise Halt("Не удалось открыть вкладку · " + page)
+        raise Halt("Failed to open the tab · " + page)
 
     def close_receipt(self, a, key=None):
         items = receipt_text(a.rgb)
         if items:
             self.receipts.append((key or self.active) + " · " + items)
-        self.tap(a, lambda v: v.point("BLANK", 0.80), "Закрываю подтверждение")
+        self.tap(a, lambda v: v.point("BLANK", 0.80), "Closing confirmation")
 
     def claim(self, a, button, page):
-        self.tap(a, button, "Получить · " + self.active, reward=True)
+        self.tap(a, button, "Get it · " + self.active, reward=True)
         b = self.wait(
             *((RECEIPT, SUPPORT_REWARD) if page == PROFILE else (RECEIPT,)), timeout=12
         )
         self.pending = ""
-        self.set("Выдача подтверждена")
+        self.set("Reward confirmed")
         if b.page == SUPPORT_REWARD:
             amount = read_text(b.rgb, (926, 541, 1016, 588)).replace(",", "")
             if amount.isdecimal():
-                self.receipts.append(f"Поддержка · {amount} кредитов")
+                self.receipts.append(f"Support · {amount} loan")
             self.tap(
-                b, lambda v: v.point("SUP_NEXT", 0.90), "Закрываю награду поддержки"
+                b, lambda v: v.point("SUP_NEXT", 0.90), "Closing the support award"
             )
             return self.wait(PROFILE)
         self.close_receipt(b)
@@ -396,16 +398,47 @@ class Routine:
         self.navigate(page)
         a = self.wait(page, when=lambda v: button(v) is not None, timeout=5)
         if not button(a):
-            self.set("В работе · пока нечего забрать" if page == ASSIGN else EMPTY)
+            self.set(
+                "At work · There’s nothing to pick up" if page == ASSIGN else EMPTY
+            )
         elif not self.plan.collect:
             self.set(READY)
         else:
             b = self.claim(a, button, page)
             if button(b) is not False:
                 b = self.wait(page, when=lambda v: button(v) is False)
-            self.set(
-                "Получено · поручения продолжаются" if page == ASSIGN else "Получено"
-            )
+            self.set("Claimed · orders continue" if page == ASSIGN else "Claimed")
+
+    def achievements(self):
+        self.navigate(ACH)
+        # Claim All is absent when the list is empty. Let the carousel settle.
+        self.stop.wait(0.8)
+
+        def claim_all(v):
+            pt = v.point("ACH_ALL", 0.91)
+            return pt if pt and v.yellow(pt) else None
+
+        a = self.wait(ACH)
+        if not claim_all(a):
+            if a.hit("ACH_ALL", 0.72):
+                raise Halt("Achievement button not verified")
+            self.set(EMPTY)
+            return
+        if not self.plan.collect:
+            self.set(READY)
+            return
+        self.tap(a, claim_all, "Claim All Rewards", reward=True)
+        b = self.wait(ACH_RESULTS, timeout=18)
+        self.tap(
+            b,
+            lambda v: v.point("ACH_OK", 0.92),
+            "Confirm achievement rewards",
+            reward=True,
+        )
+        self.close_receipt(self.wait(RECEIPT, timeout=14))
+        self.wait(ACH, when=lambda v: not v.hit("ACH_ALL", 0.75))
+        self.pending = ""
+        self.set("Claimed")
 
     def mail(self):
         self.simple(MAIL, View.mail)
@@ -416,15 +449,13 @@ class Routine:
     def support(self):
         a = self.navigate(PROFILE)
         if not a.gift():
-            self.set("Значок подарка не найден")
+            self.set("No gift badge found")
         elif not self.plan.collect:
             self.set(READY)
         else:
             b = self.claim(a, View.gift, PROFILE)
             self.set(
-                "Получено"
-                if not b.gift()
-                else "Выдача подтверждена · проверьте остаток"
+                "Claimed" if not b.gift() else "Reward confirmed · check the remainder"
             )
 
     def calendar(self):
@@ -432,27 +463,27 @@ class Routine:
         if a.page == EVENTS:
             if a.hit("OD_BANNER", 0.88):
                 self.tap(
-                    a, lambda v: v.point("OD_BANNER", 0.88), "Открываю Gift of Odyssey"
+                    a, lambda v: v.point("OD_BANNER", 0.88), "Open it Gift of Odyssey"
                 )
                 a = self.wait(CALENDAR)
             elif a.hit("GIFTS", 0.84):
                 a = self.navigate(CALENDAR)
             else:
-                self.set("Не проверено · нет знакомого баннера")
+                self.set("Not checked · no familiar banner")
                 return
         done = a.days()
         if len(done) == 7:
-            self.set("Уже получено · 7/7")
+            self.set("Already claimed · 7/7")
         elif not a.calendar_claim():
-            self.set(f"Отмечено {len(done)}/7 · кнопка не подтверждена")
+            self.set(f"Noted {len(done)}/7 · button not confirmed")
         elif not self.plan.collect:
             self.set(READY)
         else:
             b = self.claim(a, View.calendar_claim, CALENDAR)
             self.set(
-                f"Получено · отмечено {len(b.days())}/7"
+                f"Claimed · noted {len(b.days())}/7"
                 if len(b.days()) > len(done)
-                else "Выдача подтверждена · счётчик обновляется"
+                else "Reward confirmed · counter-update"
             )
 
     def daily(self):
@@ -463,7 +494,11 @@ class Routine:
             text = (
                 READY
                 if a.card() or a.milestone()
-                else ("Открытые этапы уже получены" if "CHECKED" in a.stages else EMPTY)
+                else (
+                    "Open stages have already been received"
+                    if "CHECKED" in a.stages
+                    else EMPTY
+                )
             )
             self.set(f"{before}/500 · {text}")
             return a
@@ -474,7 +509,7 @@ class Routine:
             self.tap(
                 a,
                 lambda v, old=old: v.card() if v.activity == old else None,
-                "Забираю очки тренировки",
+                "Claiming Daily Training points",
                 reward=True,
             )
             a = self.wait(
@@ -508,9 +543,9 @@ class Routine:
             f"{before} → {a.activity}" if before != a.activity else str(a.activity)
         )
         text = (
-            "Получены этапы " + ", ".join(claimed)
+            "Stages received " + ", ".join(claimed)
             if claimed
-            else ("Уже получено" if "CHECKED" in a.stages else EMPTY)
+            else ("Already claimed" if "CHECKED" in a.stages else EMPTY)
         )
         self.set(f"{progress}/500 · {text}")
         return a
@@ -519,7 +554,7 @@ class Routine:
         self.guide_tab(self.guide(), INDEX)
         a = self.wait(INDEX, when=lambda v: v.hit("ENERGY", 0.78))
         value = power(a.rgb, a.s["ENERGY"][1][0]) if a.hit("ENERGY", 0.78) else None
-        self.set(f"{value}/300" if value is not None else "Число не подтверждено")
+        self.set(f"{value}/300" if value is not None else "Number not confirmed")
 
     def pass_section(self, page, title):
         # Re-read a flickering button, never retry an input once sent.
@@ -536,7 +571,7 @@ class Routine:
             if not self.plan.collect:
                 return b, READY
             try:
-                self.tap(b, View.pass_claim, "Забираю · " + title, reward=True)
+                self.tap(b, View.pass_claim, "Claiming · " + title, reward=True)
             except TargetChanged:
                 continue
             self.stop.wait(1.3)
@@ -546,47 +581,59 @@ class Routine:
                 self.close_receipt(result)
                 back = self.wait(page)
                 if back.pass_claim() is False:
-                    return back, "Получено"
-                return back, "Выдача подтверждена · проверьте остаток вручную"
+                    return back, "Claimed"
+                return back, "Reward confirmed · check the balance manually"
             if result.pass_claim() is False:
                 self.pending = ""
-                return result, "Кнопка исчезла · выдача не подтверждена"
-            raise Halt("Не подтверждён результат в пропуске")
-        return self.wait(page), "Пропущено · кнопка не подтверждена"
+                return result, "The button’s gone · extradition not confirmed"
+            raise Halt("Not confirmed in the pass")
+        return self.wait(page), "Missed · button not confirmed"
 
     def battle_pass(self):
         if self.navigate(PASS, XP, optional_pass=True) is None:
-            self.set("Не найден значок пропуска")
+            self.set("No pass badge found")
             return
         parts = []
-        for page, title in [(XP, "Опыт"), (PASS, "Уровни")]:
+        for page, title in [(XP, "Experience"), (PASS, "Levels")]:
             self.navigate(page)
             self.stop.wait(0.55)
             _, state = self.pass_section(page, title)
             parts.append(title + " · " + state.lower())
             self.set(" / ".join(parts))
 
+    def run_tasks(self):
+        # Keep pass last when training can grant experience.
+        order = [
+            "mail",
+            "assign",
+            "support",
+            "achievements",
+            "calendar",
+            "daily",
+            "energy",
+            "pass",
+        ]
+        if "daily" not in self.plan.tasks:
+            order[-2:] = ["pass", "energy"]
+        for k in order:
+            title = TASKS[k]
+            if k not in self.plan.tasks:
+                continue
+            self.active = title
+            self.note("Checking · " + title)
+            getattr(self, "battle_pass" if k == "pass" else k)()
+        self.home()
+        self.note("Done · returned to overworld")
+
     def run(self):
         try:
             self.login()
-            # Keep pass last when training can grant experience.
-            order = ["mail", "assign", "support", "calendar", "daily", "energy", "pass"]
-            if "daily" not in self.plan.tasks:
-                order[-2:] = ["pass", "energy"]
-            for k in order:
-                title = TASKS[k]
-                if k not in self.plan.tasks:
-                    continue
-                self.active = title
-                self.note("Проверяю · " + title)
-                getattr(self, "battle_pass" if k == "pass" else k)()
-            self.home()
-            self.note("Готово · вернулись в мир")
+            self.run_tasks()
             return True
         except Halt as e:
             self.problem = str(e)
-            self.note("Остановка · " + self.problem)
+            self.note("Stopped · " + self.problem)
             return False
         except Exception:
-            self.problem = "Сеанс прерван · " + self.active
+            self.problem = "Session interrupted · " + self.active
             raise

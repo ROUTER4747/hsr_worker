@@ -14,25 +14,27 @@ ROOT = Path(__file__).resolve().parent
 GLYPH = cv2.imread(
     str(ROOT / "vendor/m7a/assets/touch_720/images/reward/gift_shape.png"), 0
 )
-START = "Старт · Europe"
-TAP = "Продолжить вход"
-TERMS = "Условия игры"
-SERVER = "Проверьте сервер"
-MENU = "Меню"
-OPTIONS = "Меню профиля"
-ASSIGN = "Поручения"
-MAIL = "Почта"
-SUPPORT_REWARD = "Кредиты за поддержку"
-PROFILE = "Поддержка"
-EVENTS = "События"
-CALENDAR = "Календарь"
-DAILY = "Тренировка"
-INDEX = "Индекс выживания"
-XP = "Задания пропуска"
-PASS = "Награды пропуска"
-RECEIPT = "Полученные предметы"
-SUPPLY = "Экспресс-пропуск"
-JADE = "Награда подписки"
+START = "Start · Europe"
+TAP = "Tap to Start"
+TERMS = "Terms of Service"
+SERVER = "Check the server"
+MENU = "menu"
+ACH = "Achievements"
+ACH_RESULTS = "Achievement rewards"
+OPTIONS = "Profile menu"
+ASSIGN = "Assignments"
+MAIL = "Mail"
+SUPPORT_REWARD = "Support credits"
+PROFILE = "Support"
+EVENTS = "Events"
+CALENDAR = "calendar"
+DAILY = "Daily Training"
+INDEX = "Survival Index"
+XP = "Nameless Honor missions"
+PASS = "Nameless Honor rewards"
+RECEIPT = "Items obtained"
+SUPPLY = "Express pass"
+JADE = "Express Supply Pass reward"
 
 
 def read_text(pixels, box, threshold=0.90):
@@ -120,7 +122,7 @@ class View:
     def detect(self):
         hit = self.hit
         label = classify(self.s)
-        if label.startswith("Условия"):
+        if label.startswith("Terms"):
             return TERMS
         if (
             hit("SUP_TITLE", 0.93)
@@ -135,6 +137,8 @@ class View:
             return SUPPLY
         if hit("MONTHLY_CARD_GET_ITEM", 0.91) and hit("monthly_card_reward", 0.83):
             return JADE
+        if hit("ACH_RESULTS", 0.90) and hit("ACH_TOTAL", 0.88) and hit("ACH_OK", 0.92):
+            return ACH_RESULTS
         if label == LOGIN:
             if hit("START_EN", 0.87) and self.bright("START_EN"):
                 return START if hit("EUROPE", 0.92) else SERVER
@@ -148,6 +152,8 @@ class View:
         # A modal can leave a perfectly correlated but darkened page behind it.
         if not hit("CLOSE", 0.83) or not self.bright("CLOSE"):
             return UNKNOWN
+        if hit("ACH_TITLE", 0.89) and hit("ACH_FOOT", 0.87):
+            return ACH
         if hit("MENU_CHECK", 0.90):
             if hit("PROFILE_EN", 0.9):
                 return OPTIONS

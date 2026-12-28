@@ -5,6 +5,7 @@ import time
 
 from PIL import Image, ImageDraw
 
+from accounts import PairPlan, PairRoutine
 from bridge import Session, m7
 from checks import dual, tour
 from farm import FarmPlan, FarmRoutine
@@ -17,7 +18,7 @@ def message(error):
     if isinstance(error, m7.DeviceError):
         return f"Android • {error.code}"
     if isinstance(error, (ConnectionError, OSError)):
-        return "Связь потеряна. Проверьте USB и разблокировку."
+        return "Connection lost USB and unlock."
     if (
         isinstance(error, RuntimeError)
         and str(error)
@@ -25,7 +26,7 @@ def message(error):
         and "adb" not in str(error)
     ):
         return str(error).splitlines()[0][:130]
-    return f"Ошибка {type(error).__name__}. Проверьте USB и перезапустите сеанс."
+    return f"Error {type(error).__name__}. Check USB and restart the session."
 
 
 def snapshot(image):
@@ -100,6 +101,8 @@ class SessionWorker:
                                 if farming
                                 else WeeklyRoutine
                                 if isinstance(plan, WeeklyPlan)
+                                else PairRoutine
+                                if isinstance(plan, PairPlan)
                                 else Routine
                             )
                             options = (
@@ -130,7 +133,7 @@ class SessionWorker:
                                     path = save_report(report)
                                 except OSError:
                                     path = None
-                                    send("note", "Не удалось записать отчёт на диск")
+                                    send("note", "Couldn’t record the report on disk")
                                 if (
                                     path
                                     and isinstance(job, WeeklyRoutine)
@@ -144,7 +147,7 @@ class SessionWorker:
                                             job.problem,
                                         )
                                     except OSError:
-                                        send("note", "Не удалось сохранить диагностику")
+                                        send("note", "Could not save diagnostics")
                                 send("report", (report, path))
                             if ok and plan.close:
                                 self.stop.set()
@@ -157,7 +160,7 @@ class SessionWorker:
                             tour(s, self.stop, report, *args)
                         elif kind == "dual":
                             dual(s, self.stop)
-                            send("note", "Контакты отпущены")
+                            send("note", "Contacts released")
                         else:
                             a, b, dt, scene, created = args
                             if (
@@ -165,12 +168,10 @@ class SessionWorker:
                                 or time.monotonic() - created > 0.6
                                 or s.age > 500
                             ):
+                                raise RuntimeError("Repeat the action.")
+                            if self.latest[3].startswith("Terms"):
                                 raise RuntimeError(
-                                    "Кадр изменился. Повторите действие."
-                                )
-                            if self.latest[3].startswith("Условия"):
-                                raise RuntimeError(
-                                    "Решение по условиям принимается на телефоне."
+                                    "The decision on the terms is made on the phone."
                                 )
                             if max(abs(x - y) for x, y in zip(a, b)) < 8 and dt < 0.45:
                                 s.input("tap", *a)

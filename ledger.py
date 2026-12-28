@@ -37,7 +37,7 @@ def exclusive(path=HOME):
             else:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as e:
-            raise Halt("Другой сеанс уже управляет фармом") from e
+            raise Halt("Another farming session is running") from e
         yield
 
 
@@ -117,12 +117,12 @@ class Ledger:
                 "UPDATE operations SET state='reviewed',ended=? WHERE id=? AND state='pending'",
                 (time.time(), key),
             ).rowcount:
-                raise Halt("Резерв уже обработан")
+                raise Halt("Reserve already processed")
 
     def unbind(self):
         with self.transaction():
             if self.pending():
-                raise Halt("Сначала проверьте незавершённый бой")
+                raise Halt("First, check out the unfinished fight")
             self.db.execute("DELETE FROM binding")
             self.db.execute("DELETE FROM readings")
 
@@ -135,17 +135,17 @@ class Ledger:
 
     def verify(self, q, profile):
         if not profile or self.bound() not in (None, profile) or profile != q.account:
-            raise Halt("Аккаунт изменился. Проверьте привязку в плане фарма")
+            raise Halt("Account changed. Check the linked farming profile")
         if game_day() != q.day:
-            raise Halt("Начался другой игровой день. Пересчитайте план")
+            raise Halt("It’s another game day")
         if self.pending():
-            raise Halt("Есть незавершённый бой. Проверьте резерв в плане фарма")
+            raise Halt("Review the pending battle before farming")
 
     def reserve(self, q, batch, power, activity):
         with self.transaction():
             self.verify(q, q.account)
             if q.config.mode == "daily" and activity >= 500:
-                raise Halt("Тренировка уже завершена")
+                raise Halt("Training is already complete")
             spent, n = self.db.execute(
                 "SELECT coalesce(sum(cost),0),count(*) FROM operations WHERE run=?",
                 (self.run,),
@@ -155,14 +155,14 @@ class Ledger:
                 or batch != q.batches[n]
                 or spent + batch.cost > q.total
             ):
-                raise Halt("Серия выходит за подтверждённый план")
+                raise Halt("The series goes beyond a confirmed plan")
             if (
                 allowed(
                     q.config, self.usage(q.account, q.day), power, spent, batch.target
                 )
                 < batch.count
             ):
-                raise Halt("Недостаточно энергии или исчерпан лимит")
+                raise Halt("Insufficient energy or the limit is exhausted")
             if not self.bound():
                 self.db.execute("INSERT INTO binding VALUES (?)", (q.account,))
             key = uuid.uuid4().hex
@@ -189,7 +189,7 @@ class Ledger:
                 (key, self.run),
             ).fetchone()
             if not row:
-                raise Halt("Нет открытого резерва для серии")
+                raise Halt("No open reserve for the series")
             before, cost, started, day = row
             elapsed = time.time() - started
             if (
@@ -198,9 +198,7 @@ class Ledger:
                 or not 0 <= power <= 300
                 or not 0 <= power - (before - cost) <= int(elapsed // 360) + 1
             ):
-                raise Halt(
-                    "Баланс после боя не подтверждает полную серию. Резерв сохранён"
-                )
+                raise Halt("The post-fight balance doesn’t confirm the full series")
             self.db.execute(
                 "UPDATE operations SET after=?,state='confirmed',ended=? WHERE id=?",
                 (power, time.time(), key),

@@ -42,10 +42,10 @@ def label(parent, text, color=TEXT, size=13, bold=False):
 
 
 KINDS = {
-    "cave": "Реликвии · Пещера коррозии",
-    "gold": "Кредиты и опыт · Золотой Чашелист",
-    "red": "Материалы следов · Багровый Чашелист",
-    "shade": "Возвышение · Застойная тень",
+    "cave": "Relics · Cavern of Corrosion",
+    "gold": "Credits and experience · Calyx (Golden)",
+    "red": "Trace materials · Calyx (Crimson)",
+    "shade": "Ascension · Stagnant Shadow",
 }
 
 
@@ -55,7 +55,7 @@ class QuickFarm:
     def __init__(self, parent, dispatch):
         self.parent, self.dispatch = parent, dispatch
         self.win = w = tk.Toplevel(parent, bg=BG)
-        w.title("HSR Worker   /   Фарм")
+        w.title("HSR Worker   /   Farm")
         w.transient(parent)
         w.grab_set()
         w.minsize(630, 494)
@@ -65,8 +65,8 @@ class QuickFarm:
         main.pack(fill="both", expand=True, padx=24, pady=18)
         head = tk.Frame(main, bg=BG)
         head.pack(fill="x")
-        label(head, "Фарм", TEXT, 23, True).pack(side="left")
-        ttk.Button(head, text="Очередь и лимиты →", command=self.advanced).pack(
+        label(head, "Farm", TEXT, 23, True).pack(side="left")
+        ttk.Button(head, text="Queue & limits →", command=self.advanced).pack(
             side="right"
         )
         self.blocked = True
@@ -77,7 +77,7 @@ class QuickFarm:
                 self.last = book.last_balance()
                 self.blocked = bool(book.pending())
         except (OSError, sqlite3.Error):
-            self.error = "Журнал расходов недоступен. Запуск заблокирован."
+            self.error = "Expenditure log is unavailable. Launch is blocked."
         try:
             cfg = (
                 Settings.load(QUICK_CONFIG)
@@ -87,7 +87,7 @@ class QuickFarm:
         except (ValueError, OSError):
             cfg = Settings()
             self.error = (
-                self.error or "Не удалось загрузить план. Выберите цель заново."
+                self.error or "I couldn’t download the plan. Select the target again."
             )
         selected = next((t for t in cfg.targets if t.enabled), None)
         kind = selected.dungeon.kind if selected else "cave"
@@ -101,13 +101,13 @@ class QuickFarm:
             combo.pack(fill="x")
             return box, combo
 
-        box, self.team = field(row, "Отряд", [f"{i:02d}" for i in range(1, 13)], 7)
+        box, self.team = field(row, "Team", [f"{i:02d}" for i in range(1, 13)], 7)
         box.pack(side="right", padx=(14, 0))
         self.team.current((selected.team if selected else 1) - 1)
-        box, self.category = field(row, "Что фармить", list(KINDS.values()), 30)
+        box, self.category = field(row, "What to farm", list(KINDS.values()), 30)
         box.pack(side="left", fill="x", expand=True)
         self.category.current(list(KINDS).index(kind))
-        box, self.place = field(main, "Подземелье и локация", [], 52)
+        box, self.place = field(main, "Dungeon and location", [], 52)
         box.pack(fill="x")
         self.category.bind("<<ComboboxSelected>>", lambda _: self.populate())
         self.place.bind("<<ComboboxSelected>>", lambda _: self.refresh())
@@ -116,7 +116,7 @@ class QuickFarm:
         bar.pack(fill="x", pady=(18, 12))
         self.mode = "runs" if cfg.mode == "runs" else "all"
         self.tabs = {}
-        for key, text in [("all", "Вся энергия"), ("runs", "По количеству")]:
+        for key, text in [("all", "All power"), ("runs", "Set runs")]:
             button = tk.Label(
                 bar,
                 text=text,
@@ -133,7 +133,7 @@ class QuickFarm:
         self.qty = ttk.Combobox(bar, state="readonly", width=5)
         self.qty.set(str(selected.count if self.mode == "runs" and selected else 1))
         self.qty.bind("<<ComboboxSelected>>", lambda _: self.refresh())
-        self.units = label(bar, "прохождений", MUTED, 13)
+        self.units = label(bar, "passage", MUTED, 13)
         card = tk.Frame(main, bg=CARD)
         card.pack(fill="x")
 
@@ -153,7 +153,7 @@ class QuickFarm:
         footer.pack(side="bottom", fill="x", pady=(6, 0))
         self.run = tk.Label(
             footer,
-            text="Начать фарм",
+            text="Start farming",
             pady=9,
             padx=22,
             font=("Helvetica Neue", 14, "bold"),
@@ -171,10 +171,10 @@ class QuickFarm:
         )
         for event in ("<space>", "<Return>"):
             self.run.bind(event, lambda _: self.start(True))
-        ttk.Button(
-            footer, text="Проверить без трат", command=lambda: self.start(False)
-        ).pack(side="left")
-        ttk.Button(footer, text="Сохранить", command=self.save_only).pack(
+        ttk.Button(footer, text="Check only", command=lambda: self.start(False)).pack(
+            side="left"
+        )
+        ttk.Button(footer, text="Save", command=self.save_only).pack(
             side="left", padx=6
         )
         self.populate(selected)
@@ -209,7 +209,7 @@ class QuickFarm:
     def config(self):
         i = self.place.current()
         if i < 0:
-            raise ValueError("Выберите подземелье в списке.")
+            raise ValueError("Select a dungeon in the list.")
         return Settings.single(
             self.choices[i].id,
             int(self.team.get()),
@@ -229,41 +229,39 @@ class QuickFarm:
             fg=BG if self.ready else MUTED,
             cursor="hand2" if self.ready else "arrow",
         )
-        msg = "Обычная энергия без пополнения. Лимиты очереди не действуют.\nНовый сеанс перезапустит игру без дополнительного запроса."
+        msg = "Regular energy without recharge. queue limits don’t work.\nThe new session will restart the game without additional request."
         if self.blocked:
-            msg = "Есть незавершённый бой. Откройте «Очередь и лимиты» → «Проверить резерв»."
+            msg = "There’s an unfinished fight. Open ’queue and limits.’” → “Check the reserve”."
         if valid and not self.blocked:
             self.error = ""
         self.note.configure(text=self.error or msg)
-        self.info.configure(text="Баланс будет проверен перед боем")
-        self.cost.configure(
-            text=f"{price} энергии за прохождение  ·  Максимальная сложность"
-        )
+        self.info.configure(text="The balance will be checked before the fight")
+        self.cost.configure(text=f"{price} power per run  ·  Maximum difficulty")
         if not valid:
-            self.estimate.configure(text="Выберите подземелье и локацию")
+            self.estimate.configure(text="Choose a dungeon and location")
             return
         cfg = self.config()
         d = cfg.targets[0].dungeon
         self.cost.configure(
-            text=f"{price} энергии за прохождение  ·  Максимальная сложность {ROMAN[d.max_tier]}"
+            text=f"{price} power per run  ·  Maximum difficulty {ROMAN[d.max_tier]}"
         )
         if self.last:
             power, ts = self.last
             batches = schedule(cfg, Usage(), power, 0)
             n = sum(b.count for b in batches)
             self.info.configure(
-                text=f"Последний замер {datetime.fromtimestamp(ts):%d.%m в %H:%M}   ·   {power}/300 энергии"
+                text=f"Last measurement {datetime.fromtimestamp(ts):%d.%m into %H:%M}   ·   {power}/300 power"
             )
             line = (
-                f"{n} × {price} = {n * price} энергии   ·   Останется {power - n * price}"
+                f"{n} × {price} = {n * price} power   ·   Stay {power - n * price}"
                 if n
-                else f"Для одного прохождения нужно {price} энергии"
+                else f"You need one pass {price} power"
             )
         else:
             line = (
-                "Все полные прохождения по балансу в игре"
+                "All complete passes on balance in the game"
                 if cfg.mode == "all"
-                else f"До {cfg.targets[0].count} × {price} = {cfg.session} энергии"
+                else f"Up to {cfg.targets[0].count} × {price} = {cfg.session} power"
             )
         self.estimate.configure(text=line)
 
@@ -278,7 +276,7 @@ class QuickFarm:
     def save_only(self):
         if self.save():
             self.note.configure(
-                text="Сохранено. Фарм начнётся только после нажатия «Начать фарм»."
+                text="It’s saved. The farm doesn’t start until you click ’Start Pharm.’”."
             )
 
     def start(self, collect):
@@ -295,7 +293,7 @@ class FarmEditor:
         self.dispatch = dispatch
         self.parent = parent
         self.win = w = tk.Toplevel(parent, bg=BG)
-        w.title("HSR Worker   /   План фарма")
+        w.title("HSR Worker   /   Farming plan")
         w.transient(parent)
         w.geometry(
             f"{min(945, w.winfo_screenwidth() - 40)}x{min(700, w.winfo_screenheight() - 68)}"
@@ -307,7 +305,7 @@ class FarmEditor:
             cfg = Settings.load()
             if cfg.quick:
                 raise ValueError(
-                    "Вместо очереди загружен быстрый план. Проверьте farm.json."
+                    "Instead of a queue, a quick plan is loaded farm.json."
                 )
         except (ValueError, OSError) as exc:
             cfg = Settings()
@@ -320,8 +318,8 @@ class FarmEditor:
         main.pack(fill="both", expand=True, padx=22, pady=14)
         head = tk.Frame(main, bg=BG)
         head.pack(fill="x")
-        ttk.Button(head, text="← Быстрый фарм", command=self.quick).pack(side="left")
-        label(head, "Очередь и лимиты", GREEN, 20, True).pack(side="left", padx=12)
+        ttk.Button(head, text="← Quick farm", command=self.quick).pack(side="left")
+        label(head, "Queue & limits", GREEN, 20, True).pack(side="left", padx=12)
         self.history = label(head, "", MUTED)
         self.history.pack(side="right")
         limits = tk.Frame(main, bg=BG)
@@ -344,44 +342,42 @@ class FarmEditor:
             return val, widget
 
         self.mode, _ = field(
-            limits, "Режим", QUEUE_MODES[cfg.mode], 13, list(QUEUE_MODES.values())
+            limits, "Mode", QUEUE_MODES[cfg.mode], 13, list(QUEUE_MODES.values())
         )
-        self.session, _ = field(limits, "За сеанс · 0–300", cfg.session, 12)
-        self.day, _ = field(limits, "За день · 0–540", cfg.day, 12)
-        self.keep, _ = field(limits, "Оставить · 0–300", cfg.keep, 12)
+        self.session, _ = field(limits, "Per session · 0–300", cfg.session, 12)
+        self.day, _ = field(limits, "Per day · 0–540", cfg.day, 12)
+        self.keep, _ = field(limits, "Keep · 0–300", cfg.keep, 12)
         self.detail = label(limits, "", BLUE, 12, True)
         self.detail.pack(side="right", pady=(14, 0))
         row = tk.Frame(main, bg=BG)
         row.pack(fill="x", pady=(6, 4))
         self.kind, category = field(
-            row, "Категория", CATEGORIES["gold"], 20, list(CATEGORIES.values())
+            row, "Category", CATEGORIES["gold"], 20, list(CATEGORIES.values())
         )
         self.dungeon, self.chooser = field(
-            row, "Цель и локация в игре", "", 43, [], True
+            row, "Target and location in the game", "", 43, [], True
         )
         category.bind("<<ComboboxSelected>>", lambda _: self.populate())
         self.populate()
         row = tk.Frame(main, bg=BG)
         row.pack(fill="x", pady=(3, 6))
-        self.quantity, _ = field(row, "Попыток за день", 1, 9)
-        self.team, _ = field(row, "Отряд", "02", 5, [f"{n:02d}" for n in range(1, 13)])
+        self.quantity, _ = field(row, "Attempts in a day", 1, 9)
+        self.team, _ = field(row, "Team", "02", 5, [f"{n:02d}" for n in range(1, 13)])
         self.support, _ = field(
             row,
-            "Поддержка · свободный слот",
-            "Без поддержки",
+            "Support · slot",
+            "No support",
             18,
-            ["Без поддержки", *NAMES],
+            ["No support", *NAMES],
             True,
         )
-        ttk.Button(row, text="Добавить", command=self.add).pack(
+        ttk.Button(row, text="Add", command=self.add).pack(side="left", pady=(15, 0))
+        ttk.Button(row, text="Change", command=self.modify).pack(
             side="left", pady=(15, 0)
         )
-        ttk.Button(row, text="Изменить", command=self.modify).pack(
-            side="left", pady=(15, 0)
+        label(main, "Priority line  ·  Maximum difficulty", TEXT, 14, True).pack(
+            fill="x", pady=(7, 4)
         )
-        label(
-            main, "Очередь по приоритету  ·  Максимальная сложность", TEXT, 14, True
-        ).pack(fill="x", pady=(7, 4))
         body = tk.Frame(main, bg=CARD)
         body.pack(fill="both", expand=True)
         self.listbox = lb = tk.Listbox(
@@ -410,10 +406,10 @@ class FarmEditor:
         for text, action in [
             ("↑", lambda: self.move(-1)),
             ("↓", lambda: self.move(1)),
-            ("Вкл / выкл", self.toggle),
-            ("Удалить", self.remove),
-            ("Проверить резерв", self.reconcile),
-            ("Отвязать профиль", self.unbind),
+            ("Included / efface", self.toggle),
+            ("Delete", self.remove),
+            ("Check the reserve", self.reconcile),
+            ("Unlink profile", self.unbind),
         ]:
             ttk.Button(
                 strip, text=text, command=action, width=3 if len(text) == 1 else None
@@ -423,24 +419,24 @@ class FarmEditor:
         self.hint.pack(fill="x", pady=(1, 3))
         label(
             main,
-            "Запуск фарма без запроса. Включены сбор и тренировка. При новом сеансе игра перезапустится.",
+            "Run the farming without request, collect and exercise, and the new session will restart the game.",
             MUTED,
             12,
         ).pack(fill="x")
         footer = tk.Frame(main, bg=BG)
         footer.pack(fill="x", pady=(8, 0))
-        ttk.Button(footer, text="Сохранить", command=lambda: self.save(False)).pack(
+        ttk.Button(footer, text="Save", command=lambda: self.save(False)).pack(
             side="left"
         )
-        ttk.Button(
-            footer, text="Проверить без трат", command=lambda: self.start(False)
-        ).pack(side="left", padx=5)
+        ttk.Button(footer, text="Check only", command=lambda: self.start(False)).pack(
+            side="left", padx=5
+        )
         self.one = ttk.Button(
-            footer, text="Только выбранную", command=lambda: self.start(True, True)
+            footer, text="Only chosen", command=lambda: self.start(True, True)
         )
         self.one.pack(side="right")
         self.run = ttk.Button(
-            footer, text="Собрать и выполнить план", command=lambda: self.start(True)
+            footer, text="Gather and execute the plan", command=lambda: self.start(True)
         )
         self.run.pack(side="right", padx=(0, 5))
         for val in (self.mode, self.session, self.day, self.keep):
@@ -449,7 +445,7 @@ class FarmEditor:
         self.redraw(0)
         w.bind("<Escape>", lambda _: w.destroy())
         if error:
-            messagebox.showwarning("План не загружен", error, parent=w)
+            messagebox.showwarning("Plan’s not loaded", error, parent=w)
 
     def quick(self):
         self.win.destroy()
@@ -469,15 +465,15 @@ class FarmEditor:
                 bound = book.bound()
                 self.usage = book.usage(bound, game_day()) if bound else Usage()
                 self.history.configure(
-                    text="Есть незавершённая серия"
+                    text="There’s an unfinished series"
                     if self.blocked
-                    else f"Сегодня учтено {self.usage.spent} энергии"
+                    else f"Spent today {self.usage.spent} power"
                     if bound
-                    else "Профиль привяжется при первом старте"
+                    else "Profile will be attached at the first start"
                 )
         except (OSError, sqlite3.Error):
             self.blocked = True
-            self.history.configure(text="Журнал недоступен. Старт заблокирован")
+            self.history.configure(text="Log’s unavailable. Start’s blocked")
         self.refresh()
 
     def config(self):
@@ -491,7 +487,7 @@ class FarmEditor:
             )
         except ValueError as exc:
             raise ValueError(
-                "Проверьте значения лимитов. За сеанс и остаток до 300, за день до 540."
+                "Check the limits for the session and the rest of the session 300, day before 540."
             ) from exc
 
     def refresh(self):
@@ -499,19 +495,19 @@ class FarmEditor:
             cfg = self.config()
             batches = schedule(cfg, self.usage, 300, 0)
             total = sum(b.cost for b in batches)
-            self.detail.configure(text=f"До {total} энергии")
-            text = "Оценка при полном балансе. Только обычная энергия. Быстрое пополнение будет отключено. Для правки строки нажмите «Изменить»."
+            self.detail.configure(text=f"Up to {total} power")
+            text = "Rating at full balance. Regular energy only. Fast replenishment will be turned off. To edit the line, click ’Change’”."
             if not total:
-                text = "Для боя добавьте цель и задайте оба лимита выше нуля. Проверьте стоимость, дневную квоту и остаток."
+                text = "For combat, add a target and set both limits above zero. Check the cost, daily quota and balance."
             if not self.targets:
-                text = "Выберите категорию, цель, отряд и число попыток. Нажмите «Добавить». Лимит 0 запрещает расход."
+                text = "Select category, goal, squad and number of attempts. Click ’Add.’ Limit 0 prohibit."
             if self.blocked:
-                text = "Запуск заблокирован. Проверьте журнал и завершение предыдущей серии в игре."
+                text = "Start blocked. Check the log and complete the previous series in the game."
             self.hint.configure(text=text)
         except ValueError as e:
             self.hint.configure(text=str(e))
             total = 0
-            self.detail.configure(text="Проверьте лимиты")
+            self.detail.configure(text="Check the limits")
         self.run.configure(state="normal" if total and not self.blocked else "disabled")
         selected = self.index()
         self.one.configure(
@@ -533,11 +529,11 @@ class FarmEditor:
                 d.max_tier,
                 int(self.team.get()),
                 True,
-                "" if name == "Без поддержки" else name,
+                "" if name == "No support" else name,
             )
         except ValueError as e:
             raise ValueError(
-                f"Число попыток должно быть от 1 до {540 // d.price}"
+                f"The number of attempts should be from 1 up to {540 // d.price}"
             ) from e
 
     def index(self):
@@ -554,7 +550,7 @@ class FarmEditor:
         self.dungeon.set(t.dungeon.label)
         self.team.set(f"{t.team:02d}")
         self.quantity.set(str(t.count))
-        self.support.set(t.support or "Без поддержки")
+        self.support.set(t.support or "No support")
         self.refresh()
 
     def redraw(self, i):
@@ -566,7 +562,7 @@ class FarmEditor:
                 f" {j:02d}    "
                 + ("●  " if t.enabled else "○  ")
                 + t.label
-                + f"    ·    осталось {remaining}/{t.count} × {t.dungeon.price}",
+                + f"    ·    left {remaining}/{t.count} × {t.dungeon.price}",
             )
             if not t.enabled:
                 self.listbox.itemconfig(j - 1, fg=MUTED)
@@ -590,7 +586,7 @@ class FarmEditor:
             self.targets = new
             self.redraw(idx)
         except ValueError as e:
-            messagebox.showwarning("Цель", str(e), parent=self.win)
+            messagebox.showwarning("Target", str(e), parent=self.win)
 
     def add(self):
         self.edit()
@@ -622,22 +618,22 @@ class FarmEditor:
                 rows = book.pending()
                 if not rows:
                     messagebox.showinfo(
-                        "Журнал", "Незавершённых серий нет", parent=self.win
+                        "Log", "There are no unfinished series", parent=self.win
                     )
                 for key, day, ident, n, cost, before in rows:
-                    msg = f"{day} · {CATALOG[ident].label}\nПопыток {n} · до старта {before} · зарезервировано {cost}.\n\nУбедитесь в игре, что бой завершён. Закрыть запись с сохранением всей суммы в расходе дня?"
+                    msg = f"{day} · {CATALOG[ident].label}\nAttempts {n} · beforehand {before} · reserved {cost}.\n\nMake sure the game is over, close the record, save the full amount of the day?"
                     if messagebox.askyesno(
-                        "Ручная проверка", msg, parent=self.win, default="no"
+                        "Manual check", msg, parent=self.win, default="no"
                     ):
                         book.acknowledge(key)
             self.reload()
         except (OSError, sqlite3.Error, Halt) as e:
-            messagebox.showerror("Журнал", str(e), parent=self.win)
+            messagebox.showerror("Log", str(e), parent=self.win)
 
     def unbind(self):
         if not messagebox.askyesno(
-            "Смена профиля",
-            "При следующем старте будет привязан проверенный аккаунт. История и дневные лимиты сохранятся. Продолжить?",
+            "Change of profile",
+            "Next time you start, you’ll have a validated account, history and daily limits?",
             parent=self.win,
             default="no",
         ):
@@ -648,7 +644,7 @@ class FarmEditor:
             self.reload()
             self.redraw(0)
         except (OSError, sqlite3.Error, Halt) as e:
-            messagebox.showerror("Профиль", str(e), parent=self.win)
+            messagebox.showerror("Profile", str(e), parent=self.win)
 
     def save(self, silent=True):
         try:
@@ -657,17 +653,17 @@ class FarmEditor:
                 self.targets[i], enabled=True
             ):
                 raise ValueError(
-                    "В полях есть изменения, которых нет в очереди. Нажмите «Изменить» для выбранной строки или «Добавить» для новой цели."
+                    "There are changes in the fields that are not in the queue.Click ’Change’ for the selected line or ’Add’ for the new goal."
                 )
             cfg = self.config()
             cfg.save()
             if not silent:
                 self.hint.configure(
-                    text="План сохранён. Чтобы начать фарм, нажмите «Собрать и выполнить план» или «Только выбранную»."
+                    text="Plan saved. To start a farm, click ’Pick up and execute a plan’ or ’Pick-up only.’”."
                 )
             return cfg
         except (ValueError, OSError) as e:
-            messagebox.showerror("План", str(e), parent=self.win)
+            messagebox.showerror("Plan", str(e), parent=self.win)
 
     def start(self, collect, one=False):
         cfg = self.save()
@@ -680,12 +676,14 @@ class FarmEditor:
             cfg = replace(cfg, targets=(self.targets[i],))
         if not any(t.enabled for t in cfg.targets):
             messagebox.showwarning(
-                "Очередь", "Добавьте хотя бы одну активную цель.", parent=self.win
+                "queue", "Add at least one active goal.", parent=self.win
             )
             return
         if collect and (self.blocked or not schedule(cfg, self.usage, 300, 0)):
             messagebox.showwarning(
-                "Лимит", "Для этой очереди сейчас нет доступных серий.", parent=self.win
+                "Limit",
+                "There are currently no available series for this queue.",
+                parent=self.win,
             )
             return
         self.win.destroy()

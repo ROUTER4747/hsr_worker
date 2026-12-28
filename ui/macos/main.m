@@ -22,7 +22,7 @@
     w.contentMinSize = NSMakeSize(960,620);
     w.delegate = self;
     [w center];
-    w.title = @"HSR Worker   ·   0.6.5";
+    w.title = @"HSR Worker   ·   0.7.0";
     [w makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
 }
@@ -37,16 +37,16 @@ int main(int argc, const char * argv[]) {
         NSMenu *bar = [NSMenu new];
         NSMenu *file = [NSMenu new];
         [bar addItemWithTitle:@"HSR Worker" action:nil keyEquivalent:@""].submenu=file;
-        [file addItemWithTitle:@"Скрыть HSR Worker" action:@selector(hide:) keyEquivalent:@"h"];
-        [file addItemWithTitle:@"Закрыть окно" action:@selector(performClose:) keyEquivalent:@"w"];
-        [file addItemWithTitle:@"Завершить HSR Worker" action:@selector(terminate:) keyEquivalent:@"q"];
-        NSMenu *edit = [[NSMenu alloc] initWithTitle:@"Правка"];
-        [bar addItemWithTitle:@"Правка" action:nil keyEquivalent:@""].submenu=edit;
-        [edit addItemWithTitle:@"Отменить" action:@selector(undo:) keyEquivalent:@"z"];
-        [edit addItemWithTitle:@"Вырезать" action:@selector(cut:) keyEquivalent:@"x"];
-        [edit addItemWithTitle:@"Копировать" action:@selector(copy:) keyEquivalent:@"c"];
-        [edit addItemWithTitle:@"Вставить" action:@selector(paste:) keyEquivalent:@"v"];
-        [edit addItemWithTitle:@"Выбрать всё" action:@selector(selectAll:) keyEquivalent:@"a"];
+        [file addItemWithTitle:@"Hide HSR Worker" action:@selector(hide:) keyEquivalent:@"h"];
+        [file addItemWithTitle:@"Close window" action:@selector(performClose:) keyEquivalent:@"w"];
+        [file addItemWithTitle:@"Quit HSR Worker" action:@selector(terminate:) keyEquivalent:@"q"];
+        NSMenu *edit = [[NSMenu alloc] initWithTitle:@"Editing"];
+        [bar addItemWithTitle:@"Editing" action:nil keyEquivalent:@""].submenu=edit;
+        [edit addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
+        [edit addItemWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
+        [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+        [edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+        [edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
         app.mainMenu=bar;
         [app run];
         (void)delegate;

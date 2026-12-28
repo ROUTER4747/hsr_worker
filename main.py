@@ -105,7 +105,7 @@ class Toggle(tk.Canvas):
 class App(SessionWorker):
     def __init__(self, root):
         self.root = root
-        root.title("HSR Worker   •   0.6.5")
+        root.title("HSR Worker   •   0.7.0")
         root.configure(bg=BG)
         width = min(1210, root.winfo_screenwidth() - 60)
         root.geometry(f"{width}x{min(762, root.winfo_screenheight() - 96)}")
@@ -146,10 +146,10 @@ class App(SessionWorker):
         bar.pack(fill="x", padx=24, pady=(12, 9))
         label(bar, "HSR", 22, GREEN, True).pack(side="left")
         label(bar, " Worker", 22, TEXT, True).pack(side="left")
-        label(bar, "    /    Фарм  0.6.5    /    EN  ·  Europe", 14, MUTED).pack(
+        label(bar, "    /    Farm  0.7.0    /    EN  ·  Europe", 14, MUTED).pack(
             side="left"
         )
-        self.device = label(bar, "Проверка USB…", 14, BLUE, True)
+        self.device = label(bar, "Verification USB…", 14, BLUE, True)
         self.device.pack(side="right")
         body = tk.Frame(root, bg=BG)
         body.pack(fill="both", expand=True, padx=24, pady=(0, 8))
@@ -157,33 +157,35 @@ class App(SessionWorker):
         panel.pack(side="right", fill="y", padx=(20, 0))
         panel.pack_propagate(False)
         self.action = Button(
-            panel, "Собрать всё", lambda: self.automate(True), accent=True
+            panel, "Get it all together", lambda: self.automate(True), accent=True
         )
-        self.review = Button(panel, "Только проверить", lambda: self.automate(False))
-        self.farm_button = Button(panel, "План фарма  →", self.farm_action)
-        self.pausebutton = Button(panel, "Пауза", self.toggle_pause)
-        self.stopbutton = Button(panel, "Завершить   ·   Esc", self.end, red=True)
-        self.reportbutton = Button(panel, "Итоги сеанса", self.show_report)
-        self.toolsbutton = Button(panel, "Ручное управление  →", self.tools)
+        self.review = Button(panel, "Check only", lambda: self.automate(False))
+        self.farm_button = Button(panel, "Farming plan  →", self.farm_action)
+        self.pausebutton = Button(panel, "Pause", self.toggle_pause)
+        self.stopbutton = Button(panel, "End session   ·   Esc", self.end, red=True)
+        self.reportbutton = Button(panel, "Session results", self.show_report)
+        self.toolsbutton = Button(panel, "Manual control  →", self.tools)
         self.box = tk.Frame(panel, bg=BG)
         self.box.pack(fill="both", expand=True)
-        label(self.box, "ПРОВЕРИТЬ В ИГРЕ", 11, MUTED, True).pack(
+        label(self.box, "Check in the game", 11, MUTED, True).pack(
             fill="x", pady=(11, 4)
         )
         self.flags = {k: Toggle(self.box, name) for k, name in TASKS.items()}
-        self.monthly = Toggle(self.box, "Подписка при входе")
-        label(self.box, "ПОСЛЕ СЦЕНАРИЯ", 11, MUTED, True).pack(fill="x", pady=(12, 3))
-        self.finish = Toggle(self.box, "Закрыть игру", False)
+        self.monthly = Toggle(self.box, "Express Supply Pass")
+        label(self.box, "AFTER THE SCENERARY", 11, MUTED, True).pack(
+            fill="x", pady=(12, 3)
+        )
+        self.finish = Toggle(self.box, "Close the game", False)
         self.diag = tk.Frame(panel, bg=BG)
-        label(self.diag, "УПРАВЛЕНИЕ И ПРОВЕРКИ", 11, MUTED, True).pack(
+        label(self.diag, "Management and verification", 11, MUTED, True).pack(
             fill="x", pady=(11, 4)
         )
-        self.startbutton = Button(self.diag, "Открыть HSR вручную", self.start)
+        self.startbutton = Button(self.diag, "Open HSR manually", self.start)
         self.manual = tk.BooleanVar(value=False)
         self.ctrl = tk.Checkbutton(
             self.diag,
             variable=self.manual,
-            text="Управлять мышью",
+            text="Control the mouse",
             anchor="w",
             fg=TEXT,
             bg=BG,
@@ -194,14 +196,14 @@ class App(SessionWorker):
         )
         self.ctrl.pack(fill="x", pady=3)
         self.once = Button(
-            self.diag, "Открыть и закрыть гид", lambda: self.submit("tour", 1)
+            self.diag, "Open and close the guide", lambda: self.submit("tour", 1)
         )
         self.repeated = Button(
-            self.diag, "Проверить 10 переходов", lambda: self.submit("tour", 5)
+            self.diag, "Check 10 transitions", lambda: self.submit("tour", 5)
         )
-        self.motion = Button(self.diag, "Два касания", self.confirm_dual)
-        self.savebutton = Button(self.diag, "Сохранить кадр…", self.save)
-        self.export = Button(self.diag, "Сохранить журнал…", self.logfile)
+        self.motion = Button(self.diag, "Two touches", self.confirm_dual)
+        self.savebutton = Button(self.diag, "Save frame…", self.save)
+        self.export = Button(self.diag, "Save the journal…", self.logfile)
         left = tk.Frame(body, bg=BG)
         left.pack(fill="both", expand=True)
         self.canvas = tk.Canvas(
@@ -213,13 +215,13 @@ class App(SessionWorker):
         self.canvas.bind("<ButtonRelease-1>", self.release)
         bottom = tk.Frame(left, bg=BG)
         bottom.pack(fill="x", pady=(12, 4))
-        self.screen = label(bottom, "Нет сеанса", 15, GREEN, True)
+        self.screen = label(bottom, "No session", 15, GREEN, True)
         self.screen.pack(side="left")
         self.stats = label(bottom, "1280 × 720    •    USB", 13, MUTED)
         self.stats.pack(side="right")
         self.hint = label(
             left,
-            "Подключите разблокированный телефон. Виртуальный экран виден только здесь.",
+            "Connect the unlocked phone. The virtual screen is only visible here.",
             13,
             MUTED,
         )
@@ -228,7 +230,9 @@ class App(SessionWorker):
         self.log = label(left, "", 12, BLUE)
         self.log.configure(justify="left", anchor="nw", height=3, wraplength=730)
         self.log.pack(fill="x", pady=(6, 0))
-        self.note("«Собрать всё» не расходует энергию. Для боя откройте «План фарма».")
+        self.note(
+            "“Collecting it all doesn’t waste energy. Open ’farming Plan’ to fight”."
+        )
         root.bind("<Escape>", lambda _: self.end())
         root.protocol("WM_DELETE_WINDOW", self.quit)
         root.createcommand("tk::mac::Quit", self.quit)
@@ -251,7 +255,7 @@ class App(SessionWorker):
             self.farm_button.pack(fill="x", pady=3, before=self.pausebutton)
         (self.diag if self.in_tools else self.box).pack(fill="both", expand=True)
         self.toolsbutton.title = (
-            "←  К выбору наград" if self.in_tools else "Ручное управление  →"
+            "←  Towards award selection" if self.in_tools else "Manual control  →"
         )
         self.toolsbutton.paint()
         self.manual.set(False)
@@ -269,7 +273,7 @@ class App(SessionWorker):
         if not self.report:
             return
         window = tk.Toplevel(self.root, bg=BG)
-        window.title("HSR Worker   /   Итоги")
+        window.title("HSR Worker   /   Results")
         window.geometry("700x525")
         window.minsize(490, 350)
         if self.report_path:
@@ -280,7 +284,7 @@ class App(SessionWorker):
 
                 reveal(path)
 
-            Button(window, "Показать отчёт в Finder", finder)
+            Button(window, "Show the report in Finder", finder)
         content = tk.Text(
             window,
             bg=CARD,
@@ -300,7 +304,7 @@ class App(SessionWorker):
     def farm_action(self):
         if self.in_farm:
             self.after_batch.set()
-            self.note("Новых серий не будет. Ожидаю завершения текущей.")
+            self.note("There will be no new series.")
             return
         if not self.busy and not self.closing:
             QuickFarm(self.root, self.farm_dispatch)
@@ -332,8 +336,8 @@ class App(SessionWorker):
             self.start(plan)
         else:
             if collect and not messagebox.askokcancel(
-                "Собрать отмеченные награды?",
-                "Будут получены доступные бесплатные награды. Расход энергии и покупки отключены.",
+                "Collect award-winning?",
+                "Free rewards will be available. Energy consumption and purchases are offline.",
             ):
                 return
             self.queue_plan(plan)
@@ -344,7 +348,7 @@ class App(SessionWorker):
         self.auto = True
         self.manual.set(False)
         self.pause.clear()
-        self.running_task = "Подготовка…"
+        self.running_task = "Preparation…"
         self.submit("routine", plan)
 
     def update_buttons(self):
@@ -353,20 +357,16 @@ class App(SessionWorker):
         self.action.toggle(available)
         self.review.toggle(available)
         self.farm_button.title = (
-            (
-                "Остановка запрошена"
-                if self.after_batch.is_set()
-                else "Остановить после серии"
-            )
+            ("Stop requested" if self.after_batch.is_set() else "Stop after batch")
             if self.in_farm
-            else "План фарма  →"
+            else "Farming plan  →"
         )
         self.farm_button.toggle(
             (self.in_farm and not self.after_batch.is_set()) or available
         )
         self.farm_button.paint()
         self.pausebutton.title = (
-            "Продолжить" if self.pause.is_set() and self.auto else "Пауза"
+            "Continue" if self.pause.is_set() and self.auto else "Pause"
         )
         self.pausebutton.toggle(self.auto and not self.stop.is_set())
         if self.auto:
@@ -404,19 +404,19 @@ class App(SessionWorker):
     def start(self, plan=None):
         if self.live or self.closing:
             return
-        detail = "Вход и управление вручную."
+        detail = "Manual entry and control."
         if plan:
             detail = (
-                "Будут получены отмеченные бесплатные награды. Расход энергии и покупки отключены."
+                "There’ll be rewards, free rewards, energy consumption and purchases offline."
                 if plan.collect
-                else "Программа пройдёт по меню без нажатий на получение. Игра может автоматически начислить бонус за сам вход."
+                else "The program will go through the menu without clicking on the receive. The game can automatically accrue a bonus for the entry itself."
             )
         # The editor's run button already requests this exact, bounded plan.
         if not (
             isinstance(plan, FarmPlan) and plan.collect
         ) and not messagebox.askokcancel(
-            "Открыть HSR на виртуальном экране?",
-            "Текущая сессия HSR на телефоне будет закрыта. Игра запустится на отдельном экране в этом окне. На телефон временно передаётся служба M7A.\n\n"
+            "Open HSR virtual screen?",
+            "Current session HSR The game will run on a separate screen in this window, and the phone will temporarily transfer the service M7A.\n\n"
             + detail,
         ):
             return
@@ -425,11 +425,9 @@ class App(SessionWorker):
         self.live = True
         self.manual.set(False)
         self.scene = None
-        self.screen.configure(text="Подключение…")
-        self.hint.configure(
-            text="Дождитесь загрузки. На телефоне игру открывать не нужно."
-        )
-        self.note("Подключение к HSR")
+        self.screen.configure(text="Connection…")
+        self.hint.configure(text="You don’t have to open the game on your phone.")
+        self.note("Connection to HSR")
         self.render()
         if plan:
             self.queue_plan(plan)
@@ -440,10 +438,8 @@ class App(SessionWorker):
             return
         self.stop.set()
         self.manual.set(False)
-        self.note("Завершение…")
-        self.hint.configure(
-            text="Останавливаю управление и освобождаю виртуальный дисплей."
-        )
+        self.note("Stopping…")
+        self.hint.configure(text="Stop control and release the virtual display.")
 
     def quit(self):
         self.closing = True
@@ -454,8 +450,8 @@ class App(SessionWorker):
 
     def confirm_dual(self):
         if messagebox.askokcancel(
-            "Проверить два касания?",
-            "Персонаж сделает короткий шаг, камера повернётся. Запускайте только в безопасной зоне.",
+            "Check two touches?",
+            "The character will take a short step, the camera will turn.",
         ):
             self.submit("dual")
 
@@ -509,16 +505,16 @@ class App(SessionWorker):
             self.canvas.create_text(
                 w / 2,
                 h / 2 - 20,
-                text="Загрузка HSR…" if self.live else "Виртуальный экран",
+                text="Downloading HSR…" if self.live else "Virtual screen",
                 font=("Helvetica Neue", 24, "bold"),
                 fill=TEXT,
             )
             self.canvas.create_text(
                 w / 2,
                 h / 2 + 17,
-                text="Ожидаю кадр игры"
+                text="Waiting for the game frame"
                 if self.live
-                else "Выберите «Только проверить» или «Собрать всё»",
+                else "Select “Just check” or “Gather everything””",
                 font=("Helvetica Neue", 14),
                 fill=MUTED,
             )
@@ -542,7 +538,7 @@ class App(SessionWorker):
                 self.device.configure(
                     text=f"USB   •   {val['model']}    /    Android {val['android']}"
                 )
-                self.note("Дисплей 1280 × 720")
+                self.note("Display 1280 × 720")
             if kind in ("note", "error"):
                 self.note(val)
             if kind == "stage":
@@ -562,12 +558,12 @@ class App(SessionWorker):
                 self.latest = self.frame = self.image = self.down = self.scene = None
                 self.manual.set(False)
                 self.live = self.busy = False
-                self.screen.configure(text="Нет сеанса")
+                self.screen.configure(text="No session")
                 self.stats.configure(text="1280 × 720    •    USB")
                 self.hint.configure(
-                    text="Сеанс завершён. Если телефон отключён, проверьте состояние игры вручную."
+                    text="The session is over. If the phone’s off, check the status of the game manually."
                 )
-                self.note("Сеанс завершён")
+                self.note("Session complete")
                 self.render()
                 if self.closing:
                     self.root.destroy()
@@ -578,23 +574,25 @@ class App(SessionWorker):
             self.last, self.frame, self.scene, title, seq, age = entry
             self.screen.configure(text=title)
             self.stats.configure(
-                text=f"1280 × 720    •    кадр {seq}    •    {age} мс при захвате"
+                text=f"1280 × 720    •    frame {seq}    •    {age} ms"
             )
-            hint = "Управление мышью доступно в ручном режиме. Esc завершает сеанс."
+            hint = "Mouse control is available in manual mode. Esc finish."
             if self.scene == LOGIN:
-                hint = "Включите управление мышью и нажмите на игровую кнопку входа в окне."
+                hint = "Turn on mouse control and click on the game login button in the window."
             if self.scene == WORLD:
-                hint = "Выберите нужные разделы. Можно повторить проверку из открытого мира."
+                hint = (
+                    "Select the sections you want. You can repeat the open-world test."
+                )
             if self.busy:
-                hint = "Выполняется проверка. Нажмите Esc для остановки."
+                hint = "Checking is being done Esc stop."
             if self.auto:
                 hint = (
-                    "На паузе · для выхода нажмите Esc"
+                    "On pause · press out Esc"
                     if self.pause.is_set()
                     else self.running_task
                 )
-            if title.startswith("Условия"):
-                hint = "Завершите сеанс и проверьте условия на телефоне самостоятельно."
+            if title.startswith("Terms"):
+                hint = "End the session and check the conditions on the phone yourself."
             self.hint.configure(text=hint)
             self.render()
             self.update_buttons()
@@ -636,7 +634,7 @@ if __name__ == "__main__":
         for key in ("GUIDE_CHECK", "GUIDE_CLOSE", "DAILY_EN"):
             patch, _, (x, y, r, b) = TEMPLATES[key]
             sample[y:b, x:r, :] = patch[:, :, None]
-        assert describe(measure(sample)) == "Тренировка · EN"
+        assert describe(measure(sample)) == "Daily Training · EN"
         from screens import GLYPH, recognize
 
         assert GLYPH is not None
@@ -667,7 +665,7 @@ if __name__ == "__main__":
             time.monotonic(),
             Image.fromarray(sample),
             GUIDE,
-            "Тренировка · EN",
+            "Daily Training · EN",
             1,
             5,
         )

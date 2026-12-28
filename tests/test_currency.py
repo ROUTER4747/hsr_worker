@@ -103,7 +103,7 @@ class TestCurrency(unittest.TestCase):
             self.assertEqual((cmd.stage, cmd.kind), (stage, kind))
             m.commit(cmd)
         self.assertFalse(m.outcome)
-        self.assertIn("побед 1 · поражений 1", " ".join(m.report()))
+        self.assertIn("victory 1 · defeat 1", " ".join(m.report()))
 
     def test_limit_refresh(self):
         m = Match()
@@ -169,7 +169,7 @@ class TestCurrency(unittest.TestCase):
         b = result_action("", [back, again], m)
         self.assertEqual(b.x, 440)
         m.commit(b)
-        self.assertIn("Победа", m.outcome)
+        self.assertIn("Match won", m.outcome)
         self.assertEqual(step("cwready", m).x, 0)
         self.assertIsNone(step("field2", m))
         self.assertIsNone(step("cf3", m))
@@ -208,7 +208,7 @@ class TestCurrency(unittest.TestCase):
         job = Replay(s, WeeklyPlan(action="resume"), stop=stop, note=lambda _: None)
         self.assertFalse(job.run())
         self.assertEqual(s.input.call_count, 3)
-        self.assertIn("Повтор отключён", job.problem)
+        self.assertIn("Repeat is off", job.problem)
         self.assertFalse(job.match.outcome)
 
     def test_saved_boss_through_results(self):
@@ -246,8 +246,8 @@ class TestCurrency(unittest.TestCase):
         self.assertEqual(job.match.stage, "3-5")
         self.assertEqual(job.match.grade, "B")
         self.assertEqual(job.match.points, "18000")
-        self.assertIn("Победа в матче · 17 HP", job.summary())
-        self.assertIn("Возвращаюсь", job.summary())
+        self.assertIn("Match won · 17 HP", job.summary())
+        self.assertIn("Returning to Currency Wars", job.summary())
         for v in frames[:-1]:
             self.assertIsNone(v.decide(WeeklyPlan()))
 
@@ -320,7 +320,7 @@ class TestBossPrompt(unittest.TestCase):
         self.assertEqual(v.decide(p, Match()).kind, "loot")
         a = v.rgb.copy()
         a[68:306, 834:1102] = 0
-        self.assertEqual(WeeklyView(a).decide(p, Match()).label, "Выбор главного героя")
+        self.assertEqual(WeeklyView(a).decide(p, Match()).label, "The choice of the protagonist")
 
     def test_full_bench_after_sweeps(self):
         v = view("full56")
@@ -334,7 +334,7 @@ class TestBossPrompt(unittest.TestCase):
         self.assertEqual(step.kind, "box")
         m.commit(step)
         self.assertEqual(
-            v.decide(WeeklyPlan(action="resume"), m).label, "Выбор главного героя"
+            v.decide(WeeklyPlan(action="resume"), m).label, "The choice of the protagonist"
         )
 
 
@@ -373,7 +373,7 @@ class TestGardenVariants(unittest.TestCase):
         a, b = view("stuck58"), view("pick58")
         choice = a.decide(p)
         self.assertEqual((choice.kind, choice.x), ("chimera", 1051))
-        self.assertIn("скорость", choice.label)
+        self.assertIn("speed", choice.label)
         self.assertIsNone(b.target(choice, p, Match()))
         self.assertEqual(b.decide(p).key, (1051,))
         self.assertIsNone(a.decide(WeeklyPlan()))
@@ -472,15 +472,15 @@ class TestAscensionResults(unittest.TestCase):
 
         m = Match(stage="3-5")
         m.commit(
-            Move("Матч завершён · ожидаются итоги", kind="finish", key=("boss", "loss"))
+            Move("Match over · outcome expected", kind="finish", key=("boss", "loss"))
         )
         m.grade = "A"
         s = step("stuck61", m)
         self.assertEqual(s.key, ("rewards", "A", "100", "1000"))
         m.commit(s)
-        self.assertEqual(m.outcome, "Победа в матче · 61 HP")
+        self.assertEqual(m.outcome, "Match won · 61 HP")
         self.assertEqual(m.battles, ["loss"])
-        self.assertIn("Очки возвышения · 1000", m.report())
+        self.assertIn("Elevation points · 1000", m.report())
         self.assertIsNone(step("stuck61", m))
         self.assertEqual(step("after61", m).key[-1], "returntocurrencywars")
         self.assertFalse(step("cwready", m).x)

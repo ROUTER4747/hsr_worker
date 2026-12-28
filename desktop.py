@@ -13,6 +13,7 @@ from dataclasses import asdict, replace
 from datetime import datetime
 
 import diagnostics
+from accounts import PairPlan
 from bridge import usb
 from combat import NAMES
 from farm import FarmPlan
@@ -42,20 +43,24 @@ def config(data):
             None if mode == "all" else integer(data["count"], 1, 30),
         )
     if mode not in ("queue", "daily"):
-        raise ValueError("Неизвестный режим")
+        raise ValueError("Unknown mode")
     targets = tuple(Target(**row) for row in data["targets"])
     if any(t.support and t.support not in NAMES for t in targets):
-        raise ValueError("Неизвестный персонаж поддержки")
+        raise ValueError("Unknown support character")
     return Settings(targets, data["session"], data["day"], data["keep"], mode)
 
 
 def make_plan(data, cfg=None):
     action = data["action"]
     if action not in ("check", "collect"):
-        raise ValueError("Неизвестная команда")
+        raise ValueError("Unknown command")
     collect = action == "collect"
     tasks = tuple(k for k in TASKS if k in data["tasks"])
     opts = (data["monthly"] is True, data["close"] is True)
+    if data.get("pair") is True:
+        if cfg is not None:
+            raise Halt("Use a single linked profile for farming")
+        return PairPlan(collect, tasks, *opts)
     if cfg is None:
         return Plan(collect, tasks, *opts)
     if data.get("only") is not None:
@@ -63,7 +68,7 @@ def make_plan(data, cfg=None):
             cfg, targets=tuple(t for t in cfg.targets if t.id == data["only"])
         )
     if not any(t.enabled for t in cfg.targets):
-        raise ValueError("Добавьте активную цель")
+        raise ValueError("Add an active target")
     tasks = tuple(
         k
         for k in TASKS
@@ -87,7 +92,7 @@ def info(home, initial=False):
         data["supports"] = NAMES
         cfg = Settings.load(home / "farm.json")
         if cfg.quick:
-            raise ValueError("Некорректная очередь")
+            raise ValueError("Invalid queue")
         data["queue"] = asdict(cfg)
         quick = home / QUICK_CONFIG.name
         choice = Settings.load(quick) if quick.exists() else cfg
@@ -179,7 +184,7 @@ class Desktop(SessionWorker):
                 emit("usb", **val)
         elif key == "connected":
             emit("usb", **val)
-            self.log("Виртуальный экран подключён")
+            self.log("Virtual screen connected")
         elif key == "roster":
             emit("roster", team=val)
         elif key == "match":
@@ -196,7 +201,7 @@ class Desktop(SessionWorker):
                 self.live = False
                 self.final_frame = self.latest
                 self.latest = self.last_sent = None
-                self.log("Сеанс завершён")
+                self.log("Session complete")
             self.state()
             if key == "end" or val == "routine":
                 self.sync()
@@ -230,16 +235,16 @@ class Desktop(SessionWorker):
 
     def run_plan(self, plan):
         if self.busy or (self.live and self.stop.is_set()):
-            raise Halt("Сеанс занят")
+            raise Halt("Session busy")
         if isinstance(plan, FarmPlan) and plan.collect:
             with Ledger(self.home) as book:
                 if book.pending():
-                    raise Halt("Проверьте незавершённый бой в настройках")
+                    raise Halt("Check the unfinished battle in the settings")
                 usage = (
                     book.usage(book.bound(), game_day()) if book.bound() else Usage()
                 )
                 if not schedule(plan.config, usage, 300, 0):
-                    raise Halt("Проверьте дневные лимиты и остаток попыток")
+                    raise Halt("Check the daily limits and the rest of the attempts")
         self.last_plan = plan
         self.last_job = self.final_frame = None
         self.transitions.clear()
@@ -281,7 +286,7 @@ class Desktop(SessionWorker):
             self.state()
         elif op == "read":
             path = self.paths[d["file"]]
-            emit("report", text=path.read_text(), file=path.name)
+            emit("report", text=path.read_text(encoding="utf-8"), file=path.name)
         elif op == "finder":
             reveal(self.paths[d["file"]])
         elif op == "diagnostics":
@@ -303,7 +308,7 @@ class Desktop(SessionWorker):
                     or not self.latest
                     or self.latest[2] not in (WORLD, GUIDE)
                 ):
-                    raise Halt("Кадр доступен в мире или справочнике")
+                    raise Halt("Save a frame in the overworld or guide")
                 path = path.with_suffix(".png")
                 snapshot(self.latest[1]).save(path)
             else:
@@ -311,7 +316,7 @@ class Desktop(SessionWorker):
                 path.write_text("\n".join(self.history) + "\n")
             reveal(path)
         elif self.busy or self.live and self.stop.is_set():
-            raise Halt("Дождитесь завершения действия")
+            raise Halt("Wait for the action to be completed")
         elif op in ("unbind", "ack"):
             with exclusive(self.home), Ledger(self.home) as book:
                 if op == "unbind":
@@ -322,7 +327,7 @@ class Desktop(SessionWorker):
         elif op == "weekly":
             plan = WeeklyPlan(mode=d["mode"], action=d["action"])
             if plan.action == "resume" and not self.live:
-                raise Halt("Откройте сеанс игры для продолжения")
+                raise Halt("Open the game session to continue")
             self.run_plan(plan)
         elif op in ("save", "run"):
             cfg = config(d["config"]) if "config" in d else None
@@ -341,7 +346,7 @@ class Desktop(SessionWorker):
                     self.last_scene != self.latest[2]
                     or not 0 <= time.monotonic() - float(d["ts"]) <= 0.5
                 ):
-                    raise Halt("Кадр изменился")
+                    raise Halt("The frame has changed")
 
                 def point(q):
                     return (integer(q[0], 0, 1279), integer(q[1], 0, 719))
@@ -354,17 +359,20 @@ class Desktop(SessionWorker):
                     time.monotonic(),
                 )
             elif self.latest[2] != WORLD:
-                raise Halt("Вернитесь в открытый мир")
+                raise Halt("Return to the open world")
             elif op == "tour":
                 args = (5 if d["repeat"] else 1,)
             self.busy = True
             self.pending.put((op, args))
             self.state()
         else:
-            raise Halt("Действие недоступно")
+            raise Halt("Action unavailable")
 
 
 def main():
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+
     app = Desktop()
 
     def reader():
@@ -398,7 +406,7 @@ def main():
                 app.log(
                     str(exc)
                     if isinstance(exc, (ValueError, Halt))
-                    else "Не удалось выполнить действие. Проверьте данные и доступ к файлам.",
+                    else "Failed to perform the action. Check the data and file access.",
                     "error",
                 )
             if app.live and time.monotonic() >= next_frame:

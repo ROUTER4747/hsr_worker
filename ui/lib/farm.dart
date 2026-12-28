@@ -8,21 +8,18 @@ extension FarmView on DeskState {
       final items = catalog
           .where(
             (e) =>
-                e.kind == kind &&
-                e.search.contains(
-                  query.trim().toLowerCase().replaceAll('ё', 'е'),
-                ),
+                e.kind == kind && e.search.contains(query.trim().toLowerCase()),
           )
           .toList();
       final d = items.contains(target) ? target : null;
       return Column(
         children: [
           titleBar(
-            'План фарма',
+            'Farming plan',
             end: Row(
               children: [
                 action(
-                  'Очередь и лимиты',
+                  'Queue & limits',
                   () => edit(() => advanced = true),
                   icon: Icons.format_list_numbered_rounded,
                   height: 36,
@@ -78,10 +75,10 @@ extension FarmView on DeskState {
                               size: 22,
                             ),
                             hintText: kind == 'ornament'
-                                ? 'Найти комплект или противника'
+                                ? 'Find a set or enemy'
                                 : kind == 'cave'
-                                ? 'Найти комплект, пещеру или локацию'
-                                : 'Найти материал, подземелье или локацию',
+                                ? 'Find a relic set, cavern or location'
+                                : 'Find a material, stage or location',
                             hintStyle: tx(14, color: sub),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(6),
@@ -90,7 +87,7 @@ extension FarmView on DeskState {
                             suffixIcon: query.isEmpty
                                 ? null
                                 : IconButton(
-                                    tooltip: 'Очистить',
+                                    tooltip: 'Clear',
                                     onPressed: () => edit(() {
                                       query = '';
                                       search.clear();
@@ -127,7 +124,7 @@ extension FarmView on DeskState {
                             pic('item11', 20),
                             gap(5),
                             Text(
-                              '${fees[kind]} за прохождение',
+                              '${fees[kind]} per run',
                               style: tx(13, color: sub),
                             ),
                           ],
@@ -139,13 +136,13 @@ extension FarmView on DeskState {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text('Ничего не найдено', style: tx(18)),
+                                    Text('Nothing found', style: tx(18)),
                                     TextButton(
                                       onPressed: () => edit(() {
                                         search.clear();
                                         query = '';
                                       }),
-                                      child: const Text('Сбросить поиск'),
+                                      child: const Text('Reset search'),
                                     ),
                                   ],
                                 ),
@@ -187,7 +184,7 @@ extension FarmView on DeskState {
                                         diamond(size: 6),
                                         gap(8),
                                         Text(
-                                          'ВЫБРАННАЯ ЦЕЛЬ',
+                                          'SELECTED TARGET',
                                           style: tx(
                                             11,
                                             color: gold,
@@ -201,7 +198,7 @@ extension FarmView on DeskState {
                                     SizedBox(
                                       width: 228,
                                       child: Text(
-                                        d?.name ?? 'Выбери подземелье',
+                                        d?.name ?? 'Choose a dungeon',
                                         style: tx(
                                           compact ? 18 : 22,
                                           weight: FontWeight.w700,
@@ -264,8 +261,8 @@ extension FarmView on DeskState {
                                           gap(8),
                                           Text(
                                             kind == 'ornament'
-                                                ? 'Пресет'
-                                                : 'Отряд',
+                                                ? 'Preset'
+                                                : 'Team',
                                             style: tx(
                                               16,
                                               color: ink,
@@ -287,7 +284,7 @@ extension FarmView on DeskState {
                                                 fit: BoxFit.scaleDown,
                                                 child: Tooltip(
                                                   message:
-                                                      'Всегда максимальная сложность',
+                                                      'Always maximum difficulty',
                                                   child: Row(
                                                     children: [
                                                       pic(
@@ -297,7 +294,7 @@ extension FarmView on DeskState {
                                                       ),
                                                       gap(3),
                                                       Text(
-                                                        'Макс. ${tier[kind]}',
+                                                        'Max. ${tier[kind]}',
                                                         style: tx(
                                                           14,
                                                           color: dim,
@@ -315,7 +312,7 @@ extension FarmView on DeskState {
                                       ),
                                       gap(space + 2),
                                       segments(
-                                        ['Вся энергия', 'По количеству'],
+                                        ['All power', 'Set runs'],
                                         runs ? 1 : 0,
                                         (v) => edit(() => runs = v == 1),
                                         light: true,
@@ -325,7 +322,7 @@ extension FarmView on DeskState {
                                         Row(
                                           children: [
                                             Text(
-                                              'Прохождения',
+                                              'Runs',
                                               style: tx(14, color: ink),
                                             ),
                                             const Spacer(),
@@ -340,8 +337,8 @@ extension FarmView on DeskState {
                                       if (!runs)
                                         Text(
                                           kind == 'ornament'
-                                              ? 'Свой пресет · без погружателей'
-                                              : 'Только обычная энергия, без пополнения',
+                                              ? 'Your preset · no Immersifiers'
+                                              : 'Regular power only. No refills',
                                           style: tx(14, color: dim),
                                         ),
                                       gap(space),
@@ -351,7 +348,7 @@ extension FarmView on DeskState {
                                       ),
                                       gap(space),
                                       Text(
-                                        'Баланс проверим в игре перед боем',
+                                        'Power will be checked before battle',
                                         style: tx(13, color: dim),
                                       ),
                                       gap(4),
@@ -365,10 +362,10 @@ extension FarmView on DeskState {
                                               fit: BoxFit.scaleDown,
                                               child: Text(
                                                 d == null
-                                                    ? 'Выбери цель'
+                                                    ? 'Pick a target'
                                                     : runs
-                                                    ? 'До $count × $price = ${count * price}'
-                                                    : 'По $price за прохождение',
+                                                    ? 'Up to $count × $price = ${count * price}'
+                                                    : 'Cost $price per run',
                                                 style: tx(
                                                   18,
                                                   color: ink,
@@ -384,7 +381,7 @@ extension FarmView on DeskState {
                                         InkWell(
                                           onTap: settings,
                                           child: Text(
-                                            'Проверить незавершённый бой →',
+                                            'Review pending battle →',
                                             style: tx(
                                               14,
                                               color: const Color(0xff94372a),
@@ -395,7 +392,7 @@ extension FarmView on DeskState {
                                         Text(
                                           device.isEmpty
                                               ? usbHint
-                                              : '${live ? "Баланс обновится перед боем" : "HSR откроется заново"}. Тратим только доступную энергию.',
+                                              : '${live ? "Power refreshes before battle" : "HSR will restart"}. Only available power will be spent.',
                                           style: tx(
                                             short ? 12 : 13,
                                             color: dim,
@@ -408,7 +405,7 @@ extension FarmView on DeskState {
                                         children: [
                                           Expanded(
                                             child: action(
-                                              'Проверить без трат',
+                                              'Check only',
                                               available && d != null
                                                   ? () => launch(cfg: quick)
                                                   : null,
@@ -419,7 +416,7 @@ extension FarmView on DeskState {
                                           gap(8),
                                           Expanded(
                                             child: action(
-                                              'Сохранить',
+                                              'Save',
                                               loaded && d != null && !busy
                                                   ? () => send('save', {
                                                       'config': quick,
@@ -433,7 +430,7 @@ extension FarmView on DeskState {
                                       ),
                                       gap(8),
                                       action(
-                                        'Начать фарм',
+                                        'Start farming',
                                         canPay && d != null
                                             ? () => launch(
                                                 collect: true,
@@ -506,7 +503,7 @@ extension FarmView on DeskState {
                       gap(4),
                       for (final l in d.loot)
                         Text(
-                          l['ru'],
+                          l['en'],
                           style: tx(13, color: muted),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

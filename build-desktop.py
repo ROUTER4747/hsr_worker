@@ -39,6 +39,8 @@ def build():
         "--clean",
         "-y",
         "--console",
+        "--python-option",
+        "X utf8",
         "--onedir",
         "--name",
         "WorkerService",
@@ -63,6 +65,10 @@ def build():
     ]:
         args.extend(["--add-data", f"{root / f}:{Path(f).parent.as_posix()}"])
     run(*args, root / "desktop.py")
+    run(
+        spec / "dist/WorkerService" / ("WorkerService" + suffix),
+        input=b'{"op":"init"}\n',
+    )
     flutter = shutil.which("flutter")
     run(flutter, "pub", "get", cwd="ui")
     run(flutter, "build", target, "--release", cwd="ui")
@@ -77,7 +83,9 @@ def build():
     for tool in [adb, *adb.parent.glob("*.dll"), adb.parent / "NOTICE.txt"]:
         shutil.copy2(tool, dest / "_internal")
     result = run(
-        dest / ("WorkerService" + suffix), input=b'{"op":"init"}\n', capture_output=True
+        dest / ("WorkerService" + suffix),
+        input=b'{"op":"init"}\n',
+        stdout=subprocess.PIPE,
     )
     assert any(
         json.loads(line)["event"] == "data" for line in result.stdout.splitlines()

@@ -13,7 +13,7 @@ from screens import read_text
 from vendor.m7a.tasks.weekly import currency_wars_strategy as m7
 
 ASSETS = Path(__file__).parent / "vendor/m7a/assets"
-NAMES = json.loads((ASSETS / "config/character_names.json").read_text())
+NAMES = json.loads((ASSETS / "config/character_names.json").read_text(encoding="utf-8"))
 EN = {zh: en for en, zh in NAMES.items()}
 BY_NAME = {name.lower(): name for name in NAMES}
 PRESETS = (m7.HIGH_ANAXA, m7.HIGH_FIREFLY, m7.HIGH_SERVAL)
@@ -170,7 +170,7 @@ class Roster:
     def focus_position(self):
         if not self.focus:
             return ""
-        return "на поле" if self.focus in self.names[:10] else "в запасе"
+        return "deployed" if self.focus in self.names[:10] else "on bench"
 
     def display(self):
         rows = {"front": [], "back": [], "bench": []}
@@ -234,7 +234,7 @@ class Roster:
                 o for o in legal if NAMES[o.name] in m7.HIGH_SUSTAIN and o.cost <= 2
             ]
             if sustain and b.gold >= 5 and free >= 2:
-                return min(sustain, key=lambda o: o.cost), "защита отряда"
+                return min(sustain, key=lambda o: o.cost), "squad"
         if free < 3 or b.gold < 6:
             return
         if not self.lineup:
@@ -256,7 +256,7 @@ class Roster:
                     and o.cost <= 2
                     and b.gold - o.cost >= m7.interest_tier(b.gold)
                 ):
-                    return o, "два союзника на поле"
+                    return o, "field"
             return
         named = tuple(
             replace(o, name=NAMES[o.name])
@@ -268,14 +268,14 @@ class Roster:
         if named and (choice := m7.shop_purchase(self.tactical, named)):
             return next(
                 o for o in legal if o.column == choice.column
-            ), f"команда {self.focus}"
+            ), f"team {self.focus}"
 
     def lead_swap(self, replaced):
         """A known lead can replace a cheaper, unequipped off-plan front card."""
         b = self.board
         if (
             not self.lineup
-            or self.focus_position != "в запасе"
+            or self.focus_position != "on bench"
             or b.used != b.capacity
             or b.front_count != 4
             or len(self.field & set(self.lineup.preferences)) < 2

@@ -3,23 +3,23 @@ part of 'main.dart';
 const activities = [
   (
     'currency',
-    'Валютные войны',
+    'Currency Wars',
     'Overclock Gambit  ·  A0',
-    'Помощник собирает сферы и подбирает героев по составу. При переполнении может продать одну дешёвую карту из запаса за этап.',
+    'Collect orbs and build a team. If the bench overflows, one low-cost reserve card may be sold per stage.',
     'sword',
   ),
   (
     'divergent',
-    'Расходящаяся вселенная',
-    'Циклическая экстраполяция  ·  V',
-    'Нужны четыре выбранных персонажа. Помощник открывает испытание. Исследование зон и решения по сохранениям остаются за тобой.',
+    'Divergent Universe',
+    'Cyclical Extrapolation  ·  V',
+    'Select four characters. The assistant opens the challenge. Explore zones and manage saves manually.',
     'guide',
   ),
   (
     'simulated',
-    'Виртуальная вселенная',
-    'Мир 9  ·  IV',
-    'Выбери отряд из четырёх героев. Помощник выберет Охоту, благословения и резонанс. В части боевых зон он подойдёт к врагу. Переходы между зонами вручную.',
+    'Simulated Universe',
+    'World 9  ·  IV',
+    'Select four characters. The assistant picks The Hunt, blessings and resonance. Move between zones manually.',
     'team',
   ),
 ];
@@ -30,7 +30,7 @@ extension WeeklyPanel on DeskState {
     builder: (ctx) => AlertDialog(
       backgroundColor: panel,
       title: Text(
-        'Состав  ·  ${team["stage"]}',
+        'Lineup  ·  ${team["stage"]}',
         style: tx(22, weight: FontWeight.bold),
       ),
       content: SizedBox(
@@ -42,20 +42,20 @@ extension WeeklyPanel on DeskState {
             children: [
               Text(
                 team['focus'] == ''
-                    ? 'Автоподбор по цене и позиции'
-                    : 'Приоритет  ·  ${team["focus"]} (${team["position"]})',
+                    ? 'Auto selection by price and position'
+                    : 'Priority  ·  ${team["focus"]} (${team["position"]})',
                 style: tx(16, color: gold),
               ),
               for (final row in [
-                ('front', 'Передний ряд'),
-                ('back', 'Задний ряд'),
-                ('bench', 'Запас'),
+                ('front', 'Front row'),
+                ('back', 'Back row'),
+                ('bench', 'Bench'),
               ]) ...[
                 gap(16),
                 Text(row.$2, style: tx(14, color: sub)),
                 gap(6),
                 if ((team[row.$1] as List).isEmpty)
-                  Text('Пусто', style: tx(14)),
+                  Text('Empty', style: tx(14)),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -83,14 +83,14 @@ extension WeeklyPanel on DeskState {
               ],
               gap(18),
               Text(
-                'Снимок с последнего экрана подготовки. Прочерк означает предмет или нераспознанную карту. Игра продолжается.',
+                'Last preparation screen. A dash marks an item or unknown card. The game keeps running.',
                 style: tx(13, color: sub),
               ),
             ],
           ),
         ),
       ),
-      actions: [action('Закрыть', () => Navigator.pop(ctx), primary: true)],
+      actions: [action('Close', () => Navigator.pop(ctx), primary: true)],
     ),
   );
 
@@ -98,9 +98,9 @@ extension WeeklyPanel on DeskState {
     if (!available || kind == 'resume' && !live) return;
     if (!live &&
         !await confirm(
-          'Открыть HSR?',
-          'Игра перезапустится на виртуальном экране Mac. Будет использован текущий аккаунт Europe.',
-          'Продолжить',
+          'Open HSR?',
+          'The game will restart on a virtual display. Using the current account on Europe.',
+          'Continue',
         ))
       return;
     if (!mounted || !available) return;
@@ -116,8 +116,8 @@ extension WeeklyPanel on DeskState {
     return Column(
       children: [
         titleBar(
-          'Режимы',
-          end: Text('Бета  ·  Без энергии', style: tx(14, color: gold)),
+          'Modes',
+          end: Text('Beta  ·  No power cost', style: tx(14, color: gold)),
         ),
         gap(16),
         Expanded(
@@ -173,7 +173,7 @@ extension WeeklyPanel on DeskState {
                     ],
                     const Spacer(),
                     Text(
-                      'Работает на текущем аккаунте. План фарма и привязка профиля сохранятся.',
+                      'Uses the current account. Your farm plan and linked profile stay unchanged.',
                       style: tx(14, color: sub),
                     ),
                     gap(10),
@@ -207,12 +207,12 @@ extension WeeklyPanel on DeskState {
                       const Divider(color: line),
                       gap(8),
                       Text(
-                        'Если помощник остановился',
+                        'If the assistant stops',
                         style: tx(15, weight: FontWeight.bold),
                       ),
                       gap(5),
                       Text(
-                        'На вкладке «Экран игры» выполни нужный шаг вручную. Вернись сюда и нажми «Продолжить».',
+                        'Complete the step manually on Game screen, then return here and select Continue.',
                         style: tx(14, color: sub),
                       ),
                       const Spacer(),
@@ -220,14 +220,14 @@ extension WeeklyPanel on DeskState {
                         children: [
                           Expanded(
                             child: action(
-                              'Открыть',
+                              'Open',
                               available ? () => startActivity('open') : null,
                             ),
                           ),
                           gap(8),
                           Expanded(
                             child: action(
-                              'Продолжить',
+                              'Continue',
                               live && available
                                   ? () => startActivity('resume')
                                   : null,
@@ -236,7 +236,7 @@ extension WeeklyPanel on DeskState {
                           gap(8),
                           Expanded(
                             child: action(
-                              'Начать',
+                              'Start',
                               available ? () => startActivity('play') : null,
                               primary: true,
                             ),
@@ -246,8 +246,8 @@ extension WeeklyPanel on DeskState {
                       gap(9),
                       Text(
                         weeklyIndex == 0
-                            ? '«Начать» продолжит сохранённый матч или начнёт один новый.'
-                            : '«Открыть» ведёт в меню. «Начать» запускает сценарий.',
+                            ? 'Start resumes a saved match or starts a new one.'
+                            : 'Open goes to the lobby. Start launches a run.',
                         style: tx(13, color: sub),
                       ),
                     ],

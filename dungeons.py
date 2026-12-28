@@ -14,12 +14,12 @@ from routine import Halt
 from screens import DAILY, INDEX, WORLD, View, read_text
 from vision import FARM_TEMPLATES, UNKNOWN, measure
 
-PREP = "Подготовка испытания"
-TEAM = "Выбор отряда"
-BORROW = "Персонаж поддержки"
-FIGHT = "Бой"
-VICTORY = "Победа"
-DEFEAT = "Поражение"
+PREP = "Test preparation"
+TEAM = "Selection of squad"
+BORROW = "Support character"
+FIGHT = "Fight"
+VICTORY = "Victory"
+DEFEAT = "Defeat"
 
 
 def clean(text):
@@ -149,8 +149,8 @@ class FarmView(OrnamentView, View):
         # from a missing card. Cards can move after a reward is claimed.
         counters = {}
         for key, label, cap in (
-            ("training_power", "Расход энергии", 120),
-            ("training_kills", "Побеждено противников", 20),
+            ("training_power", "Power spent", 120),
+            ("training_kills", "Defeated by opponents", 20),
         ):
             scores = measure(self.rgb, {key: FARM_TEMPLATES[key]})
             score, (x, y) = scores[key]
@@ -434,7 +434,7 @@ class Navigation:
         )
         self.check()
         if self.pause.is_set():
-            raise Halt("Пауза перед прокруткой")
+            raise Halt("Pause before scrolling")
         self.s.drag(*((b, a) if reverse else (a, b)), 0.55, self.stop)
         self.stop.wait(0.96)
 
@@ -450,7 +450,7 @@ class Navigation:
             self.scroll(kind, category=True)
             a = self.wait(INDEX, when=lambda v: v.hit(key, 0.88))
         if not a.selected(kind):
-            self.tap(a, lambda v: v.point(key, 0.89), "Открываю категорию · " + d.name)
+            self.tap(a, lambda v: v.point(key, 0.89), "Open the category · " + d.name)
         seen = set()
         for _ in range(23):
             a = self.wait(INDEX, when=lambda v: v.selected(kind) and bool(v.rows))
@@ -458,7 +458,7 @@ class Navigation:
                 self.tap(
                     a,
                     lambda v: v.entry(d),
-                    "Проверены название, локация и цена · " + d.label,
+                    "Name, location and price checked · " + d.label,
                 )
                 if kind == "ornament":
                     return self.wait(OE, timeout=27, when=lambda v: v.oe_matches(d))
@@ -474,19 +474,19 @@ class Navigation:
             if kind == "ornament":
                 self.check()
                 if self.pause.is_set():
-                    raise Halt("Пауза перед прокруткой")
+                    raise Halt("Pause before scrolling")
                 self.s.drag((765, 553), (765, 355), 0.62, self.stop)
                 self.stop.wait(1.2)
             else:
                 self.scroll(kind)
-        raise Halt("Не подтверждена строка цели · " + d.label)
+        raise Halt("No confirmed target line · " + d.label)
 
     def back_from_prep(self, a):
         if a.page == TEAM:
-            self.tap(a, lambda v: v.point("CLOSE", 0.83), "Назад из выбора отряда")
+            self.tap(a, lambda v: v.point("CLOSE", 0.83), "Back from squad selection")
             a = self.wait(PREP, INDEX, WORLD)
         if a.page in (PREP, OE):
-            self.tap(a, lambda v: v.point("CLOSE", 0.83), "Закрываю подготовку")
+            self.tap(a, lambda v: v.point("CLOSE", 0.83), "Closing training")
             a = self.wait(INDEX, WORLD, timeout=16)
         if a.page == INDEX and self.plan.collect:
             return self.home()

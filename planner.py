@@ -33,7 +33,7 @@ CONFIG = HOME / "farm.json"
 QUICK_CONFIG = HOME / "quick-farm.json"
 # Highest tier on the EN preparation screens for each category.
 MAX_TIER = {"gold": 5, "red": 6, "shade": 4, "cave": 6, "ornament": 5}
-QUICK_MODES = {"all": "Вся энергия", "runs": "По количеству"}
+QUICK_MODES = {"all": "All power", "runs": "Set runs"}
 CATEGORIES = {
     "gold": "Calyx (Golden)",
     "red": "Calyx (Crimson)",
@@ -50,7 +50,7 @@ LIMITS = {
     )
 }
 ROMAN = ("", "I", "II", "III", "IV", "V", "VI")
-QUEUE_MODES = {"daily": "До 500", "queue": "По плану"}
+QUEUE_MODES = {"daily": "Up to 500", "queue": "In order"}
 MODES = {**QUEUE_MODES, **QUICK_MODES}
 
 
@@ -85,14 +85,14 @@ class Dungeon:
 CATALOG = {
     row[0]: Dungeon(*row)
     for row in json.loads(
-        (Path(__file__).parent / "calibration/catalog.json").read_text()
+        (Path(__file__).parent / "calibration/catalog.json").read_text(encoding="utf-8")
     )
 }
 
 
 def integer(value, lo, hi):
     if type(value) is not int or not lo <= value <= hi:
-        raise ValueError(f"Нужно целое число от {lo} до {hi}")
+        raise ValueError(f"You need a whole number {lo} up to {hi}")
     return value
 
 
@@ -107,14 +107,14 @@ class Target:
 
     def __post_init__(self):
         if type(self.id) is not int or self.id not in CATALOG:
-            raise ValueError("Неизвестное подземелье")
+            raise ValueError("Unknown dungeon")
         integer(self.count, 1, 540 // self.dungeon.price)
         integer(self.difficulty, 1, 6)
         integer(self.team, 1, 12)
         if self.dungeon.kind == "ornament" and self.support:
-            raise ValueError("Для планарок выберите свой пресет без поддержки")
+            raise ValueError("Choose your preset without support")
         if type(self.enabled) is not bool:
-            raise ValueError("Проверьте отметку цели")
+            raise ValueError("Check the target mark")
         if (
             type(self.support) is not str
             or len(self.support) > 32
@@ -126,7 +126,7 @@ class Target:
             )
         ):
             raise ValueError(
-                "Укажите английское имя персонажа поддержки или оставьте поле пустым"
+                "Enter the English name of the support character or leave the field blank"
             )
 
     @property
@@ -136,7 +136,7 @@ class Target:
     @property
     def label(self):
         return (
-            f"{self.dungeon.label} · {ROMAN[self.difficulty]} · отряд {self.team:02d}"
+            f"{self.dungeon.label} · {ROMAN[self.difficulty]} · team {self.team:02d}"
             + (f" · +{self.support}" if self.support else "")
         )
 
@@ -172,16 +172,16 @@ class Settings:
         integer(self.day, 0, 540)
         integer(self.keep, 0, 300)
         if self.mode not in MODES:
-            raise ValueError("Выберите режим")
+            raise ValueError("Select a mode")
         if (
             not isinstance(self.targets, tuple)
             or len(self.targets) > 20
             or any(not isinstance(t, Target) for t in self.targets)
         ):
-            raise ValueError("Допустимо до 20 целей")
+            raise ValueError("Allowed 20 targets")
         if len({t.id for t in self.targets}) != len(self.targets):
             raise ValueError(
-                "Эта цель уже есть в плане. Измените количество в её строке"
+                "That goal is already in the plan. Change the number in the line"
             )
 
         # No plan, including one saved by an older build, can launch a lower tier.
@@ -197,7 +197,7 @@ class Settings:
         )
         if self.quick:
             if len(self.targets) != 1 or not self.targets[0].enabled:
-                raise ValueError("Для быстрого фарма выберите одну цель")
+                raise ValueError("For quick farming, choose one target")
             t = self.targets[0]
             if (
                 t.support
@@ -205,13 +205,13 @@ class Settings:
                 or self.day != 540
                 or t.count > 300 // t.dungeon.price
             ):
-                raise ValueError("Проверьте параметры быстрого фарма")
+                raise ValueError("Check the parameters of fast farming")
             if self.mode == "all" and (
                 t.count != 300 // t.dungeon.price or self.session != 300
             ):
-                raise ValueError("Неверный расчёт доступной энергии")
+                raise ValueError("Invalid power budget")
             if self.mode == "runs" and self.session != t.count * t.dungeon.price:
-                raise ValueError("Неверное количество прохождений")
+                raise ValueError("Invalid run count")
 
     def save(self, path=None):
         if path is None:
@@ -230,12 +230,12 @@ class Settings:
         if not path.exists():
             return cls()
         try:
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
             data["targets"] = tuple(Target(**row) for row in data["targets"])
             return cls(**data)
         except (ValueError, TypeError, KeyError, AttributeError) as e:
             raise ValueError(
-                "План повреждён. Расход заблокирован до сохранения нового плана"
+                "Plan’s damaged. Expenditure is blocked until the new plan is saved"
             ) from e
 
 
@@ -276,7 +276,7 @@ class Quote:
 
     def description(self):
         rows = [
-            f"{MODES[self.config.mode]} · {self.activity}/500 · энергия {self.power}/300"
+            f"{MODES[self.config.mode]} · {self.activity}/500 · energy {self.power}/300"
         ]
         for t in self.config.targets:
             if not t.enabled:
@@ -289,12 +289,10 @@ class Quote:
                 f"{t.label} · {runs} × {t.dungeon.price} = {sum(b.cost for b in groups)}"
             )
         rows.append(
-            f"До {self.total} энергии · останется не менее {self.power - self.total} при исходном балансе"
+            f"Up to {self.total} power · will remain {self.power - self.total} starting balance"
         )
         if self.config.mode == "daily":
-            rows.append(
-                "При 500/500 следующие серии отменяются. Число очков зависит от игры."
-            )
+            rows.append("Primary 500/500 The number of points depends on the game.")
         return "\n".join(rows)
 
 

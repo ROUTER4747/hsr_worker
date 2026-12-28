@@ -6,7 +6,7 @@ extension Console on DeskState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: panel,
-        title: const Text('Подключение и профиль'),
+        title: const Text('Connection and profile'),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
@@ -20,7 +20,7 @@ extension Console on DeskState {
                 ),
                 gap(10),
                 Text(
-                  'Разблокируй телефон и разреши отладку по USB. В игре нужны английский текст и сервер Europe. Экран игры появится на Mac.',
+                  'Unlock the phone and allow debugging over USB. Select English text and server Europe. The game screen will appear on this computer.',
                   style: tx(15, color: sub),
                 ),
                 gap(14),
@@ -28,40 +28,57 @@ extension Console on DeskState {
                 gap(8),
                 Text(
                   bound
-                      ? 'Профиль привязан'
-                      : 'Профиль привяжется при первом бое',
+                      ? 'Profile linked'
+                      : 'The first battle links your profile',
                   style: tx(16),
                 ),
                 gap(6),
                 Text(
-                  'За игровой день учтено $spent энергии. Обновление в 06:00 по Минску.',
+                  'Spent today $spent power. Reset at 06:00 Minsk time.',
                   style: tx(14, color: sub),
                 ),
                 for (final row in pending) ...[
                   gap(12),
                   Text(
-                    '${row[1]} · ${byId(row[2]).name} · × ${row[3]}\nДо боя ${row[5]}, в журнале отложено ${row[4]} энергии.',
+                    '${row[1]} · ${byId(row[2]).name} · × ${row[3]}\nBefore battle ${row[5]}, reserved ${row[4]} power.',
                     style: tx(14, color: gold),
                   ),
                   TextButton(
                     onPressed: busy ? null : () => Navigator.pop(ctx, row[0]),
-                    child: const Text('Проверить незавершённый бой'),
+                    child: const Text('Review pending battle'),
                   ),
                 ],
                 if (bound && pending.isEmpty)
                   TextButton(
                     onPressed: busy ? null : () => Navigator.pop(ctx, 'unbind'),
-                    child: const Text('Отвязать профиль'),
+                    child: const Text('Unlink profile'),
                   ),
                 const Divider(color: line),
                 gap(8),
                 Text(
-                  'HSR Worker   •   0.6.5   /   macOS',
+                  'HSR Worker   •   $appVersion   /   ${Platform.operatingSystem}',
                   style: tx(13, color: sub),
+                ),
+                ValueListenableBuilder<String>(
+                  valueListenable: updateStatus,
+                  builder: (_, text, child) =>
+                      Text(text, style: tx(13, color: gold)),
+                ),
+                Wrap(
+                  children: [
+                    TextButton(
+                      onPressed: checkUpdates,
+                      child: const Text('Check for updates'),
+                    ),
+                    TextButton(
+                      onPressed: openReleases,
+                      child: const Text('Releases'),
+                    ),
+                  ],
                 ),
                 gap(4),
                 Text(
-                  'Игровые изображения © HoYoverse · StarRailRes',
+                  'Game artwork © HoYoverse · StarRailRes',
                   style: tx(13, color: sub),
                 ),
               ],
@@ -71,7 +88,7 @@ extension Console on DeskState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Закрыть'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -79,15 +96,15 @@ extension Console on DeskState {
     if (!mounted || r == null) return;
     if (r == 'unbind') {
       if (await confirm(
-        'Отвязать профиль?',
-        'Следующий бой привяжет проверенный аккаунт. История и дневные лимиты сохранятся.',
-        'Отвязать',
+        'Unlink profile?',
+        'The next battle will link the verified account. History and limits are preserved.',
+        'Unlink',
       ))
         send('unbind');
     } else if (await confirm(
-      'Бой завершён?',
-      'Сначала проверь результат в игре. Вся стоимость серии останется в расходах дня.',
-      'Закрыть запись',
+      'Battle complete?',
+      'Check the result in the game first. The full batch cost will count toward today’s spending.',
+      'Close record',
     )) {
       send('ack', {'key': r});
     }
@@ -96,8 +113,8 @@ extension Console on DeskState {
   Widget rewardPage() => Column(
     children: [
       titleBar(
-        'Награды',
-        end: Text('Без расхода энергии', style: tx(14, color: mint)),
+        'Rewards',
+        end: Text('No power cost', style: tx(14, color: mint)),
       ),
       gap(10),
       Expanded(
@@ -112,7 +129,7 @@ extension Console on DeskState {
                     Row(
                       children: [
                         Text(
-                          'Разделы игры',
+                          'Reward sources',
                           style: tx(18, weight: FontWeight.w700),
                         ),
                         const Spacer(),
@@ -128,8 +145,8 @@ extension Console on DeskState {
                                 }),
                           child: Text(
                             tasks.length == flags.length
-                                ? 'Снять все'
-                                : 'Выбрать все',
+                                ? 'Clear all'
+                                : 'Select all',
                           ),
                         ),
                       ],
@@ -188,13 +205,26 @@ extension Console on DeskState {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Выбрано  ${tasks.length} из ${flags.length}',
+                            'Selected  ${tasks.length} from ${flags.length}',
                             style: tx(20, color: gold, weight: FontWeight.bold),
                           ),
                           gap(10),
                           Text(
-                            'Эти разделы учитываются и при фарме. Тренировка и энергия при фарме проверяются всегда.',
+                            'Farming uses the same rewards on the linked profile only.',
                             style: tx(14, color: sub),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: Text('Both saved accounts', style: tx(15)),
+                            subtitle: Text(
+                              'Europe · Rewards only · Current profile first',
+                              style: tx(12, color: sub),
+                            ),
+                            value: pair,
+                            onChanged: busy || starting
+                                ? null
+                                : (v) => edit(() => pair = v),
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
@@ -202,10 +232,7 @@ extension Console on DeskState {
                             onChanged: busy
                                 ? null
                                 : (v) => edit(() => closeGame = v),
-                            title: Text(
-                              'Закрыть игру после успеха',
-                              style: tx(15),
-                            ),
+                            title: Text('Close game on success', style: tx(15)),
                           ),
                           if (device.isEmpty) ...[
                             Text(usbHint, style: tx(13, color: gold)),
@@ -215,7 +242,7 @@ extension Console on DeskState {
                             children: [
                               Expanded(
                                 child: action(
-                                  'Только проверить',
+                                  'Check only',
                                   available && tasks.isNotEmpty
                                       ? () => launch()
                                       : null,
@@ -224,7 +251,7 @@ extension Console on DeskState {
                               gap(8),
                               Expanded(
                                 child: action(
-                                  'Собрать награды',
+                                  'Collect rewards',
                                   available && tasks.isNotEmpty
                                       ? () => launch(collect: true)
                                       : null,
@@ -249,10 +276,10 @@ extension Console on DeskState {
   Widget screenPage() => Column(
     children: [
       titleBar(
-        'Экран игры',
+        'Game screen',
         end: live
             ? action(
-                stopping ? 'Завершение…' : 'Завершить  ·  Esc',
+                stopping ? 'Stopping…' : 'End session  ·  Esc',
                 stopping ? null : () => send('stop'),
                 danger: true,
                 icon: Icons.stop_circle_outlined,
@@ -287,7 +314,9 @@ extension Console on DeskState {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        live ? 'Ожидаю кадр…' : 'Нет сеанса',
+                                        live
+                                            ? 'Waiting for a frame…'
+                                            : 'No session',
                                         style: tx(26, weight: FontWeight.bold),
                                       ),
                                       gap(8),
@@ -295,10 +324,10 @@ extension Console on DeskState {
                                         width: 285,
                                         child: Text(
                                           live
-                                              ? 'Телефон должен оставаться разблокированным.'
+                                              ? 'The phone must remain unlocked.'
                                               : device.isEmpty
                                               ? usbHint
-                                              : 'Запусти фарм, сбор наград или открой игру вручную.',
+                                              : 'Start farming, collect rewards or open the game manually.',
                                           style: tx(15, color: sub),
                                         ),
                                       ),
@@ -351,7 +380,7 @@ extension Console on DeskState {
                                       size: 18,
                                     ),
                                     gap(6),
-                                    Text('Состав', style: tx(14, color: gold)),
+                                    Text('Lineup', style: tx(14, color: gold)),
                                   ],
                                 ),
                               ),
@@ -363,11 +392,11 @@ extension Console on DeskState {
                     height: 44,
                     child: Text(
                       paused
-                          ? 'Пауза ввода. Бой в игре может продолжаться.'
+                          ? 'Input paused. The battle can continue.'
                           : stage.isNotEmpty
                           ? stage
                           : status.isEmpty
-                          ? 'Экран игры доступен только на Mac.'
+                          ? 'The game is visible on this computer.'
                           : status,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -388,7 +417,7 @@ extension Console on DeskState {
                           onLongPress: () async {
                             final row = logs[i];
                             await Clipboard.setData(ClipboardData(text: row));
-                            if (mounted) notify('Строка скопирована');
+                            if (mounted) notify('Line copied');
                           },
                           child: Text(logs[i], style: tx(13, color: sub)),
                         ),
@@ -407,22 +436,22 @@ extension Console on DeskState {
                     Text(
                       live
                           ? auto
-                                ? 'Выполнение'
-                                : 'Управление'
-                          : 'Ручной режим',
+                                ? 'Progress'
+                                : 'Controls'
+                          : 'Manual mode',
                       style: tx(19, weight: FontWeight.bold),
                     ),
                     gap(12),
                     if (!live)
                       action(
-                        'Открыть HSR',
+                        'Open HSR',
                         available ? () => launch(hand: true) : null,
                         primary: true,
                         icon: Icons.play_arrow_rounded,
                       ),
                     if (auto) ...[
                       action(
-                        paused ? 'Продолжить' : 'Пауза',
+                        paused ? 'Continue' : 'Pause',
                         stopping ? null : () => send('pause'),
                         primary: true,
                         icon: paused
@@ -432,9 +461,7 @@ extension Console on DeskState {
                       gap(9),
                       if (farming)
                         action(
-                          after
-                              ? 'Остановка запрошена'
-                              : 'Остановить после серии',
+                          after ? 'Stop requested' : 'Stop after batch',
                           after || stopping ? null : () => send('after'),
                         ),
                     ],
@@ -446,26 +473,26 @@ extension Console on DeskState {
                           children: [
                             gap(12),
                             Text(
-                              v?['title'] ?? 'Подключение…',
+                              v?['title'] ?? 'Connection…',
                               style: tx(15, color: mint),
                             ),
                             gap(4),
                             if (v != null)
                               Text(
-                                "Кадр ${v['seq']}  ·  ${v['age']} мс",
+                                "Frame ${v['seq']}  ·  ${v['age']} ms",
                                 style: tx(13, color: sub),
                               ),
                             if (!auto) ...[
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text('Ввод мышью', style: tx(14)),
+                                title: Text('Mouse input', style: tx(14)),
                                 value: manual,
                                 onChanged: busy || stopping || v == null
                                     ? null
                                     : (x) => edit(() => manual = x),
                               ),
                               action(
-                                'Сохранить кадр',
+                                'Save frame',
                                 available && v?['canSave'] == true
                                     ? () => send('export', {'image': true})
                                     : null,
@@ -474,15 +501,15 @@ extension Console on DeskState {
                               const Divider(color: line),
                               gap(10),
                               Text(
-                                'Диагностика в открытом мире',
+                                'Overworld diagnostics',
                                 style: tx(13, color: sub),
                               ),
                               gap(10),
                               for (final repeat in [false, true]) ...[
                                 action(
                                   repeat
-                                      ? 'Проверить 10 переходов'
-                                      : 'Открыть и закрыть гид',
+                                      ? 'Check 10 transitions'
+                                      : 'Open and close the guide',
                                   available && v?['world'] == true
                                       ? () => send('tour', {'repeat': repeat})
                                       : null,
@@ -490,13 +517,13 @@ extension Console on DeskState {
                                 gap(8),
                               ],
                               action(
-                                'Два касания',
+                                'Two touches',
                                 available && v?['world'] == true
                                     ? () async {
                                         if (await confirm(
-                                          'Проверить два касания?',
-                                          'Персонаж сделает короткий шаг, камера повернётся. Нужна безопасная зона.',
-                                          'Проверить',
+                                          'Check two touches?',
+                                          'The character will take a short step, the camera will turn.',
+                                          'Check',
                                         ))
                                           send('dual');
                                       }
@@ -508,13 +535,13 @@ extension Console on DeskState {
                       ),
                     gap(16),
                     action(
-                      'Только текст (.txt)',
+                      'Text only (.txt)',
                       logs.isEmpty ? null : () => send('export'),
                       icon: Icons.download_outlined,
                     ),
                     gap(14),
                     Text(
-                      'При зависании нажми «Сохранить лог» вверху окна. Проверь кадры перед отправкой.',
+                      'If stuck, select Save log at the top. Review screenshots before sharing.',
                       style: tx(13, color: sub),
                     ),
                   ],
@@ -531,9 +558,9 @@ extension Console on DeskState {
     return Column(
       children: [
         titleBar(
-          'Отчёты',
+          'Reports',
           end: action(
-            'Показать в Finder',
+            'Show in folder',
             file == null ? null : () => send('finder', {'file': file}),
             icon: Icons.folder_open,
             height: 36,
@@ -551,7 +578,7 @@ extension Console on DeskState {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'История сеансов',
+                        'Session history',
                         style: tx(17, color: gold, weight: FontWeight.bold),
                       ),
                       gap(14),
@@ -596,7 +623,7 @@ extension Console on DeskState {
                   report.isEmpty
                       ? Center(
                           child: Text(
-                            'Здесь появятся итоги первого сеанса',
+                            'The results of the first session will appear here',
                             style: tx(17, color: sub),
                           ),
                         )
@@ -649,7 +676,7 @@ extension Console on DeskState {
             pic(item['icon'], 31),
             gap(5),
             Flexible(
-              child: Text("${item['ru']}  × ${details.last}", style: tx(14)),
+              child: Text("${details.first}  × ${details.last}", style: tx(14)),
             ),
           ],
         ),
@@ -662,7 +689,7 @@ extension Console on DeskState {
     if (split > 0 &&
         s.contains(' × ') &&
         (flags.values.contains(s.substring(0, split)) ||
-            s.startsWith('Тренировка · '))) {
+            s.startsWith('Daily Training · '))) {
       final rewards = s.substring(split + 3).split(', ');
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -688,10 +715,10 @@ extension Console on DeskState {
       final k =
           {
             for (final e in flags.entries) e.value: iconFor(e.key),
-            'Тренировка': 'daily',
-            'Вход': 'train',
-            'Подписка': 'item1',
-            'План фарма': 'farm',
+            'Daily Training': 'daily',
+            'Login': 'train',
+            'Express Supply Pass': 'item1',
+            'Farming plan': 'farm',
           }[parts.first] ??
           'guide';
       return Container(
@@ -718,9 +745,9 @@ extension Console on DeskState {
         s,
         style: tx(
           14,
-          color: s.startsWith('Остановка')
+          color: s.startsWith('Stopped')
               ? const Color(0xffffb6ac)
-              : s.startsWith('Победа')
+              : s.startsWith('Victory')
               ? mint
               : sub,
         ),

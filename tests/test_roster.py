@@ -35,7 +35,7 @@ class RosterTests(unittest.TestCase):
             ("", "", "", "Anaxa", "Boothill", "Sparkle", "Sparxie", "", "Firefly"),
         )
         self.assertEqual(a.roster.focus, "Firefly")
-        self.assertIn("в запасе", a.observation.line())
+        self.assertIn("on bench", a.observation.line())
         self.assertTrue(a.roster.protected(a.field.slots[-1]))
         self.assertIsNone(a.decide(WeeklyPlan()))
         self.assertEqual(
@@ -72,11 +72,11 @@ class RosterTests(unittest.TestCase):
         self.assertIsNone(r.buy((replace(card, back=False),)))
         self.assertIsNone(replace(r, board=replace(r.board, gold=10)).buy((card,)))
         a.__dict__["offers"] = [card]
-        self.assertIn("команда Anaxa", a.market(Match()).label)
+        self.assertIn("team Anaxa", a.market(Match()).label)
 
     def test_role_and_focus(self):
         r = view("field55").roster
-        self.assertEqual(r.focus_position, "на поле")
+        self.assertEqual(r.focus_position, "deployed")
         self.assertTrue(r.protected(r.board.slots[1]))
         self.assertTrue(r.protected(r.board.slots[2]))
         self.assertGreater(r.gear_rank(r.board.slots[1]), r.gear_rank(r.board.slots[2]))
@@ -88,7 +88,7 @@ class RosterTests(unittest.TestCase):
         card = Offer("Bailu", 2, (247, 121), 0, False, True)
         self.assertIsNone(r.buy([card]))
         funded = replace(r, board=replace(r.board, gold=8))
-        self.assertEqual(funded.buy([card]), (card, "защита отряда"))
+        self.assertEqual(funded.buy([card]), (card, "squad"))
 
     def test_position_and_no_duplicate(self):
         r = view("placed63").roster
@@ -143,4 +143,4 @@ class RosterTests(unittest.TestCase):
         self.assertIn("Firefly", events[0]["bench"])
         self.assertNotIn("Firefly", events[0]["front"])
         m.record_team(v.roster)
-        self.assertIn("Firefly (в запасе)", " ".join(m.report()))
+        self.assertIn("Firefly (on bench)", " ".join(m.report()))

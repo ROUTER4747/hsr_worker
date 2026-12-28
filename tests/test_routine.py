@@ -156,7 +156,7 @@ class TestScreens(unittest.TestCase):
         r = job(Device(fixture("TOS_AGREE_CHECKBOX")), True)
         self.assertFalse(r.run())
         self.assertEqual(r.s.actions, [])
-        self.assertIn("Условия", r.problem)
+        self.assertIn("Terms", r.problem)
 
     def test_items_need_footer(self):
         self.assertNotEqual(View(fixture("ITEMS_EN", "GET_REWARD")).page, RECEIPT)
@@ -240,7 +240,7 @@ class TestRoutine(unittest.TestCase):
         r = job(d)
         self.assertFalse(r.run())
         self.assertEqual(d.actions, [])
-        self.assertNotIn("Получено", r.summary())
+        self.assertNotIn("Claimed", r.summary())
 
     def test_denies_review_claim(self):
         d = Device(daily())
@@ -278,14 +278,14 @@ class TestRoutine(unittest.TestCase):
         r.active = DAILY
         r.daily()
         self.assertEqual(r.s.actions, [])
-        self.assertIn("Можно забрать", r.summary())
+        self.assertIn("Ready to claim", r.summary())
         d = Device(daily())
         r = job(d, True)
         r.guide = Mock(return_value=View(d.read()))
         r.active = DAILY
         r.daily()
         self.assertEqual(d.actions, [])
-        self.assertNotIn("Получены этапы", r.summary())
+        self.assertNotIn("Stages received", r.summary())
 
     def test_lost_confirmation_no_retry(self):
         im = daily()
@@ -297,7 +297,7 @@ class TestRoutine(unittest.TestCase):
         with self.assertRaises(Halt):
             r.daily()
         self.assertEqual(len(r.s.actions), 1)
-        self.assertIn("не подтверждён", r.summary())
+        self.assertIn("not confirmed", r.summary())
 
     def test_stale_and_duplicate_frames(self):
         s = Device(daily())
@@ -315,13 +315,13 @@ class TestRoutine(unittest.TestCase):
         r = job(s)
         with self.assertRaises(ConnectionError):
             r.run()
-        self.assertIn("прерван", r.summary())
+        self.assertIn("Session interrupted", r.summary())
         self.assertEqual(s.actions, [])
 
     def test_report(self):
         with TemporaryDirectory() as dirname:
-            file = save_report("Почта · нет вложений", Path(dirname))
-            self.assertEqual(file.read_text(), "Почта · нет вложений\n")
+            file = save_report("Mail · no investment", Path(dirname))
+            self.assertEqual(file.read_text(), "Mail · no investment\n")
             self.assertEqual(file.stat().st_mode & 0o777, 0o600)
 
 
@@ -419,8 +419,8 @@ class TestRoutes(unittest.TestCase):
         with patch("routine.receipt_text", return_value="Credit × 20"):
             self.assertTrue(r.run(), r.summary())
         self.assertEqual(len(d.actions), 6)
-        self.assertEqual(r.receipts, ["Почта · Credit × 20"])
-        self.assertEqual(r.results["Почта"], "Получено")
+        self.assertEqual(r.receipts, ["Mail · Credit × 20"])
+        self.assertEqual(r.results["Mail"], "Claimed")
         self.assertFalse(r.pending)
 
     def test_mail_no_repeat(self):
@@ -430,7 +430,7 @@ class TestRoutes(unittest.TestCase):
             self.assertTrue(r.run(), r.summary())
             self.assertEqual(len(d.actions), 4)
             self.assertFalse(r.receipts)
-            self.assertNotIn("Получено", r.summary())
+            self.assertNotIn("Claimed", r.summary())
 
     def test_assign_auto_continues(self):
         base = ("ASSIGNMENT_CHECK", "ASSIGN_EN", "HOURLY", "ASSIGN_RUNNING", "CLOSE")
@@ -448,7 +448,7 @@ class TestRoutes(unittest.TestCase):
         r = job(d, True, ("assign",))
         with patch("routine.receipt_text", return_value=""):
             self.assertTrue(r.run(), r.summary())
-        self.assertIn("продолжаются", r.summary())
+        self.assertIn("continue", r.summary())
         self.assertEqual(len(d.actions), 6)
         self.assertEqual(d.actions[2], ("tap", 1017, 633))
 
@@ -521,13 +521,13 @@ class TestPassRewards(unittest.TestCase):
                 ("tap", 1232, 37),
             ],
         )
-        self.assertIn("Уровни · получено", r.summary())
+        self.assertIn("Levels · claimed", r.summary())
         self.assertIn("Traveler's Guide × 6, Credit × 50000", r.summary())
 
     def test_read_only(self):
         d = Device(bp_frame("Glow"))
-        _, state = job(d).pass_section(PASS, "Уровни")
-        self.assertEqual(state, "Можно забрать")
+        _, state = job(d).pass_section(PASS, "Levels")
+        self.assertEqual(state, "Ready to claim")
         self.assertFalse(d.actions)
 
     def test_retry_only_before_input(self):
@@ -542,8 +542,8 @@ class TestPassRewards(unittest.TestCase):
             return next(frames, d.frames[0])
 
         d.read = read
-        _, state = r.pass_section(PASS, "Уровни")
-        self.assertEqual(state, "Получено")
+        _, state = r.pass_section(PASS, "Levels")
+        self.assertEqual(state, "Claimed")
         self.assertEqual(d.actions, [("tap", 871, 670), ("tap", 635, 569)])
 
     def test_skip_missing_free_tier_and_continue(self):
@@ -560,7 +560,7 @@ class TestPassRewards(unittest.TestCase):
         r.energy = Mock()
         self.assertTrue(r.run(), r.summary())
         r.energy.assert_called_once()
-        self.assertIn("Уровни · пропущено", r.summary())
+        self.assertIn("Levels · missed", r.summary())
         self.assertEqual(
             d.actions,
             [("tap", 874, 46), ("tap", 59, 220), ("tap", 57, 125), ("tap", 1232, 37)],
@@ -570,7 +570,7 @@ class TestPassRewards(unittest.TestCase):
         d = Device(bp_frame("Glow"))
         r = job(d, True)
         with self.assertRaises(Halt):
-            r.pass_section(PASS, "Уровни")
+            r.pass_section(PASS, "Levels")
         self.assertEqual(d.actions, [("tap", 871, 670)])
         self.assertTrue(r.pending)
 
@@ -600,7 +600,7 @@ class TestDecemberRewards(unittest.TestCase):
         j.support()
         j.support()
         self.assertEqual(len(d.actions), 2)
-        self.assertIn("Поддержка · 4000 кредитов", j.receipts)
+        self.assertIn("Support · 4000 loan", j.receipts)
 
     def test_reserve_and_challenge(self):
         from dungeons import FarmView

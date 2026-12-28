@@ -7,7 +7,6 @@
     "loot": [
       {
         "icon": "item213",
-        "ru": "Путеводитель путешественника",
         "en": "Traveler's Guide"
       }
     ]
@@ -20,7 +19,6 @@
     "loot": [
       {
         "icon": "item223",
-        "ru": "Очищенный эфир",
         "en": "Refined Aether"
       }
     ]
@@ -33,7 +31,6 @@
     "loot": [
       {
         "icon": "item2",
-        "ru": "Кредиты",
         "en": "Credit"
       }
     ]
@@ -46,7 +43,6 @@
     "loot": [
       {
         "icon": "item213",
-        "ru": "Путеводитель путешественника",
         "en": "Traveler's Guide"
       }
     ]
@@ -59,7 +55,6 @@
     "loot": [
       {
         "icon": "item223",
-        "ru": "Очищенный эфир",
         "en": "Refined Aether"
       }
     ]
@@ -72,7 +67,6 @@
     "loot": [
       {
         "icon": "item2",
-        "ru": "Кредиты",
         "en": "Credit"
       }
     ]
@@ -85,7 +79,6 @@
     "loot": [
       {
         "icon": "item213",
-        "ru": "Путеводитель путешественника",
         "en": "Traveler's Guide"
       }
     ]
@@ -98,7 +91,6 @@
     "loot": [
       {
         "icon": "item223",
-        "ru": "Очищенный эфир",
         "en": "Refined Aether"
       }
     ]
@@ -111,7 +103,6 @@
     "loot": [
       {
         "icon": "item2",
-        "ru": "Кредиты",
         "en": "Credit"
       }
     ]
@@ -124,7 +115,6 @@
     "loot": [
       {
         "icon": "item213",
-        "ru": "Путеводитель путешественника",
         "en": "Traveler's Guide"
       }
     ]
@@ -137,7 +127,6 @@
     "loot": [
       {
         "icon": "item223",
-        "ru": "Очищенный эфир",
         "en": "Refined Aether"
       }
     ]
@@ -150,7 +139,6 @@
     "loot": [
       {
         "icon": "item2",
-        "ru": "Кредиты",
         "en": "Credit"
       }
     ]
@@ -163,7 +151,6 @@
     "loot": [
       {
         "icon": "item213",
-        "ru": "Путеводитель путешественника",
         "en": "Traveler's Guide"
       }
     ]
@@ -176,7 +163,6 @@
     "loot": [
       {
         "icon": "item223",
-        "ru": "Очищенный эфир",
         "en": "Refined Aether"
       }
     ]
@@ -189,7 +175,6 @@
     "loot": [
       {
         "icon": "item2",
-        "ru": "Кредиты",
         "en": "Credit"
       }
     ]
@@ -202,7 +187,6 @@
     "loot": [
       {
         "icon": "item110113",
-        "ru": "Всеразрушающий клинок",
         "en": "Worldbreaker Blade"
       }
     ]
@@ -215,7 +199,6 @@
     "loot": [
       {
         "icon": "item110183",
-        "ru": "Клыки лунного озверения",
         "en": "Moon Rage Fang"
       }
     ]
@@ -228,7 +211,6 @@
     "loot": [
       {
         "icon": "item110283",
-        "ru": "Мириады оттенков: Судьба в руках Недотёпы",
         "en": "Omnicolor, Fool's Own"
       }
     ]
@@ -241,7 +223,6 @@
     "loot": [
       {
         "icon": "item110143",
-        "ru": "Страж янтаря",
         "en": "Safeguard of Amber"
       }
     ]
@@ -254,7 +235,6 @@
     "loot": [
       {
         "icon": "item110213",
-        "ru": "Божественный янтарь",
         "en": "Divine Amber"
       }
     ]
@@ -267,7 +247,6 @@
     "loot": [
       {
         "icon": "item110123",
-        "ru": "Стрела охотника за звёздами",
         "en": "Arrow of the Starchaser"
       }
     ]
@@ -280,7 +259,6 @@
     "loot": [
       {
         "icon": "item110193",
-        "ru": "Выстрел против часовой",
         "en": "Countertemporal Shot"
       }
     ]
@@ -293,7 +271,6 @@
     "loot": [
       {
         "icon": "item110273",
-        "ru": "Копьё возмездия",
         "en": "Lance of Retribution"
       }
     ]
@@ -306,7 +283,6 @@
     "loot": [
       {
         "icon": "item110173",
-        "ru": "Цветок вечности",
         "en": "Flower of Eternity"
       }
     ]
@@ -319,7 +295,6 @@
     "loot": [
       {
         "icon": "item110243",
-        "ru": "Плод многообразия",
         "en": "Myriad Fruit"
       }
     ]
@@ -332,7 +307,6 @@
     "loot": [
       {
         "icon": "item110133",
-        "ru": "Ключ к мудрости",
         "en": "Key of Wisdom"
       }
     ]
@@ -345,7 +319,6 @@
     "loot": [
       {
         "icon": "item110203",
-        "ru": "Мастерский цветной набросок",
         "en": "Exquisite Colored Draft"
       }
     ]
@@ -358,7 +331,6 @@
     "loot": [
       {
         "icon": "item110293",
-        "ru": "Космическая диорама",
         "en": "Cosmic Sandpit"
       }
     ]
@@ -371,7 +343,6 @@
     "loot": [
       {
         "icon": "item110163",
-        "ru": "Симфония созвездий",
         "en": "Stellaris Symphony"
       }
     ]
@@ -384,7 +355,6 @@
     "loot": [
       {
         "icon": "item110233",
-        "ru": "Небесная мелодия",
         "en": "Heavenly Melody"
       }
     ]
@@ -397,7 +367,6 @@
     "loot": [
       {
         "icon": "item110153",
-        "ru": "Обсидиан одержимости",
         "en": "Obsidian of Obsession"
       }
     ]
@@ -410,7 +379,6 @@
     "loot": [
       {
         "icon": "item110223",
-        "ru": "Небесный крематор",
         "en": "Heaven Incinerator"
       }
     ]
@@ -423,7 +391,6 @@
     "loot": [
       {
         "icon": "item110313",
-        "ru": "Сердце Фагусы",
         "en": "Heart of Phagousa"
       }
     ]
@@ -436,7 +403,6 @@
     "loot": [
       {
         "icon": "item110253",
-        "ru": "Бутон сознания",
         "en": "Flower of Ālaya"
       }
     ]
@@ -449,7 +415,6 @@
     "loot": [
       {
         "icon": "item110263",
-        "ru": "Коллекционное собрание «Пушистого скитальца»",
         "en": "The Fluffy Collector's Edition"
       }
     ]
@@ -462,7 +427,6 @@
     "loot": [
       {
         "icon": "item110406",
-        "ru": "Чугун пустоты",
         "en": "Void Cast Iron"
       }
     ]
@@ -475,7 +439,6 @@
     "loot": [
       {
         "icon": "item110405",
-        "ru": "Глаз бури",
         "en": "Storm Eye"
       }
     ]
@@ -488,7 +451,6 @@
     "loot": [
       {
         "icon": "item110404",
-        "ru": "Электрическая корона тени прошлого",
         "en": "Lightning Crown of the Past Shadow"
       }
     ]
@@ -501,7 +463,6 @@
     "loot": [
       {
         "icon": "item110402",
-        "ru": "Эндотермический хитин",
         "en": "Endotherm Chitin"
       }
     ]
@@ -514,7 +475,6 @@
     "loot": [
       {
         "icon": "item110401",
-        "ru": "Сломанные зубы железного волка",
         "en": "Broken Teeth of Iron Wolf"
       }
     ]
@@ -527,7 +487,6 @@
     "loot": [
       {
         "icon": "item110403",
-        "ru": "Снежный рог",
         "en": "Horn of Snow"
       }
     ]
@@ -540,7 +499,6 @@
     "loot": [
       {
         "icon": "item110407",
-        "ru": "Золотая корона тени прошлого",
         "en": "Golden Crown of the Past Shadow"
       }
     ]
@@ -553,7 +511,6 @@
     "loot": [
       {
         "icon": "item110413",
-        "ru": "Гелидный хитин",
         "en": "Gelid Chitin"
       }
     ]
@@ -566,7 +523,6 @@
     "loot": [
       {
         "icon": "item110414",
-        "ru": "Электрический посох оборотня",
         "en": "Shape Shifter's Lightning Staff"
       }
     ]
@@ -579,7 +535,6 @@
     "loot": [
       {
         "icon": "item110417",
-        "ru": "Усмиряющий талисман",
         "en": "Suppressing Edict"
       }
     ]
@@ -592,7 +547,6 @@
     "loot": [
       {
         "icon": "item110416",
-        "ru": "Обезьяний шип",
         "en": "Nail of the Ape"
       }
     ]
@@ -605,7 +559,6 @@
     "loot": [
       {
         "icon": "item110412",
-        "ru": "Раскалённое лезвие",
         "en": "Searing Steel Blade"
       }
     ]
@@ -618,7 +571,6 @@
     "loot": [
       {
         "icon": "item110415",
-        "ru": "Прах вознёсшейся",
         "en": "Ascendant Debris"
       }
     ]
@@ -631,7 +583,6 @@
     "loot": [
       {
         "icon": "item110411",
-        "ru": "Призрачный пропуск",
         "en": "Netherworld Token"
       }
     ]
@@ -644,7 +595,6 @@
     "loot": [
       {
         "icon": "item110423",
-        "ru": "Холодильник грёз",
         "en": "Dream Fridge"
       }
     ]
@@ -657,7 +607,6 @@
     "loot": [
       {
         "icon": "item110426",
-        "ru": "Огнемёт грёз",
         "en": "Dream Flamer"
       }
     ]
@@ -670,7 +619,6 @@
     "loot": [
       {
         "icon": "item110422",
-        "ru": "Пылающее сердце",
         "en": "Raging Heart"
       }
     ]
@@ -683,7 +631,6 @@
     "loot": [
       {
         "icon": "item110421",
-        "ru": "Разрешение на работу КММ",
         "en": "IPC Work Permit"
       }
     ]
@@ -696,7 +643,6 @@
     "loot": [
       {
         "icon": "item110427",
-        "ru": "Аккордный мираж",
         "en": "Chordal Mirage"
       }
     ]
@@ -709,7 +655,6 @@
     "loot": [
       {
         "icon": "item110424",
-        "ru": "Гвоздь звериного гроба",
         "en": "Nail of the Beast Coffin"
       }
     ]
@@ -722,7 +667,6 @@
     "loot": [
       {
         "icon": "item110425",
-        "ru": "Бокал пьяных времён",
         "en": "A Glass of the Besotted Era"
       }
     ]
@@ -735,7 +679,6 @@
     "loot": [
       {
         "icon": "item110437",
-        "ru": "Предвестник раздора",
         "en": "Harbinger of Strife"
       }
     ]
@@ -748,7 +691,6 @@
     "loot": [
       {
         "icon": "item110436",
-        "ru": "Тусклый лунный блеск",
         "en": "Darkveil Moonlight"
       }
     ]
@@ -761,7 +703,6 @@
     "loot": [
       {
         "icon": "item110431",
-        "ru": "Агрессивный сгусток",
         "en": "Invasive Clot"
       }
     ]
@@ -774,7 +715,6 @@
     "loot": [
       {
         "icon": "item110435",
-        "ru": "Сумеречный бутон",
         "en": "Charred Bud of Twilight"
       }
     ]
@@ -787,7 +727,6 @@
     "loot": [
       {
         "icon": "item110433",
-        "ru": "Рваный плавник сирены",
         "en": "Sea Siren's Torn Fin"
       }
     ]
@@ -800,7 +739,6 @@
     "loot": [
       {
         "icon": "item110432",
-        "ru": "Ослепительный протуберанец",
         "en": "Radiant Prominence"
       }
     ]
@@ -813,7 +751,6 @@
     "loot": [
       {
         "icon": "item110434",
-        "ru": "Громовое бренчание",
         "en": "Thunder Strum"
       }
     ]
@@ -826,7 +763,6 @@
     "loot": [
       {
         "icon": "item110443",
-        "ru": "Ухмылка шута",
         "en": "Sneering Harlequin"
       }
     ]
@@ -839,12 +775,10 @@
     "loot": [
       {
         "icon": "set133",
-        "ru": "Актёр звёздной точки",
         "en": "Dreamlit Actor"
       },
       {
         "icon": "set134",
-        "ru": "Пожирательница запретных плодов",
         "en": "The Edacious Heretic"
       }
     ]
@@ -857,12 +791,10 @@
     "loot": [
       {
         "icon": "set131",
-        "ru": "Взор навигатора Взираи",
         "en": "As Navigator Isee Sees It"
       },
       {
         "icon": "set132",
-        "ru": "Обращённый к небесам кузнец",
         "en": "Divine-Querying Master Smith"
       }
     ]
@@ -875,12 +807,10 @@
     "loot": [
       {
         "icon": "set129",
-        "ru": "Блистательная чародейка",
         "en": "Ever-Glorious Magical Girl"
       },
       {
         "icon": "set130",
-        "ru": "Недосягаемый прорицатель",
         "en": "Diviner of Distant Reach"
       }
     ]
@@ -893,12 +823,10 @@
     "loot": [
       {
         "icon": "set127",
-        "ru": "Воссоздающий мир спаситель",
         "en": "World-Remaking Deliverer"
       },
       {
         "icon": "set128",
-        "ru": "Таящий сияние отшельник",
         "en": "Self-Enshrouded Recluse"
       }
     ]
@@ -911,12 +839,10 @@
     "loot": [
       {
         "icon": "set125",
-        "ru": "Воительница солнца и грозы",
         "en": "Warrior Goddess of Sun and Thunder"
       },
       {
         "icon": "set126",
-        "ru": "Преследующий волны капитан",
         "en": "Wavestrider Captain"
       }
     ]
@@ -929,12 +855,10 @@
     "loot": [
       {
         "icon": "set123",
-        "ru": "Воспетый эпосом герой",
         "en": "Hero of Triumphant Song"
       },
       {
         "icon": "set124",
-        "ru": "Поющий элегии рапсод",
         "en": "Poet of Mourning Collapse"
       }
     ]
@@ -947,12 +871,10 @@
     "loot": [
       {
         "icon": "set121",
-        "ru": "Тернистый путь священника",
         "en": "Sacerdos' Relived Ordeal"
       },
       {
         "icon": "set122",
-        "ru": "Затерянный в знаниях учёный",
         "en": "Scholar Lost in Erudition"
       }
     ]
@@ -965,12 +887,10 @@
     "loot": [
       {
         "icon": "set119",
-        "ru": "Железная кавалерия против нашествия",
         "en": "Iron Cavalry Against the Scourge"
       },
       {
         "icon": "set120",
-        "ru": "Храбрость ветра",
         "en": "The Wind-Soaring Valorous"
       }
     ]
@@ -983,12 +903,10 @@
     "loot": [
       {
         "icon": "set117",
-        "ru": "Первооткрыватель мёртвых вод",
         "en": "Pioneer Diver of Dead Waters"
       },
       {
         "icon": "set118",
-        "ru": "Часовщик сонных махинаций",
         "en": "Watchmaker, Master of Dream Machinations"
       }
     ]
@@ -1001,12 +919,10 @@
     "loot": [
       {
         "icon": "set115",
-        "ru": "Сжигающий дотла герцог",
         "en": "The Ashblazing Grand Duke"
       },
       {
         "icon": "set116",
-        "ru": "Пленник мрачной темницы",
         "en": "Prisoner in Deep Confinement"
       }
     ]
@@ -1019,12 +935,10 @@
     "loot": [
       {
         "icon": "set113",
-        "ru": "Долгоживущий ученик",
         "en": "Longevous Disciple"
       },
       {
         "icon": "set114",
-        "ru": "Вестник, блуждающий в хакерском пространстве",
         "en": "Messenger Traversing Hackerspace"
       }
     ]
@@ -1037,12 +951,10 @@
     "loot": [
       {
         "icon": "set107",
-        "ru": "Кузнец огня и лавы",
         "en": "Firesmith of Lava-Forging"
       },
       {
         "icon": "set112",
-        "ru": "Головорез бандитской пустыни",
         "en": "Wastelander of Banditry Desert"
       }
     ]
@@ -1055,12 +967,10 @@
     "loot": [
       {
         "icon": "set103",
-        "ru": "Рыцарь дворца чистоты",
         "en": "Knight of Purity Palace"
       },
       {
         "icon": "set109",
-        "ru": "Бэнд испепеляющего грома",
         "en": "Band of Sizzling Thunder"
       }
     ]
@@ -1073,12 +983,10 @@
     "loot": [
       {
         "icon": "set106",
-        "ru": "Страж снежной метели",
         "en": "Guard of Wuthering Snow"
       },
       {
         "icon": "set108",
-        "ru": "Гений бриллиантовых звёзд",
         "en": "Genius of Brilliant Stars"
       }
     ]
@@ -1091,12 +999,10 @@
     "loot": [
       {
         "icon": "set101",
-        "ru": "Скиталец блуждающего облака",
         "en": "Passerby of Wandering Cloud"
       },
       {
         "icon": "set102",
-        "ru": "Стрелок дикой пшеницы",
         "en": "Musketeer of Wild Wheat"
       }
     ]
@@ -1109,12 +1015,10 @@
     "loot": [
       {
         "icon": "set105",
-        "ru": "Чемпион уличного бокса",
         "en": "Champion of Streetwise Boxing"
       },
       {
         "icon": "set111",
-        "ru": "Вор падающего метеора",
         "en": "Thief of Shooting Meteor"
       }
     ]
@@ -1127,12 +1031,10 @@
     "loot": [
       {
         "icon": "set104",
-        "ru": "Охотник ледникового леса",
         "en": "Hunter of Glacial Forest"
       },
       {
         "icon": "set110",
-        "ru": "Орёл сумеречного рубежа",
         "en": "Eagle of Twilight Line"
       }
     ]
@@ -1145,12 +1047,10 @@
     "loot": [
       {
         "icon": "set329",
-        "ru": "Миг радости бога",
         "en": "God's Moment of Joy"
       },
       {
         "icon": "set330",
-        "ru": "Подпространственный центр контроля аномалий",
         "en": "Subspace ASC Center"
       }
     ]
@@ -1163,12 +1063,10 @@
     "loot": [
       {
         "icon": "set327",
-        "ru": "Порт падающих звёзд",
         "en": "Fallen Star Anchorage"
       },
       {
         "icon": "set328",
-        "ru": "Институт биологических исследований",
         "en": "Cosmic Life Sciences Institute"
       }
     ]
@@ -1181,12 +1079,10 @@
     "loot": [
       {
         "icon": "set325",
-        "ru": "Уровень Зеро Панклорда",
         "en": "Punklorde Stage Zero"
       },
       {
         "icon": "set326",
-        "ru": "Город тысячи звёзд",
         "en": "City of Converging Stars"
       }
     ]
@@ -1199,12 +1095,10 @@
     "loot": [
       {
         "icon": "set323",
-        "ru": "Вечная земля Амфореус",
         "en": "Amphoreus, The Eternal Land"
       },
       {
         "icon": "set324",
-        "ru": "Тэнгоку @Стрим",
         "en": "Tengoku@Livestream"
       }
     ]
@@ -1217,12 +1111,10 @@
     "loot": [
       {
         "icon": "set321",
-        "ru": "Волшебная страна фей",
         "en": "Arcadia of Woven Dreams"
       },
       {
         "icon": "set322",
-        "ru": "Хмельная бухта",
         "en": "Revelry by the Sea"
       }
     ]
@@ -1235,12 +1127,10 @@
     "loot": [
       {
         "icon": "set319",
-        "ru": "Безмолвная страна костей",
         "en": "Bone Collection's Serene Demesne"
       },
       {
         "icon": "set320",
-        "ru": "Древо глубоких раздумий",
         "en": "Giant Tree of Rapt Brooding"
       }
     ]
@@ -1253,12 +1143,10 @@
     "loot": [
       {
         "icon": "set317",
-        "ru": "Русалка, затопленные берега",
         "en": "Lushaka, the Sunken Seas"
       },
       {
         "icon": "set318",
-        "ru": "Чудесный банановый рай",
         "en": "The Wondrous BananAmusement Park"
       }
     ]
@@ -1271,12 +1159,10 @@
     "loot": [
       {
         "icon": "set315",
-        "ru": "Дуранская династия волков",
         "en": "Duran, Dynasty of Running Wolves"
       },
       {
         "icon": "set316",
-        "ru": "Лотосовый фонарь дворца",
         "en": "Forge of the Kalpagni Lantern"
       }
     ]
@@ -1289,12 +1175,10 @@
     "loot": [
       {
         "icon": "set313",
-        "ru": "Бесплодная Сигония",
         "en": "Sigonia, the Unclaimed Desolation"
       },
       {
         "icon": "set314",
-        "ru": "Мир Идзумо и Царство Такама",
         "en": "Izumo Gensei and Takama Divine Realm"
       }
     ]
@@ -1307,12 +1191,10 @@
     "loot": [
       {
         "icon": "set311",
-        "ru": "Небесный фронт Глатирамер",
         "en": "Firmament Frontline: Glamoth"
       },
       {
         "icon": "set312",
-        "ru": "Земля грёз Пенакония",
         "en": "Penacony, Land of the Dreams"
       }
     ]
@@ -1325,12 +1207,10 @@
     "loot": [
       {
         "icon": "set309",
-        "ru": "Звездистая арена",
         "en": "Rutilant Arena"
       },
       {
         "icon": "set310",
-        "ru": "Сломанный киль",
         "en": "Broken Keel"
       }
     ]
@@ -1343,12 +1223,10 @@
     "loot": [
       {
         "icon": "set304",
-        "ru": "Белобог Архитекторов",
         "en": "Belobog of the Architects"
       },
       {
         "icon": "set306",
-        "ru": "Замершее Салсотто",
         "en": "Inert Salsotto"
       }
     ]
@@ -1361,12 +1239,10 @@
     "loot": [
       {
         "icon": "set303",
-        "ru": "Пангалактическое коммерческое предприятие",
         "en": "Pan-Cosmic Commercial Enterprise"
       },
       {
         "icon": "set305",
-        "ru": "Небесный дифференциатор",
         "en": "Celestial Differentiator"
       }
     ]
@@ -1379,12 +1255,10 @@
     "loot": [
       {
         "icon": "set307",
-        "ru": "Талия - край бандитов",
         "en": "Talia: Kingdom of Banditry"
       },
       {
         "icon": "set308",
-        "ru": "Живой Вонвак",
         "en": "Sprightly Vonwacq"
       }
     ]
@@ -1397,12 +1271,10 @@
     "loot": [
       {
         "icon": "set301",
-        "ru": "Запечатывающая космос станция",
         "en": "Space Sealing Station"
       },
       {
         "icon": "set302",
-        "ru": "Флот нестареющих",
         "en": "Fleet of the Ageless"
       }
     ]

@@ -10,10 +10,10 @@ import numpy as np
 from routine import Halt
 from screens import read_text
 
-OE = "Извлечение планарных украшений"
-ARENA = "Арена планарных украшений"
-OE_TEAM = "Персонажи для извлечения"
-OE_LIST = "Пресеты для извлечения"
+OE = "Planar Ornament Extraction"
+ARENA = "Planar ornament arena"
+OE_TEAM = "Characters for extraction"
+OE_LIST = "Presets for extraction"
 
 
 def normalized(text):
@@ -194,27 +194,25 @@ class OrnamentRun:
     def prepare_ornament(self, a, batch):
         t = batch.target
         if a.immersifiers != 0:
-            raise Halt(
-                "Планарки · нужен подтверждённый нулевой запас погружателей. Расход предметов отключён"
-            )
+            raise Halt("Ornaments · Verify that you have no Immersifiers")
         if not a.hit("quick_refill_off", 0.91):
-            raise Halt("Отключите быстрое пополнение на экране планарок")
+            raise Halt("Disable Quick Refill in Ornament Extraction")
         if not a.hit("oe_save", 0.90):
-            raise Halt("Нужно активное сохранение Расходящейся вселенной")
+            raise Halt("An active Divergent Universe save is required")
 
         def valid(v, n):
             return v.oe_ready(t, n, self.initial_reserve)
 
         if not valid(a, a.oe_count):
-            raise Halt("Не подтверждены цена, сложность V или энергия для извлечения")
+            raise Halt("Could not verify cost or difficulty V extraction")
         self.tap(
             a,
             lambda v: (547, 521) if valid(v, a.oe_count) else None,
-            "Проверяю пресет планарок",
+            "Checking the planar preset",
         )
         screen = self.wait(OE_TEAM, OE_LIST)
         if screen.page == OE_TEAM:
-            self.tap(screen, lambda v: v.point("oe_presets", 0.93), "Открываю пресеты")
+            self.tap(screen, lambda v: v.point("oe_presets", 0.93), "Opening presets")
             screen = self.wait(OE_LIST)
         for _ in range(10):
             y = screen.preset_y(t.team)
@@ -222,29 +220,29 @@ class OrnamentRun:
                 break
             self.check()
             if self.pause.is_set():
-                raise Halt("Пауза при выборе пресета")
+                raise Halt("Pause when choosing a preset")
             top, bottom = (327, 210), (327, 523)
             pos = screen.preset_position(t.team)
             if pos is None:
-                raise Halt("Не удалось прочитать список пресетов")
+                raise Halt("Could not read the preset list")
             self.s.drag(
                 *((top, bottom) if pos < 92 else (bottom, top)), 0.62, self.stop
             )
             self.stop.wait(1.3)
             screen = self.wait(OE_LIST)
         if not y:
-            raise Halt("Не найден пресет планарок")
+            raise Halt("Ornament preset not found")
         if not screen.enabled(t.team):
             self.tap(
                 screen,
                 lambda v: (204, pos + 70) if (pos := v.preset_y(t.team)) else None,
-                f"Выбираю пресет {t.team:02d}",
+                f"I’m picking a preset {t.team:02d}",
             )
             screen = self.wait(OE_LIST, when=lambda v: v.enabled(t.team))
         self.tap(
             screen,
             lambda v: v.point("oe_back", 0.92) if v.enabled(t.team) else None,
-            "Пресет подтверждён",
+            "Preset confirmed",
         )
         a = self.wait(OE, when=lambda v: valid(v, v.oe_count) and v.full_lineup())
         step = 1 if batch.count > a.oe_count else -1
@@ -256,11 +254,11 @@ class OrnamentRun:
                     if valid(v, n)
                     else None
                 ),
-                f"Планарки · попыток {n + step}",
+                f"Ornaments · attempt {n + step}",
             )
             a = self.wait(OE, when=lambda v, n=n: valid(v, n + step))
         if not a.oe_start(batch, a.balance, self.initial_reserve):
-            raise Halt("Не подтверждён старт извлечения")
+            raise Halt("Unconfirmed start of extraction")
         return a
 
     def engage_ornament(self):
@@ -273,8 +271,8 @@ class OrnamentRun:
                 return
             self.check()
             if self.pause.is_set():
-                raise Halt("Пауза на арене планарок")
-            self.note("Подхожу к боссу · планарные украшения")
+                raise Halt("Paused in the ornament arena")
+            self.note("Approaching the boss · planar")
             self.s.drag((246, 560), (246, 405), 1.25, self.stop)
             self.stop.wait(0.42)
             a = self.wait(ARENA, FIGHT, timeout=12)
@@ -283,9 +281,9 @@ class OrnamentRun:
             self.tap(
                 a,
                 lambda v: (1065, 547) if v.page == ARENA else None,
-                "Начинаю бой с боссом",
+                "Starting a fight with the boss",
             )
             self.stop.wait(2.4)
             a = self.wait(ARENA, FIGHT, timeout=30)
         if a.page != FIGHT:
-            raise Halt("Не удалось войти в бой на арене")
+            raise Halt("Failed to enter the arena")

@@ -12,7 +12,7 @@ extension QueueView on DeskState {
         builder: (ctx, update) {
           return AlertDialog(
             backgroundColor: panel,
-            title: Text(index == null ? 'Добавить цель' : 'Изменить цель'),
+            title: Text(index == null ? 'Add target' : 'Edit target'),
             content: SizedBox(
               width: 525,
               child: SingleChildScrollView(
@@ -57,15 +57,11 @@ extension QueueView on DeskState {
                       onChanged: (v) => update(() => d = byId(v!)),
                     ),
                     for (final l in d.loot)
-                      Text(l['ru'], style: tx(14, color: gold)),
+                      Text(l['en'], style: tx(14, color: gold)),
                     gap(14),
                     Row(
                       children: [
-                        Text(
-                          d.kind == 'ornament'
-                              ? 'Пресет из списка планарок'
-                              : 'Отряд',
-                        ),
+                        Text(d.kind == 'ornament' ? 'Ornament preset' : 'Team'),
                         const Spacer(),
                         stepper(t, 12, (v) => update(() => t = v), pad: true),
                       ],
@@ -73,7 +69,7 @@ extension QueueView on DeskState {
                     gap(10),
                     Row(
                       children: [
-                        const Text('Прохождений в день'),
+                        const Text('Runs per day'),
                         const Spacer(),
                         stepper(n, 540 ~/ d.price, (v) => update(() => n = v)),
                       ],
@@ -81,7 +77,7 @@ extension QueueView on DeskState {
                     gap(14),
                     if (d.kind != 'ornament') ...[
                       Text(
-                        'Поддержка · нужен свободный слот',
+                        'Support · need a free slot',
                         style: tx(13, color: sub),
                       ),
                       DropdownButton<String>(
@@ -91,17 +87,15 @@ extension QueueView on DeskState {
                           for (final v in {'', ...supports, support})
                             DropdownMenuItem(
                               value: v,
-                              child: Text(v.isEmpty ? 'Без поддержки' : v),
+                              child: Text(v.isEmpty ? 'No support' : v),
                             ),
                         ],
                         onChanged: (v) => update(() => support = v!),
                       ),
                     ] else
-                      const Text(
-                        'Только обычная энергия · погружатели не расходуются',
-                      ),
+                      const Text('Regular power only · No Immersifiers'),
                     Text(
-                      '${tier[d.kind]}  ·  $n × ${d.price} = ${n * d.price} энергии',
+                      '${tier[d.kind]}  ·  $n × ${d.price} = ${n * d.price} power',
                       style: tx(15, color: gold),
                     ),
                   ],
@@ -111,9 +105,9 @@ extension QueueView on DeskState {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Отмена'),
+                child: const Text('Cancel'),
               ),
-              action('Готово', () => Navigator.pop(ctx, true), primary: true),
+              action('Ready', () => Navigator.pop(ctx, true), primary: true),
             ],
           );
         },
@@ -121,7 +115,7 @@ extension QueueView on DeskState {
     );
     if (!mounted || ok != true) return;
     if (targets.indexWhere((v) => v['id'] == d.id && v != old) != -1) {
-      notify('Эта цель уже есть в очереди');
+      notify('This target is already in the queue');
       return;
     }
     final row = {
@@ -178,9 +172,9 @@ extension QueueView on DeskState {
     return Column(
       children: [
         titleBar(
-          'Очередь и лимиты',
+          'Queue & limits',
           end: action(
-            'Быстрый фарм',
+            'Quick farm',
             () => edit(() => advanced = false),
             icon: Icons.arrow_back,
             height: 36,
@@ -198,12 +192,12 @@ extension QueueView on DeskState {
                       Row(
                         children: [
                           Text(
-                            'Приоритет',
+                            'Priority',
                             style: tx(17, weight: FontWeight.w700),
                           ),
                           const Spacer(),
                           action(
-                            'Добавить цель',
+                            'Add target',
                             targets.length >= 20 ? null : () => changeTarget(),
                             icon: Icons.add,
                             height: 35,
@@ -215,7 +209,7 @@ extension QueueView on DeskState {
                         child: targets.isEmpty
                             ? Center(
                                 child: Text(
-                                  'Добавь первое подземелье',
+                                  'Add a dungeon',
                                   style: tx(15, color: sub),
                                 ),
                               )
@@ -269,7 +263,7 @@ extension QueueView on DeskState {
                                                     style: tx(13, color: sub),
                                                   ),
                                                   Text(
-                                                    'Отряд ${two(row['team'])}   ·   Осталось $n/${row['count']}   ·   ${d.price} энергии',
+                                                    'Team ${two(row['team'])}   ·   Left $n/${row['count']}   ·   ${d.price} power',
                                                     style: tx(13, color: gold),
                                                   ),
                                                   if (row['support'] != '')
@@ -282,7 +276,7 @@ extension QueueView on DeskState {
                                             ),
                                           ),
                                           IconButton(
-                                            tooltip: 'Изменить',
+                                            tooltip: 'Change',
                                             onPressed: () => changeTarget(i),
                                             icon: const Icon(
                                               Icons.edit_outlined,
@@ -301,11 +295,11 @@ extension QueueView on DeskState {
                                                     only: d.id,
                                                   )
                                                 : null,
-                                            child: const Text('Запустить одну'),
+                                            child: const Text('Run only this'),
                                           ),
                                           const Spacer(),
                                           IconButton(
-                                            tooltip: 'Выше',
+                                            tooltip: 'Move up',
                                             onPressed: i > 0
                                                 ? () => move(-1)
                                                 : null,
@@ -315,7 +309,7 @@ extension QueueView on DeskState {
                                             ),
                                           ),
                                           IconButton(
-                                            tooltip: 'Ниже',
+                                            tooltip: 'Move down',
                                             onPressed: i + 1 < targets.length
                                                 ? () => move(1)
                                                 : null,
@@ -325,7 +319,7 @@ extension QueueView on DeskState {
                                             ),
                                           ),
                                           IconButton(
-                                            tooltip: 'Убрать из очереди',
+                                            tooltip: 'Remove from queue',
                                             onPressed: () =>
                                                 edit(() => targets.removeAt(i)),
                                             icon: const Icon(
@@ -351,12 +345,12 @@ extension QueueView on DeskState {
                   ListView(
                     children: [
                       Text(
-                        'Расход энергии',
+                        'Power spent',
                         style: tx(19, weight: FontWeight.bold),
                       ),
                       gap(15),
                       segments(
-                        ['По плану', 'До 500'],
+                        ['In order', 'Up to 500'],
                         queue['mode'] == 'daily' ? 1 : 0,
                         (v) => edit(
                           () => queue['mode'] = v == 1 ? 'daily' : 'queue',
@@ -365,51 +359,51 @@ extension QueueView on DeskState {
                       gap(10),
                       Text(
                         queue['mode'] == 'daily'
-                            ? 'После 500 очков тренировки бои прекратятся.'
-                            : 'Все активные цели в пределах лимитов, даже после 500 очков.',
+                            ? 'After 500 training points, battles stop.'
+                            : 'Run all targets within limits, even past 500 points.',
                         style: tx(14, color: sub),
                       ),
                       gap(23),
                       Row(
                         children: [
-                          limit('session', 'За сеанс', 300),
+                          limit('session', 'Per session', 300),
                           gap(9),
-                          limit('day', 'За день', 540),
+                          limit('day', 'Per day', 540),
                           gap(9),
-                          limit('keep', 'Оставить', 300),
+                          limit('keep', 'Keep', 300),
                         ],
                       ),
                       gap(12),
                       Text(
-                        'Сегодня учтено $spent энергии',
+                        'Spent today $spent power',
                         style: tx(15, color: gold),
                       ),
                       gap(6),
                       Text(
                         !valid
-                            ? 'Исправь значения лимитов.'
+                            ? 'Correct the limits.'
                             : pending.isNotEmpty
-                            ? 'В настройках есть незавершённый бой.'
-                            : 'Нулевой лимит отключает бои. Сложность всегда максимальная. Запуск без запроса.',
+                            ? 'Review the pending battle in settings.'
+                            : 'Zero stops battles. Max difficulty. Starts immediately.',
                         style: tx(14, color: sub),
                       ),
                       gap(22),
                       action(
-                        'Сохранить очередь',
+                        'Save queue',
                         valid && loaded && !busy
                             ? () => send('save', {'config': queue})
                             : null,
                       ),
                       gap(9),
                       action(
-                        'Проверить без трат',
+                        'Check only',
                         active && available && valid
                             ? () => launch(cfg: queue)
                             : null,
                       ),
                       gap(9),
                       action(
-                        'Запустить очередь',
+                        'Start queue',
                         pay ? () => launch(collect: true, cfg: queue) : null,
                         primary: true,
                         icon: Icons.play_arrow_rounded,

@@ -15,7 +15,7 @@ def load_templates(rogue=False):
     for file in sorted((SRC / "tasks").rglob("assets_*.py")):
         if ("rogue" in file.parts) != rogue:
             continue
-        for call in ast.walk(ast.parse(file.read_text())):
+        for call in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
             if not (
                 isinstance(call, ast.Call) and getattr(call.func, "id", "") == "Button"
             ):
@@ -70,7 +70,9 @@ def load_templates(rogue=False):
             area,
         )
     base = SRC.parents[1] / "calibration"
-    for key, (area, search) in json.loads((base / "bounds.json").read_text()).items():
+    for key, (area, search) in json.loads(
+        (base / "bounds.json").read_text(encoding="utf-8")
+    ).items():
         templates[key] = (
             cv2.imread(str(base / (key + ".png")), 0),
             tuple(search),
@@ -98,7 +100,9 @@ FARM_TEMPLATES = {
     )
 }
 base = SRC.parents[1] / "calibration"
-for key, (area, search) in json.loads((base / "farm_bounds.json").read_text()).items():
+for key, (area, search) in json.loads(
+    (base / "farm_bounds.json").read_text(encoding="utf-8")
+).items():
     FARM_TEMPLATES[key] = (
         cv2.imread(str(base / (key + ".png")), 0),
         tuple(search),
@@ -117,7 +121,7 @@ for key, search in {
 
 def measure(rgb, templates=TEMPLATES):
     if rgb.shape != (720, 1280, 3):
-        raise ValueError("Ожидался RGB-кадр 1280 × 720")
+        raise ValueError("Expected RGB-frame 1280 × 720")
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     result = {}
     for key, (target, (x, y, r, b), area) in templates.items():
@@ -152,10 +156,10 @@ def measure(rgb, templates=TEMPLATES):
     return result
 
 
-WORLD = "Открытый мир"
-GUIDE = "Путеводитель"
-LOGIN = "Вход"
-UNKNOWN = "Не определён"
+WORLD = "Overworld"
+GUIDE = "Guide"
+LOGIN = "Login"
+UNKNOWN = "Unknown"
 
 
 def classify(scores):
@@ -163,29 +167,29 @@ def classify(scores):
         return scores.get(key, (0,))[0] >= threshold
 
     if found("TOS_AGREE_CHECKBOX", 0.75):
-        return "Условия • откройте на телефоне"
+        return "Terms • Open it on your phone"
     if found("ITEMS_EN") and (
         found("GET_REWARD") or found("GET_REWARD.2") or found("item_reward")
     ):
-        return "Полученные предметы"
+        return "Items obtained"
     if found("GUIDE_CHECK") and found("GUIDE_CLOSE"):
         return GUIDE
     if all(found(k) for k in ("MAIN_GOTO_MENU", "MAIN_GOTO_GUIDE", "MAIN_GOTO_ITEM")):
         return WORLD
     for key, label in (
-        ("MAIL_CHECK", "Почта"),
-        ("IN_PROFILE", "Профиль"),
-        ("EVENT_CHECK", "События"),
-        ("CALENDAR", "Календарь"),
-        ("ASSIGNMENT_CHECK", "Поручения"),
-        ("BATTLE_PASS_CHECK", "Боевой пропуск"),
-        ("MAP_CHECK", "Карта"),
-        ("CHARACTER_CHECK", "Персонажи"),
-        ("ITEM_CHECK", "Инвентарь"),
-        ("MISSION_CHECK", "Задания"),
-        ("MENU_CHECK", "Меню"),
-        ("MONTHLY_CARD_REWARD", "Подписка"),
-        ("LOGIN_LOADING", "Загрузка"),
+        ("MAIL_CHECK", "Mail"),
+        ("IN_PROFILE", "Profile"),
+        ("EVENT_CHECK", "Events"),
+        ("CALENDAR", "calendar"),
+        ("ASSIGNMENT_CHECK", "Assignments"),
+        ("BATTLE_PASS_CHECK", "Nameless Honor"),
+        ("MAP_CHECK", "Map"),
+        ("CHARACTER_CHECK", "Characters"),
+        ("ITEM_CHECK", "Inventory"),
+        ("MISSION_CHECK", "Tasks"),
+        ("MENU_CHECK", "menu"),
+        ("MONTHLY_CARD_REWARD", "Express Supply Pass"),
+        ("LOGIN_LOADING", "Downloading"),
         ("LOGIN_CONFIRM", LOGIN),
         ("LOGIN_CONFIRM.2", LOGIN),
     ):
@@ -196,7 +200,7 @@ def classify(scores):
 
 def next_step(scores, expected):
     if classify(scores) != expected or expected not in (WORLD, GUIDE):
-        raise RuntimeError("Экран изменился, действие отменено.")
+        raise RuntimeError("The screen has changed, the action has been cancelled.")
     return scores["MAIN_GOTO_GUIDE" if expected == WORLD else "GUIDE_CLOSE"][1]
 
 
@@ -204,10 +208,10 @@ def describe(scores):
     screen = classify(scores)
     if screen == GUIDE:
         if scores.get("INDEX_EN", (0,))[0] > 0.89:
-            return "Индекс выживания · EN"
+            return "Survival Index · EN"
         for lang in ("EN", "RU"):
             if scores["DAILY_" + lang][0] >= 0.86:
-                return "Тренировка · " + lang
+                return "Daily Training · " + lang
     if screen == LOGIN:
         if scores["START_EN"][0] > 0.80:
             return "Start Game · EN"

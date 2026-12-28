@@ -21,10 +21,15 @@ extension SupportLog on DeskState {
       if (name.isEmpty) {
         // The fallback must not depend on USB or the Python process.
         final now = DateTime.now();
-        final home = Platform.environment['HOME'];
+        final home =
+            Platform.environment[Platform.isWindows ? 'LOCALAPPDATA' : 'HOME'];
         if (home == null) throw const FileSystemException();
         final folder = Directory(
-          '$home/Library/Application Support/HSR Worker/Exports',
+          Platform.isMacOS
+              ? '$home/Library/Application Support/HSR Worker/Exports'
+              : Platform.isWindows
+              ? '$home/HSR Worker/Exports'
+              : '$home/.local/share/HSR Worker/Exports',
         );
         await folder.create(recursive: true);
         final id = now.microsecondsSinceEpoch;
@@ -36,7 +41,7 @@ extension SupportLog on DeskState {
         );
         await file.writeAsString(
           const JsonEncoder.withIndent('  ').convert({
-            'version': '0.6.5',
+            'version': '0.7.0',
             'created': now.toIso8601String(),
             'source': 'Flutter fallback',
             'page': page,
@@ -47,20 +52,23 @@ extension SupportLog on DeskState {
             'sequence': frame.value?['seq'],
             'events': [
               for (final line in logs.reversed)
-                line.replaceAll(private, '[скрыто]'),
+                line.replaceAll(private, '[redacted]'),
             ],
           }),
           flush: true,
         );
-        await Process.run('/usr/bin/open', ['-R', file.path]);
+        if (Platform.isMacOS) {
+          await Process.run('/usr/bin/open', ['-R', file.path]);
+        } else {
+          await Process.run(Platform.isWindows ? 'explorer.exe' : 'xdg-open', [
+            folder.path,
+          ]);
+        }
       }
-      if (mounted)
-        notify('Сохранён $name. Проверь содержимое перед отправкой.');
+      if (mounted) notify('Saved $name. Check the contents before sending.');
     } on IOException {
       if (mounted)
-        notify(
-          'Не удалось сохранить лог. Проверь свободное место и права доступа.',
-        );
+        notify('Couldn’t save the log. Check the space and access rights.');
     } finally {
       diagnosticReply = null;
       if (mounted) edit(() => exporting = false);

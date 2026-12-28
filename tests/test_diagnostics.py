@@ -39,7 +39,7 @@ class SupportTests(unittest.TestCase):
             "UID: 123456789",
             "abc@example.com",
             "/Users/name/test",
-            "Шаг",
+            "Step",
         ]
         self.app.latest = (time.monotonic(), self.img, WORLD, WORLD, 5, 12)
         with self.archive() as f:
@@ -50,7 +50,7 @@ class SupportTests(unittest.TestCase):
             self.assertTrue(data["session"]["paused"])
             self.assertEqual(data["screen"]["sequence"], 5)
             self.assertEqual(data["plan"]["action"], "play")
-            self.assertEqual(data["events"][-1], "Шаг")
+            self.assertEqual(data["events"][-1], "Step")
             masked = Image.open(io.BytesIO(f.read("screen.jpg")))
             self.assertLess(max(masked.getpixel((60, 680))), 60)
             self.assertEqual(self.img.getpixel((60, 680)), (255, 255, 255))
@@ -58,7 +58,7 @@ class SupportTests(unittest.TestCase):
         self.assertFalse(self.app.stop.is_set())
 
     def test_no_login_or_unknown(self):
-        for scene in [LOGIN, "Не определён", "Профиль", "Меню", "Почта"]:
+        for scene in [LOGIN, "Unknown", "Profile", "menu", "Mail"]:
             self.app.latest = (time.monotonic(), self.img, scene, scene, 4, 2)
             with self.archive() as f:
                 self.assertEqual(f.namelist(), ["diagnostics.json"])

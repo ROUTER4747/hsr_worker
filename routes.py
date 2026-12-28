@@ -7,6 +7,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from screens import (
+    ACH,
     ASSIGN,
     CALENDAR,
     DAILY,
@@ -46,7 +47,9 @@ LINKS = {
         Link("MAIN_GOTO_GUIDE", GUIDE, alternatives=(DAILY, INDEX)),
         Link("MAIN_GOTO_BATTLE_PASS", PASS, alternatives=(XP,)),
     ),
+    ACH: (back(MENU, WORLD),),
     MENU: (
+        Link("ACH_MENU", ACH, 0.91),
         Link("MENU_GOTO_MAIL", MAIL, 0.79),
         Link("MENU_GOTO_ASSIGNMENT", ASSIGN, 0.88),
         Link("MENU_EVENTS_EN", EVENTS, 0.94, alternatives=(CALENDAR,)),
@@ -89,4 +92,4 @@ def next_link(source, goals, *, unavailable=()):
                 seen.add(page)
                 queue.append(page)
                 break
-    raise ValueError(f"Нет пути из «{source}»")
+    raise ValueError(f"No route from “{source}”")

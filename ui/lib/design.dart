@@ -236,7 +236,7 @@ Widget stepper(
 }
 
 Widget lootBox(Json loot, {double size = 50, bool relic = true}) => Tooltip(
-  message: "${loot['ru']}\n${loot['en']}",
+  message: loot['en'],
   child: Container(
     width: size,
     height: size,

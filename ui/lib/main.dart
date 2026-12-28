@@ -14,21 +14,22 @@ part 'farm.dart';
 part 'console.dart';
 part 'queue.dart';
 part 'weekly.dart';
+part 'updates.dart';
 
 typedef Json = Map<String, dynamic>;
 const types = {
-  'cave': 'Реликвии',
-  'ornament': 'Планарки',
-  'gold': 'Опыт и кредиты',
-  'red': 'Следы',
-  'shade': 'Возвышение',
+  'cave': 'Relics',
+  'ornament': 'Ornaments',
+  'gold': 'EXP & credits',
+  'red': 'Traces',
+  'shade': 'Ascension',
 };
 const full = {
-  'cave': 'Пещера коррозии',
-  'ornament': 'Планарные украшения',
-  'gold': 'Золотой Чашелист',
-  'red': 'Багровый Чашелист',
-  'shade': 'Застойная тень',
+  'cave': 'Cavern of Corrosion',
+  'ornament': 'Planar Ornaments',
+  'gold': 'Calyx (Golden)',
+  'red': 'Calyx (Crimson)',
+  'shade': 'Stagnant Shadow',
 };
 const fees = {'ornament': 40, 'cave': 40, 'gold': 10, 'red': 10, 'shade': 30};
 const tier = {
@@ -39,17 +40,24 @@ const tier = {
   'shade': 'IV',
 };
 const flags = {
-  'assign': 'Поручения',
-  'daily': 'Ежедневная тренировка',
-  'mail': 'Почта',
-  'pass': 'Боевой пропуск',
-  'support': 'Поддержка',
-  'calendar': 'Календарь входа',
-  'energy': 'Энергия',
-  'monthly': 'Подписка при входе',
+  'assign': 'Assignments',
+  'daily': 'Daily Training',
+  'mail': 'Mail',
+  'achievements': 'Achievements',
+  'pass': 'Nameless Honor',
+  'support': 'Support',
+  'calendar': 'Login calendar',
+  'energy': 'Power',
+  'monthly': 'Express Supply Pass',
 };
 String iconFor(String k) =>
-    const {'pass': 'bp', 'energy': 'item11', 'monthly': 'item1'}[k] ?? k;
+    const {
+      'achievements': 'reports',
+      'pass': 'bp',
+      'energy': 'item11',
+      'monthly': 'item1',
+    }[k] ??
+    k;
 String two(int n) => n.toString().padLeft(2, '0');
 
 class Dungeon {
@@ -61,11 +69,8 @@ class Dungeon {
   String get place => data['place'];
   int get price => fees[kind]!;
   List<Json> get loot => (data['loot'] as List).cast<Json>();
-  String get search => [
-    name,
-    place,
-    for (final l in loot) ...[l['ru'], l['en']],
-  ].join(' ').toLowerCase().replaceAll('ё', 'е');
+  String get search =>
+      [name, place, for (final l in loot) l['en']].join(' ').toLowerCase();
 }
 
 Json itemLabels = {};
@@ -126,6 +131,8 @@ class DeskState extends State<Desk> {
   Completer<String>? diagnosticReply;
   bool exporting = false;
   Timer? timer;
+  bool pair = false, checking = false;
+  final updateStatus = ValueNotifier<String>('Checking for updates…');
   final frame = ValueNotifier<Json?>(null);
   int page = 0, team = 1, count = 1;
   bool runs = false,
@@ -137,7 +144,7 @@ class DeskState extends State<Desk> {
   String kind = 'cave',
       query = '',
       device = '',
-      usbHint = 'Проверяю подключение…',
+      usbHint = 'Checking connection…',
       report = '',
       status = '',
       matchLine = '',
@@ -192,6 +199,7 @@ class DeskState extends State<Desk> {
       openCurrencyOnConnect =
           Platform.environment['HSR_OPEN_MODE'] == 'currency';
       connect();
+      checkUpdates();
     }
   }
 
@@ -200,6 +208,7 @@ class DeskState extends State<Desk> {
     timer?.cancel();
     process?.stdin.close();
     frame.dispose();
+    updateStatus.dispose();
     search.dispose();
     super.dispose();
   }
@@ -208,8 +217,15 @@ class DeskState extends State<Desk> {
     try {
       final bin = File(Platform.resolvedExecutable).parent.parent.path;
       final p = await Process.start(
-        Platform.isMacOS ? '$bin/Resources/WorkerService/WorkerService' :
-          File(Platform.resolvedExecutable).parent.uri.resolve(Platform.isWindows ? 'WorkerService/WorkerService.exe' : 'WorkerService/WorkerService').toFilePath(),
+        Platform.isMacOS
+            ? '$bin/Resources/WorkerService/WorkerService'
+            : File(Platform.resolvedExecutable).parent.uri
+                  .resolve(
+                    Platform.isWindows
+                        ? 'WorkerService/WorkerService.exe'
+                        : 'WorkerService/WorkerService',
+                  )
+                  .toFilePath(),
         [],
         environment: {'PYTHONUTF8': '1'},
       );
@@ -218,6 +234,7 @@ class DeskState extends State<Desk> {
         return;
       }
       process = p;
+      p.stdin.encoding = utf8;
       p.stderr.drain<void>();
       p.stdout
           .transform(utf8.decoder)
@@ -228,7 +245,7 @@ class DeskState extends State<Desk> {
               try {
                 receive(jsonDecode(line));
               } catch (e) {
-                if (line.startsWith('{')) notify('Ошибка чтения ответа службы');
+                if (line.startsWith('{')) notify('Invalid service response');
               }
             },
             onDone: () {
@@ -238,7 +255,7 @@ class DeskState extends State<Desk> {
                   process = null;
                   loaded = busy = live = starting = false;
                   device = '';
-                  usbHint = 'Служба остановлена. Перезапустите приложение.';
+                  usbHint = 'Service is stopped. Restart the application.';
                 });
                 notify(usbHint);
               }
@@ -251,7 +268,8 @@ class DeskState extends State<Desk> {
         if (!live) send('probe');
       });
     } catch (e) {
-      if (mounted) setState(() => usbHint = 'Не удалось открыть службу USB');
+      if (mounted)
+        setState(() => usbHint = 'Could not start the service for USB');
     }
   }
 
@@ -339,9 +357,9 @@ class DeskState extends State<Desk> {
           starting = false;
           manual = false;
           page = 2;
-          status = 'Подключение к игре…';
+          status = 'Connecting…';
         case 'saved':
-          notify('План сохранён');
+          notify('Plan saved');
         case 'note':
         case 'stage':
         case 'error':
@@ -393,7 +411,7 @@ class DeskState extends State<Desk> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Отмена'),
+              child: const Text('Cancel'),
             ),
             action(label, () => Navigator.pop(ctx, true), primary: true),
           ],
@@ -407,17 +425,20 @@ class DeskState extends State<Desk> {
     bool hand = false,
   }) async {
     if (!available) return;
-    if ((cfg == null || !collect) && (!live || collect)) {
+    final both = pair && !hand && cfg == null;
+    if (both || ((cfg == null || !collect) && (!live || collect))) {
       final ok = await confirm(
-        collect ? 'Собрать награды?' : 'Открыть HSR?',
+        collect ? 'Collect rewards?' : 'Open HSR?',
         [
-          if (!live) 'Игра перезапустится на виртуальном экране Mac.',
+          if (!live) 'The game will restart on a virtual display.',
+          if (both)
+            'Run on the current Europe profile, then sign in to the other saved account. The game stays on the second profile.',
           if (!hand)
             collect
-                ? 'Будут получены отмеченные бесплатные награды. Энергия не расходуется.'
-                : 'Программа проверит разделы без сбора наград и запуска боёв.',
+                ? 'Claim selected free rewards without spending power.'
+                : 'Check selected sections without collecting rewards or starting battles.',
         ].join(' '),
-        'Продолжить',
+        'Continue',
       );
       if (!ok || !mounted || !available) return;
     }
@@ -428,6 +449,7 @@ class DeskState extends State<Desk> {
       'tasks': tasks.where((s) => s != 'monthly').toList(),
       'monthly': tasks.contains('monthly'),
       'close': closeGame,
+      if (both) 'pair': true,
       if (cfg != null) 'config': cfg,
       if (only != null) 'only': only,
     });
@@ -466,12 +488,12 @@ class DeskState extends State<Desk> {
                           Expanded(
                             child: Text(
                               stopping
-                                  ? 'Завершение…'
+                                  ? 'Stopping…'
                                   : paused
-                                  ? 'Сеанс на паузе'
+                                  ? 'Session paused'
                                   : stage.isNotEmpty
                                   ? stage
-                                  : 'Игра открыта на виртуальном экране',
+                                  : 'Virtual display active',
                               style: tx(14, color: gold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -479,16 +501,16 @@ class DeskState extends State<Desk> {
                           ),
                           TextButton(
                             onPressed: () => go(2),
-                            child: const Text('К игре →'),
+                            child: const Text('View game →'),
                           ),
                           if (auto)
                             TextButton(
                               onPressed: () => send('pause'),
-                              child: Text(paused ? 'Продолжить' : 'Пауза'),
+                              child: Text(paused ? 'Continue' : 'Pause'),
                             ),
                           TextButton(
                             onPressed: () => send('stop'),
-                            child: const Text('Завершить'),
+                            child: const Text('End session'),
                           ),
                         ],
                       ),
@@ -529,7 +551,7 @@ class DeskState extends State<Desk> {
   }
 
   Widget header(bool narrow) {
-    const nav = ['Фарм', 'Награды', 'Экран игры', 'Отчёты', 'Режимы'];
+    const nav = ['Farm', 'Rewards', 'Game screen', 'Reports', 'Modes'];
     const pics = ['farm', 'daily', 'screen', 'reports', 'guide'];
     return Container(
       height: 68,
@@ -624,12 +646,13 @@ class DeskState extends State<Desk> {
             ),
           ),
           Tooltip(
-            message: 'Сохранить лог с диагностикой и доступными кадрами на Mac',
+            message:
+                'Save diagnostics and available screenshots on this computer',
             child: TextButton.icon(
               onPressed: exporting ? null : saveLog,
               icon: const Icon(Icons.bug_report_outlined, size: 19),
               label: Text(
-                exporting ? 'Сохраняю…' : 'Сохранить лог',
+                exporting ? 'Saving…' : 'Save log',
                 style: tx(13, color: gold),
               ),
               style: TextButton.styleFrom(
@@ -666,7 +689,7 @@ class DeskState extends State<Desk> {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 104),
                       child: Text(
-                        device.isEmpty ? 'Нет USB' : device,
+                        device.isEmpty ? 'No USB' : device,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tx(
@@ -683,7 +706,7 @@ class DeskState extends State<Desk> {
           ),
           const SizedBox(width: 7),
           IconButton(
-            tooltip: 'Настройки и подключение',
+            tooltip: 'Settings and connection',
             onPressed: settings,
             icon: pic('settings', 27, tint: ivory),
           ),

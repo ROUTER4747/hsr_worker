@@ -45,24 +45,24 @@ class Move:
         if self.kind != "finish" or not self.key:
             return self.label
         if self.key[0] == "rating":
-            return "Оценка матча · " + (self.key[1] or "—")
+            return "Match assessment · " + (self.key[1] or "—")
         if self.key[0] == "boss":
-            return "Финальный бой · " + (
-                "победа" if self.key[1] == "victory" else "поражение"
+            return "Final fight · " + (
+                "victory" if self.key[1] == "victory" else "defeat"
             )
         if self.key[0] == "rewards":
             return (
-                "Материалы · "
+                "Materials · "
                 + (self.key[2] or "—")
-                + " · очки возвышения · "
+                + " · elevation · "
                 + (self.key[3] or "—")
             )
         if self.key[0] == "stats":
-            return "Очки матча · " + (self.key[2] or "—")
+            return "Match points · " + (self.key[2] or "—")
         if self.key[-1] in RETURN:
-            return "Возвращаюсь в Валютные войны"
+            return "Returning to Currency Wars"
         if self.key[-1] in FORWARD:
-            return "Следующая страница итогов"
+            return "Next page of the results"
         return self.label
 
 
@@ -106,16 +106,20 @@ class Match:
         if not (self.stage or self.outcome or self.battles):
             return []
         return [
-            self.outcome or "Матч не завершён",
-            *([f"Оценка · {self.grade}"] if self.grade else []),
-            *([f"Очки матча · {self.points}"] if self.points else []),
-            *([f"Материалы · {self.materials}"] if self.materials else []),
-            *([f"Очки возвышения · {self.ascension}"] if self.ascension else []),
-            *([f"Распознаны на поле · {self.last_team}"] if self.last_team else []),
-            *([f"Приоритет состава · {self.last_focus}"] if self.last_focus else []),
-            f"Последний этап · {self.stage or '—'}",
-            f"Бои за сеанс · побед {self.battles.count('victory')} · поражений {self.battles.count('loss')}",
-            f"Подтверждено · карт {self.purchases} · опыта {self.experience} · обновлений {sum(self.refreshes.values())} платных и {sum(self.free_rolls.values())} бесплатных",
+            self.outcome or "The match is not over",
+            *([f"Assessment · {self.grade}"] if self.grade else []),
+            *([f"Match points · {self.points}"] if self.points else []),
+            *([f"Materials · {self.materials}"] if self.materials else []),
+            *([f"Elevation points · {self.ascension}"] if self.ascension else []),
+            *(
+                [f"Recognized on the field · {self.last_team}"]
+                if self.last_team
+                else []
+            ),
+            *([f"Lineup priority · {self.last_focus}"] if self.last_focus else []),
+            f"The final stage · {self.stage or '—'}",
+            f"Fighting for a session · victory {self.battles.count('victory')} · defeat {self.battles.count('loss')}",
+            f"Confirmed · cards {self.purchases} · experience {self.experience} · renewal {sum(self.refreshes.values())} paid and {sum(self.free_rolls.values())} free",
             "",
         ]
 
@@ -423,7 +427,7 @@ class CurrencyView:
 
     def buy_xp(self, b):
         return Move(
-            f"{b.stage} · опыт {b.exp[0]}/{b.exp[1]} · {b.gold} мон.",
+            f"{b.stage} · experience {b.exp[0]}/{b.exp[1]} · {b.gold} coins.",
             82,
             569,
             kind="xp",
@@ -478,7 +482,7 @@ class CurrencyView:
                 and read_text(self.rgb, (1120, 637, 1190, 675)) == "Sell"
             ):
                 return Move(
-                    f"{stage} · продажа запасной карты за {price}",
+                    f"{stage} · bench sale {price}",
                     1152,
                     655,
                     kind="sellReserve",
@@ -535,7 +539,7 @@ class CurrencyView:
         if candidates:
             _, x = min(candidates)
             return Move(
-                f"{stage} · проверяю карту в запасе",
+                f"{stage} · checking the card in reserve",
                 x,
                 598,
                 kind="inspectReserve",
@@ -587,7 +591,7 @@ class CurrencyView:
         if choices:
             _, x, label = min(choices)
             return Move(
-                "Награда · Basic Weapon Box · карта " + str((x - 334) // 240 + 1),
+                "Reward · Basic Weapon Box · map " + str((x - 334) // 240 + 1),
                 x,
                 172,
                 kind="boxChoice",
@@ -615,7 +619,7 @@ class CurrencyView:
                 continue
             if read_text(self.rgb, (x - 44, 613, x + 44, 650), 0.94) == "Activate":
                 return Move(
-                    f"{b.stage} · открываю награду в запасе · место {slot.index + 1}",
+                    f"{b.stage} · I’m opening up the prize · place {slot.index + 1}",
                     x,
                     632,
                     kind="box",
@@ -648,7 +652,7 @@ class CurrencyView:
                 if row in done:
                     continue
                 return Move(
-                    f"{stage} · собираю сферы",
+                    f"{stage} · collect orbs",
                     845,
                     row,
                     (right, row),
@@ -706,7 +710,7 @@ class CurrencyView:
                     )
                     if dest:
                         return Move(
-                            f"{stage} · переношу лишнюю карту ({b.used}/{b.capacity})",
+                            f"{stage} · Selling a reserve card ({b.used}/{b.capacity})",
                             1003,
                             471,
                             dest.point,
@@ -725,7 +729,7 @@ class CurrencyView:
         ):
             src, dest = move
             return Move(
-                f"{stage} · выставляю {self.roster.name(src) or 'героя'} ({b.used}/{b.capacity} до хода)",
+                f"{stage} · deploy {self.roster.name(src) or 'hero'} ({b.used}/{b.capacity} beforehand)",
                 *src.point,
                 dest.point,
                 kind="deploy",
@@ -768,9 +772,7 @@ class CurrencyView:
             and b.gold
             and (b.used < b.capacity or b.gold >= 10)
         ):
-            return Move(
-                stage + " · открыть магазин", 1194, 643, kind="shop", stage=stage
-            )
+            return Move(stage + " · shop", 1194, 643, kind="shop", stage=stage)
         replaced = {
             (start, end)
             for st, k, start, end in m.moves
@@ -779,7 +781,7 @@ class CurrencyView:
         if len(replaced) < 3 and (lead := self.roster.lead_swap(replaced)):
             src, dest = lead
             return Move(
-                f"{stage} · в передний ряд · {self.roster.name(dest)} → {self.roster.focus}",
+                f"{stage} · front-row · {self.roster.name(dest)} → {self.roster.focus}",
                 *src.point,
                 dest.point,
                 kind="upgrade",
@@ -803,7 +805,7 @@ class CurrencyView:
                 )
             ):
                 return Move(
-                    f"{stage} · усиление {dest.unit.cost} → {src.unit.cost}",
+                    f"{stage} · reinforcement {dest.unit.cost} → {src.unit.cost}",
                     *src.point,
                     dest.point,
                     kind="upgrade",
@@ -843,7 +845,7 @@ class CurrencyView:
                         )
         if b.front_count:
             return Move(
-                stage + " · начать бой",
+                stage + " · battle",
                 1193,
                 479,
                 kind="fight",
@@ -931,30 +933,30 @@ class CurrencyView:
             text = read_text(
                 self.rgb, (x - 157, 235 + dy, x + 154, 267 + dy), 0.87
             ).lower()
-            priority, label = 1, "химера"
+            priority, label = 1, "chimera"
             if "letthechimerawork" in text or (x == 1051 and self.has("gardenGold")):
-                priority, label = 6, "монеты"
+                priority, label = 6, "coins"
             elif "spdamplification" in text:
-                priority, label = 5, "скорость"
+                priority, label = 5, "speed"
             elif "initialenergy" in text:
-                priority, label = 4, "начальная энергия"
+                priority, label = 4, "primer"
             elif "luckystrike" in text:
-                priority, label = 3, "удачный удар"
+                priority, label = 3, "hit-and-run"
             elif "healing" in text:
-                priority, label = 2, "лечение"
+                priority, label = 2, "treatment"
             cards.append((priority, x, label, bottom > 210))
         _, x, label, _ = max(cards, key=lambda c: c[0])
         selected = [pos for _, pos, _, lit in cards if lit]
         if waiting and not selected:
             return Move(
-                f"Сад зверей · {label} · карта {centers.index(x) + 1}",
+                f"Beast garden · {label} · map {centers.index(x) + 1}",
                 x,
                 209 + dy,
                 kind="chimera",
             )
         if confirm and selected == [x]:
             return Move(
-                f"Сад зверей · подтверждаю · {label}",
+                f"Beast garden · confirm · {label}",
                 1081,
                 482,
                 kind="chimeraConfirm",
@@ -967,7 +969,7 @@ class CurrencyView:
         selected = [x for _, x, lit in self.mentor_cards if lit]
         if self.has("needShifu") and not selected and not self.has("confirmShifu"):
             _, x, _ = max(self.mentor_cards, key=lambda card: card[0])
-            return Move("Наставник · выбор персонажа", x, 190, kind="mentor")
+            return Move("Master · characterization", x, 190, kind="mentor")
         if (
             len(selected) == 1
             and self.has("bondActive", "confirmShifu")
@@ -975,7 +977,7 @@ class CurrencyView:
             and self.light(965, 430)
         ):
             return Move(
-                "Наставник · подтверждаю выбор",
+                "Master · confirm",
                 1082,
                 428,
                 kind="mentorConfirm",
@@ -987,9 +989,9 @@ class CurrencyView:
         exp = h("exp") or h("expTop") or h("price4") or h("priceAlt") or h("maxLevel")
         if h("cwname", "cwstart") and self.rgb[648, 853, 2] > 130:
             return (
-                Move(m.outcome or "Валютные войны открыты")
+                Move(m.outcome or "Currency wars are open")
                 if opening or m.active or resume
-                else Move("Выбор формата", 1004, 647)
+                else Move("Selection of format", 1004, 647)
             )
         if opening:
             return
@@ -1004,7 +1006,7 @@ class CurrencyView:
                 stage = m.stage
             hp = number(self.rgb, (595, 494, 673, 557))
             winner = h("won")
-            title = "Матч завершён · ожидаются итоги"
+            title = "Match over · outcome expected"
             return Move(
                 title + (f" · {hp} HP" if hp is not None else ""),
                 640,
@@ -1104,7 +1106,7 @@ class CurrencyView:
             and self.has("cwSpeed")
             and self.rgb[31:49, 1133:1163, 0].max() < 196
         ):
-            return Move("Включаю автобой", 1148, 40, kind="auto")
+            return Move("Enabling auto-battle", 1148, 40, kind="auto")
         if h("boxSelect") or h("boxDetails"):
             return self.box_choice
         if h("shortTeam") or h("proceedShort"):
@@ -1116,14 +1118,18 @@ class CurrencyView:
                 return
             if m.short_stage and m.short_stage == m.stage and m.stage in m.reviewed:
                 return Move(
-                    "Свободное место · продолжаю доступным составом",
+                    "Free space · Continue with the available composition",
                     814,
                     470,
                     kind="shortConfirm",
                     stage=m.stage,
                 )
             return Move(
-                "Проверяю неполный отряд", 466, 470, kind="reviewTeam", stage=m.stage
+                "I’m checking the incomplete squad",
+                466,
+                470,
+                kind="reviewTeam",
+                stage=m.stage,
             )
         if self.overflowing or h("benchSell"):
             return self.reserve_action(m)
@@ -1141,7 +1147,7 @@ class CurrencyView:
             if not re.fullmatch(r"[1-4]-[0-9]{1,2}", stage):
                 stage = ""
             return Move(
-                "Продолжаю матч A0" + (" · " + stage if stage else ""),
+                "Keep playing A0" + (" · " + stage if stage else ""),
                 1092,
                 638,
                 kind="resume",
@@ -1150,7 +1156,7 @@ class CurrencyView:
         if m.active and (
             h("standard", "over") or h("enter", "hurry") or h("rank", "match", "speed")
         ):
-            return Move(m.outcome or "Возврат в меню режима")
+            return Move(m.outcome or "Return to the mode menu")
         if (
             resume
             and not m.active
@@ -1160,27 +1166,27 @@ class CurrencyView:
                 or h("rank", "match", "speed")
             )
         ):
-            return Move("Нет активного матча A0. Для нового матча нажмите «Начать».")
+            return Move("No active match A0. For a new match, click ’Start.’”.")
         if h("standard", "over"):
-            return Move("Ускоренный формат", 214, 336)
+            return Move("Accelerated format", 214, 336)
         if h("enter", "hurry"):
-            return Move("Список сложностей", 1044, 635, anchor="enter")
+            return Move("List of difficulties", 1044, 635, anchor="enter")
         if h("rank", "match", "speed"):
             if h("iron", "one", "bottom"):
                 return Move("Overclock Gambit · A0 · 1", 1081, 645, kind="begin")
             if not h("one", "iron"):
-                return Move("Снижаю сложность", 261, 505, (258, 143), 0.25)
+                return Move("Lower difficulty", 261, 505, (258, 143), 0.25)
         if h("dance"):
             if h("pairL", "pairR"):
                 if not h("danceL"):
-                    return Move("Танец · первый участник", 612, 200)
+                    return Move("Dance · first", 612, 200)
                 if not h("danceR"):
-                    return Move("Танец · второй участник", 810, 201)
+                    return Move("Dance · second", 810, 201)
                 if h("danceOK") and self.light(1010, 461):
-                    return Move("Танец · подтвердить пару", 1082, 462)
+                    return Move("Dance · pair", 1082, 462)
             return
         if h("escape", "continue1"):
-            return Move("Событие матча", 637, 496)
+            return Move("Match event", 637, 496)
         if h("prep", "store") and self.rgb[623:632, 1203:1215].mean() < 185:
             # Rejoining the boss locks the shop and lineup. Only Battle is usable.
             if (
@@ -1192,7 +1198,7 @@ class CurrencyView:
                 and self.field.front_count
             ):
                 return Move(
-                    f"{self.field.stage} · начать бой",
+                    f"{self.field.stage} · battle",
                     1193,
                     479,
                     kind="fight",
@@ -1214,11 +1220,11 @@ class CurrencyView:
         ):
             return loot
         if exp and h("prep", "store", "choose") and self.field:
-            return Move("Выбор главного героя", 1193, 479)
+            return Move("The choice of the protagonist", 1193, 479)
         if h("replaceArmor", "cancelArmor") and self.light(373, 470):
-            return Move("Сохраняю прежнюю броню", 468, 469, kind="cancelArmor")
+            return Move("Keeping my old armor", 468, 469, kind="cancelArmor")
         if h("armor", "absent"):
-            return Move("Сюжетная броня", 185, 299)
+            return Move("Plot armor", 185, 299)
         if h("armor", "missing") or (
             h("armor", "apply")
             and m.rejected
@@ -1230,7 +1236,7 @@ class CurrencyView:
             for x in (603, 674, 746, 532)[m.rejected :]:
                 if self.rgb[402:455, x - 24 : x + 24].std() > 43:
                     return Move(
-                        "Назначаю главного героя",
+                        "I’m appointing a protagonist",
                         x,
                         427,
                         (640, 306),
@@ -1239,28 +1245,28 @@ class CurrencyView:
                     )
             return
         if h("armor", "apply") and self.light(718, 655):
-            return Move("Подтверждаю героя", 637, 654)
+            return Move("Affirmative hero", 637, 654)
         if h("enemy", "foe"):
-            return Move("Сведения о боссе", 640, 572, anchor="foe")
+            return Move("Boss information", 640, 572, anchor="foe")
         if exp and h("prep", "store", "breaktime") and self.field:
-            return Move("Чайная пауза", 1192, 480)
+            return Move("Tea break", 1192, 480)
         if h("tea", "jostle"):
-            return Move("Отдых команды", 1050, 605)
+            return Move("Team rest", 1050, 605)
         if h("enjoy", "restore"):
-            return Move("Восстановление HP", 850, 301)
+            return Move("Reconstruction HP", 850, 301)
         if h("enjoy", "restored", "restok"):
-            return Move("Подтверждаю лечение", 1140, 310)
+            return Move("Confirming treatment", 1140, 310)
         if h("hat", "activate"):
-            return Move("Завершаю чаепитие", 640, 656)
+            return Move("Finishing my tea party", 640, 656)
         if h("boss", "next"):
-            return Move("Состав противников", 1005, 656, anchor="next")
+            return Move("Composition of opponents", 1005, 656, anchor="next")
         if h("keep") and (
             h("plane") or h("plane2") or h("planeNext", "planeRight") or h("planeMid")
         ):
-            return Move("Переход между планами", 637, 655, anchor="keep")
+            return Move("Transition between plans", 637, 655, anchor="keep")
         if h("invest", "icons"):
             if h("accept") and self.light(866, 654):
-                return Move("Применяю условия", 775, 658)
+                return Move("I apply the terms", 775, 658)
             choices = []
             for x in (256, 640, 1024):
                 title = read_text(self.rgb, (x - 155, 239, x + 155, 271), 0.74).lower()
@@ -1278,7 +1284,7 @@ class CurrencyView:
                 )
                 choices.append((score, x))
             if choices:
-                return Move("Выбор условий", max(choices)[1], 188)
+                return Move("Choice of conditions", max(choices)[1], 188)
             return
         if (
             h("strategy", "refresh")
@@ -1286,7 +1292,7 @@ class CurrencyView:
             or h("strategy2", "refresh2")
         ):
             if h("confirm") and self.light(720, 657):
-                return Move("Применяю стратегию", 640, 654)
+                return Move("Applying strategy", 640, 654)
             choices = []
             for x in (268, 640, 1012):
                 y = 342 if h("strategy2") else 375
@@ -1314,10 +1320,10 @@ class CurrencyView:
                     )
                 )
             if choices:
-                return Move("Выбор стратегии", -max(choices)[1], 225)
+                return Move("Choosing a strategy", -max(choices)[1], 225)
             return
         if h("supply", "take") and self.light(1158, 658):
-            return Move("Получаю снабжение", 1095, 654)
+            return Move("Getting supplies", 1095, 654)
         if h("supply", "pick"):
             # Android supply shares the same rarity colours as bench portraits.
             choices = []
@@ -1327,7 +1333,7 @@ class CurrencyView:
                 if distance.min() < 65:
                     choices.append((int(distance.argmin()), x))
             if choices:
-                return Move("Снабжение", max(choices)[1], 306)
+                return Move("Supplies", max(choices)[1], 306)
             return
         if (h("won") or h("lost", "squad")) and h("proceed") and self.light(505, 653):
             stage = read_text(self.rgb, (550, 131, 605, 166))
@@ -1338,7 +1344,7 @@ class CurrencyView:
             hp = number(
                 self.rgb, (491, 314, 530, 345) if h("squad") else (509, 314, 560, 345)
             )
-            label = "Победа" if h("won") else "Поражение"
+            label = "Victory" if h("won") else "Defeat"
             if not re.fullmatch(r"[1-4]-[0-9]{1,2}", stage):
                 stage = m.stage
             return Move(
@@ -1527,7 +1533,7 @@ class CurrencyView:
                     )
             if pick:
                 return Move(
-                    f"{b.stage} · {pick.name if pick.name in NAMES else 'карта ' + str(pick.column + 1)} за {pick.cost} · {b.gold} мон."
+                    f"{b.stage} · {pick.name if pick.name in NAMES else 'map ' + str(pick.column + 1)} behind {pick.cost} · {b.gold} coins."
                     + (f" · {reason}" if reason else ""),
                     *pick.point,
                     kind="recruit",
@@ -1540,7 +1546,7 @@ class CurrencyView:
                 and m.free_rolls.get(b.stage, 0) < 3
             ):
                 return Move(
-                    f"{b.stage} · бесплатное обновление · осталось {self.free_refresh}",
+                    f"{b.stage} · free refresh · left {self.free_refresh}",
                     1189,
                     390,
                     kind="freeRefresh",
@@ -1559,7 +1565,7 @@ class CurrencyView:
                 and (price := number(self.rgb, (1196, 411, 1222, 443))) in (1, 2)
             ):
                 return Move(
-                    f"{b.stage} · обновление за {price} · {b.gold} мон.",
+                    f"{b.stage} · refresh {price} · {b.gold} coins.",
                     1189,
                     390,
                     kind="refresh",
@@ -1567,25 +1573,23 @@ class CurrencyView:
                     stage=b.stage,
                     key=(b.gold,),
                 )
-        return Move(
-            b.stage + " · скрыть магазин", 1194, 643, kind="hide", stage=b.stage
-        )
+        return Move(b.stage + " · lock-up", 1194, 643, kind="hide", stage=b.stage)
 
 
 # Same ordering as March7thAssistant._result_page. Never consider Continue
 # Challenge a result action, even when it is the only readable button.
 FINAL_TITLES = {
-    "matchvictory": "Победа в матче",
-    "matchwon": "Победа в матче",
-    "matchfailed": "Поражение в матче",
-    "matchdefeat": "Поражение в матче",
-    "matchlost": "Поражение в матче",
-    "matchincomplete": "Матч не пройден",
-    "challengecompleted": "Победа в матче",
-    "challengefailed": "Поражение в матче",
-    "challengesuccessful": "Победа в матче",
-    "victory": "Победа в матче",
-    "defeat": "Поражение в матче",
+    "matchvictory": "Match won",
+    "matchwon": "Match won",
+    "matchfailed": "Match lost",
+    "matchdefeat": "Match lost",
+    "matchlost": "Match lost",
+    "matchincomplete": "Match lost",
+    "challengecompleted": "Match won",
+    "challengefailed": "Match lost",
+    "challengesuccessful": "Match won",
+    "victory": "Match won",
+    "defeat": "Match lost",
 }
 RETURN = {"returntocurrencywars", "backtocurrencywars"}
 FORWARD = {
@@ -1634,7 +1638,7 @@ def result_action(title, buttons, m, stage=""):
     if not outcome:
         if label not in RETURN:
             return
-        outcome = "Матч завершён · результат не распознан"
+        outcome = "Match over · result not recognized"
     return Move(
         outcome, x, y, kind="finish", stage=stage or m.stage, key=(title, label)
     )

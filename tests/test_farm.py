@@ -334,7 +334,7 @@ class Frames(unittest.TestCase):
         self.assertEqual(training.activity, 200)
         self.assertEqual(
             training.training_counts,
-            {"Расход энергии": (10, 120), "Побеждено противников": (5, 20)},
+            {"Power spent": (10, 120), "Defeated by opponents": (5, 20)},
         )
         swapped = training.rgb.copy()
         swapped[258:380, 123:355], swapped[258:380, 376:608] = (
@@ -440,7 +440,7 @@ class Runner(unittest.TestCase):
             [c.args[1].count for c in job.start_batch.call_args_list], [6, 1]
         )
         self.assertEqual(job.actual, 280)
-        self.assertIn("Вся энергия", job.summary())
+        self.assertIn("All power", job.summary())
 
     def test_reduce_previous_count_to_one(self):
         cfg = Settings.single(1217, 1)
@@ -495,7 +495,7 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.job.run())
         self.assertIsNone(self.job.approved)
         self.job.start_batch.assert_not_called()
-        self.assertIn("Уже 500/500", self.job.summary())
+        self.assertIn("Already 500/500", self.job.summary())
 
     def test_full_inventory_does_not_repeat_or_advance(self):
         del self.job.observe
@@ -508,7 +508,7 @@ class Runner(unittest.TestCase):
             self.assertFalse(self.job.run())
         self.job.start_batch.assert_called_once()
         self.session.input.assert_not_called()
-        self.assertIn("Инвентарь реликвий заполнен", self.job.problem)
+        self.assertIn("Relic inventory is full", self.job.problem)
         with Ledger(self.path) as book:
             self.assertTrue(book.pending())
 
@@ -522,7 +522,7 @@ class Runner(unittest.TestCase):
         self.job.training = train
         self.assertTrue(self.job.run())
         self.job.start_batch.assert_called_once()
-        self.assertIn("До 500 осталось 300", self.job.summary())
+        self.assertIn("Up to 500 left 300", self.job.summary())
         self.assertEqual(self.job.actual, 30)
 
     def test_gui_launch_has_no_dialog_even_from_idle(self):
@@ -685,7 +685,7 @@ class Runner(unittest.TestCase):
         j = self.job
         j.verify_guide_identity()
         j.paused_seconds += 1
-        with self.assertRaisesRegex(Halt, "паузы"):
+        with self.assertRaisesRegex(Halt, "pause"):
             j.start_batch(self.q, self.q.batches[0])
         self.session.input.assert_not_called()
         self.assertFalse(j.book.pending())
@@ -708,7 +708,7 @@ class Runner(unittest.TestCase):
             def wait(page, when=None, timeout=None, bad=bad):
                 if when:
                     self.assertFalse(when(bad))
-                    raise Halt("Нестабильный экран")
+                    raise Halt("Unstable screen")
                 return bad
 
             j.wait.side_effect = wait
@@ -719,8 +719,8 @@ class Runner(unittest.TestCase):
 
     def test_never_retry_when_team_input_sent(self):
         self.start_with_frames()
-        self.job.wait.side_effect = [self.job.locate.return_value, Halt("нет отряда")]
-        with self.assertRaisesRegex(Halt, "нет отряда"):
+        self.job.wait.side_effect = [self.job.locate.return_value, Halt("no squad")]
+        with self.assertRaisesRegex(Halt, "no squad"):
             self.job.start_batch(self.q, self.q.batches[0])
         self.assertEqual(self.session.input.call_count, 1)
         self.assertFalse(self.job.book.pending())
@@ -799,7 +799,7 @@ class Runner(unittest.TestCase):
         j.frame = Mock(side_effect=[auto] * 2 + [win] * 20)
         with (
             patch.object(j, "clock", side_effect=range(100)),
-            self.assertRaisesRegex(Halt, "Число прохождений"),
+            self.assertRaisesRegex(Halt, "Number of passes"),
         ):
             j.observe(3)
         self.session.input.assert_not_called()
@@ -822,8 +822,8 @@ class Runner(unittest.TestCase):
         self.assertTrue(j.run())
         self.session.input.assert_called_once()
         self.assertLess(self.session.input.call_args.args[1], 570)
-        self.assertIn("время 00:17", j.summary())
-        self.assertIn("+1 энергии", j.summary())
+        self.assertIn("time 00:17", j.summary())
+        self.assertIn("+1 power", j.summary())
         self.assertEqual(j.actual, 10)
         with Ledger(self.path) as book:
             self.assertFalse(book.pending())

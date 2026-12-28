@@ -79,13 +79,13 @@ def obstruction(v):
         if "defeat" in msg or "challengefailed" in msg or "battlefailed" in msg:
             return DEFEAT
         if "relic" in msg and ("full" in msg or "limit" in msg):
-            return "Инвентарь реликвий заполнен"
+            return "Relic inventory is full"
         if "network" in msg or "disconnected" in msg:
-            return "Прервалась связь с игрой"
+            return "Stopping game"
         if "refill" in msg or "insufficient" in msg or "replenish" in msg:
-            return "Пополнение запрещено"
+            return "Replenishment prohibited"
         if "partially" in msg or "incomplete" in msg:
-            return "Серия завершена частично"
+            return "The series is partially completed"
     return None
 
 
@@ -94,19 +94,19 @@ class Combat(OrnamentRun, Navigation):
     def configure(self, a, batch):
         t = batch.target
         if t.difficulty != t.dungeon.max_tier:
-            raise Halt("Выбрана сложность ниже максимальной")
+            raise Halt("Selected difficulty below the maximum")
         for _ in range(6):
             if a.difficulty == t.difficulty:
                 break
             old = a.difficulty
             if not old or old > t.difficulty:
-                raise Halt("Не удалось подтвердить максимальную сложность")
+                raise Halt("It was not possible to confirm the maximum difficulty")
             self.tap(
                 a,
                 lambda v, old=old: (
                     difficulty_point(v, t) if v.difficulty == old else None
                 ),
-                "Выбираю сложность " + ROMAN[t.difficulty],
+                "Choosing difficulty " + ROMAN[t.difficulty],
             )
             try:
                 a = self.wait(
@@ -120,7 +120,7 @@ class Combat(OrnamentRun, Navigation):
             except Halt as exc:
                 self.check()
                 raise Halt(
-                    f"Проверьте доступность сложности {ROMAN[t.difficulty]} · {exc}"
+                    f"Check the availability of difficulty {ROMAN[t.difficulty]} · {exc}"
                 ) from exc
         initial = a.attempts
 
@@ -130,7 +130,9 @@ class Combat(OrnamentRun, Navigation):
             return view.prepared(t, n, off, reducing_to=batch.count)
 
         if not adjusting(a, initial, False):
-            raise Halt("Не подтверждены сложность, цена или исходное число попыток")
+            raise Halt(
+                "The difficulty, price or initial number of attempts are not confirmed"
+            )
         if a.refill is True:
             self.tap(
                 a,
@@ -139,24 +141,24 @@ class Combat(OrnamentRun, Navigation):
                     if adjusting(v, initial, False) and v.refill is True
                     else None
                 ),
-                "Выключаю быстрое пополнение",
+                "Turning off fast refill",
             )
             a = self.wait(PREP, when=lambda v: adjusting(v, initial), timeout=5)
         if not adjusting(a, initial):
-            raise Halt("Быстрое пополнение не подтверждено как выключенное")
+            raise Halt("Could not confirm Quick Refill is off")
         step = 1 if initial < batch.count else -1
         key = "plus" if step == 1 else "minus"
         for n in range(initial, batch.count, step):
             self.tap(
                 a,
                 lambda v, n=n: v.point(key, 0.92) if adjusting(v, n) else None,
-                f"Попытки · {n + step}/{batch.count}",
+                f"Attempts · {n + step}/{batch.count}",
             )
             a = self.wait(PREP, when=lambda v, n=n: adjusting(v, n + step), timeout=5)
         if not a.prepared(t, batch.count):
-            raise Halt("Не удалось подтвердить стоимость серии")
+            raise Halt("We could not confirm the cost of the series")
         if a.balance - batch.cost < self.plan.config.keep:
-            raise Halt("Затрагивается защищённый остаток")
+            raise Halt("Would spend protected power")
         return a
 
     def select_team(self, a, t):
@@ -164,7 +166,7 @@ class Combat(OrnamentRun, Navigation):
             if a.team == t.team:
                 break
             if not a.team:
-                raise Halt("Не распознан номер отряда")
+                raise Halt("Unrecognized squad number")
             prev = a.team
             step = 1 if t.team > prev else -1
             self.tap(
@@ -172,13 +174,13 @@ class Combat(OrnamentRun, Navigation):
                 lambda v, step=step, prev=prev: (
                     v.team_step(prev + step) if v.team == prev else None
                 ),
-                f"Выбираю отряд {t.team:02d}",
+                f"I’m picking a squad {t.team:02d}",
             )
             a = self.wait(
                 TEAM, when=lambda v, prev=prev, step=step: v.team == prev + step
             )
         if a.team != t.team or a.borrowed is not False:
-            raise Halt("Отряд или состояние поддержки не подтверждены")
+            raise Halt("Could not verify team or support")
         if t.support:
             self.tap(
                 a,
@@ -187,27 +189,27 @@ class Combat(OrnamentRun, Navigation):
                     if v.team == t.team and v.borrowed is False
                     else None
                 ),
-                "Ищу поддержку · " + t.support,
+                "Looking for support · " + t.support,
             )
             a = self.wait(BORROW)
             for i in range(5):
                 if support_point(a, t.support):
                     break
                 if i == 4:
-                    raise Halt("Не найден выбранный персонаж поддержки")
+                    raise Halt("No selected support character found")
                 self.wait(BORROW)
                 self.check()
                 self.s.drag((266, 552), (266, 274), 0.52, self.stop)
                 self.stop.wait(1)
                 a = self.wait(BORROW)
-            self.tap(a, lambda v: support_point(v, t.support), "Предпросмотр поддержки")
+            self.tap(a, lambda v: support_point(v, t.support), "Preview of support")
             a = self.wait(BORROW, when=lambda v: support_ready(v, t.support), timeout=5)
             self.tap(
                 a,
                 lambda v: (
                     v.point("support_ok", 0.91) if support_ready(v, t.support) else None
                 ),
-                "Подтверждаю поддержку · " + t.support,
+                "Confirmed support · " + t.support,
             )
             a = self.wait(TEAM, when=lambda v: v.team == t.team and v.borrowed is True)
         return a
@@ -217,27 +219,29 @@ class Combat(OrnamentRun, Navigation):
         baseline = a.balance
         reserve = self.initial_reserve
         if reserve is None or a.reserve_balance not in (None, reserve):
-            raise Halt("Не удалось сверить резервную энергию")
+            raise Halt("Could not compare Reserved Trailblaze Power")
 
         issue = ""
 
         def ready(v):
             nonlocal issue
             if v.reserve_balance != reserve:
-                issue = "Не подтверждена резервная энергия"
+                issue = "Unconfirmed backup power"
             elif v.balance not in (baseline, baseline + 1) or v.balance > 300:
-                issue = f"Изменился баланс · ожидалось {baseline}, распознано {v.balance if v.balance is not None else 'неясно'}"
+                issue = f"The balance has changed · expected {baseline}, recognized {v.balance if v.balance is not None else 'vaguely'}"
             elif not v.prepared(batch.target, batch.count):
-                issue = "Не подтверждены подземелье, сложность, попытки, цена или отключение пополнения"
+                issue = "Unconfirmed dungeon, difficulty, attempts, price or disabling replenishment"
             else:
                 point = v.point("challenge", 0.91)
-                issue = "" if point else "Не распознана кнопка выбора отряда"
+                issue = "" if point else "No squad selection button recognized"
                 return point
             return None
 
         for attempt in range(3):
             if attempt or not ready(a):
-                self.note("Повторно сверяю цену, энергию и кнопку выбора отряда")
+                self.note(
+                    "Re-check the price, energy and button of the squad selection"
+                )
                 try:
                     a = self.wait(PREP, when=ready, timeout=5)
                 except Halt as exc:
@@ -252,7 +256,7 @@ class Combat(OrnamentRun, Navigation):
                     lambda v, expected=balance: (
                         ready(v) if v.balance == expected else None
                     ),
-                    "Проверяю отряд",
+                    "Checking the squad",
                 )
             except TargetChanged:
                 if attempt == 2:
@@ -260,7 +264,7 @@ class Combat(OrnamentRun, Navigation):
                 continue
             if balance != baseline:
                 self.note(
-                    f"Перед выбором отряда энергия изменилась · {baseline} → {balance}"
+                    f"Before the selection of the squad, the energy changed · {baseline} → {balance}"
                 )
             return balance
 
@@ -272,7 +276,7 @@ class Combat(OrnamentRun, Navigation):
             or batch not in q.batches
             or not self.identified
         ):
-            raise Halt("Нет подтверждения на запуск боя")
+            raise Halt("No confirmation to launch battle")
         t = batch.target
         identity = self.guide_identity
         self.guide_identity = None
@@ -280,20 +284,24 @@ class Combat(OrnamentRun, Navigation):
             profile = self.profile()
         else:
             if identity != (self.account, self.paused_seconds):
-                raise Halt("После паузы или смены профиля нужен новый расчёт")
+                raise Halt(
+                    "After a pause or change of profile, a new calculation is needed"
+                )
             profile = self.account
         self.book.verify(q, profile)
         started_pause = self.paused_seconds
 
         def reserve_start():
             if started_pause != self.paused_seconds or game_day() != q.day:
-                raise Halt("После паузы или смены дня нужен новый расчёт")
+                raise Halt(
+                    "After a pause or change of day, a new calculation is needed"
+                )
             self.verify_clock()
             if self.after_batch and self.after_batch.is_set():
-                raise Halt("Новая серия отменена по команде")
+                raise Halt("New series cancelled on team")
             self.check()
             self.key = self.book.reserve(q, batch, balance, self.activity)
-            self.pending = f"{t.dungeon.label} · резерв {batch.cost} энергии"
+            self.pending = f"{t.dungeon.label} · reserve {batch.cost} power"
 
         self.ornament_before = None
         if t.dungeon.kind == "ornament":
@@ -303,7 +311,7 @@ class Combat(OrnamentRun, Navigation):
             self.tap(
                 a,
                 lambda v: v.oe_start(batch, balance, self.initial_reserve),
-                f"Планарки · {batch.count} × 40 энергии",
+                f"Ornaments · {batch.count} × 40 power",
                 before_input=reserve_start,
             )
             self.engage_ornament()
@@ -321,7 +329,7 @@ class Combat(OrnamentRun, Navigation):
                 and v.bright("start_fight")
                 else None
             ),
-            f"Старт · {batch.count} × {t.dungeon.price} энергии",
+            f"Start · {batch.count} × {t.dungeon.price} power",
             before_input=reserve_start,
         )
 
@@ -361,18 +369,16 @@ class Combat(OrnamentRun, Navigation):
                 if not count_ok(a):
                     prev_result = False
                     if self.clock() - result_since > 6:
-                        shown = (
-                            a.completed if a.completed is not None else "не прочитано"
-                        )
+                        shown = a.completed if a.completed is not None else "unread"
                         raise Halt(
-                            f"Число прохождений не подтверждено · ожидалось {expected}, на экране {shown}. Повтора не будет"
+                            f"Number of passes not confirmed · expected {expected}, on-screen {shown}. There’s no repeat"
                         )
                     continue
                 if prev_result:
                     elapsed = a.clear_time
                     self.details.append(
-                        f"Победа · прохождений {expected}"
-                        + (f" · время {elapsed}" if elapsed else "")
+                        f"Victory · passage {expected}"
+                        + (f" · time {elapsed}" if elapsed else "")
                     )
                     self.tap(
                         a,
@@ -381,15 +387,17 @@ class Combat(OrnamentRun, Navigation):
                             if v.page == VICTORY and count_ok(v)
                             else None
                         ),
-                        "Победа · выхожу без повтора",
+                        "Victory · Retrying exit",
                     )
-                    self.note("Победа · жду возврата из боя для проверки расхода")
+                    self.note(
+                        "Victory · Waiting to return from battle to check the cost"
+                    )
                     try:
                         return self.wait(PREP, INDEX, WORLD, OE, timeout=45)
                     except Halt as exc:
                         self.check()
                         raise Halt(
-                            f"Победа подтверждена, расход ещё не сверен · {exc}"
+                            f"Victory confirmed, expense not yet settled · {exc}"
                         ) from exc
                 prev_result = True
                 continue
@@ -401,21 +409,21 @@ class Combat(OrnamentRun, Navigation):
                     err = obstruction(a)
                     next_check = self.clock() + 1.3
                     if err and err == last_error:
-                        raise Halt(err + " · автоматический повтор отключён")
+                        raise Halt(err + " · automatic replay disabled")
                     last_error = err
                 if self.clock() - last_hud > 85:
-                    raise Halt("Не подтверждены бой или его итог. Повтора не будет")
+                    raise Halt("There’s no confirmation of the fight or the outcome")
                 continue
             last_hud = self.clock()
             last_error = None
             if not entered:
-                self.note("Начало боя подтверждено")
+                self.note("Beginning of battle confirmed")
                 entered = True
             current = a.auto
             repeats = repeats + 1 if current is state else 1
             state = current
             if current is True and repeats >= 2 and not enabled:
-                self.note("Автобой включён")
+                self.note("Auto-battle enabled")
                 enabled = True
             if current is False and repeats >= 3 and not switched and not enabled:
                 self.tap(
@@ -423,12 +431,12 @@ class Combat(OrnamentRun, Navigation):
                     lambda v: (
                         (1148, 40) if v.page == FIGHT and v.auto is False else None
                     ),
-                    "Включаю автобой",
+                    "Enabling auto-battle",
                 )
                 switched = True
                 repeats = 0
             elif current is False and repeats >= 16 and (enabled or switched):
-                raise Halt("Автобой выключен. Проверьте бой вручную")
+                raise Halt("Auto-battle off. Check the battle")
             elif current is None and repeats >= 45:
-                raise Halt("Состояние автобоя неизвестно")
-        raise Halt("Истекло время боя. Проверьте результат вручную")
+                raise Halt("Auto-battle status unknown")
+        raise Halt("Battle timeout. Check the result")
