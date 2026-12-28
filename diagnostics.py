@@ -36,7 +36,7 @@ SAFE = {
 }
 PRIVATE = re.compile(
     r"(?i)(?:[^\s@]+@[^\s@]+|(?:token|password|serial|uid|bearer|authorization|cookie)\b[^\n]*"
-    r"|(?:/Users/|/home/|/private/)[^\n]*|\d{7,}|[a-f0-9]{16,})"
+    r"|(?:/Users/|/home/|/private/|[a-zA-Z]:[\\/])[^\n]*|\d{7,}|[a-f0-9]{16,})"
 )
 
 
@@ -69,7 +69,10 @@ def export(app):
     data = {
         "version": "0.7.0",
         "created": now.isoformat(timespec="seconds"),
-        "macOS": platform.mac_ver()[0],
+        "platform": platform.system(),
+        "os_version": platform.mac_ver()[0]
+        if sys.platform == "darwin"
+        else platform.release(),
         "arch": platform.machine(),
         "device": app.device_info,
         "session": {

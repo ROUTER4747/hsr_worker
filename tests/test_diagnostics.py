@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -30,7 +31,8 @@ class SupportTests(unittest.TestCase):
             emit.assert_called_once()
             self.assertEqual(emit.call_args.args[0], "diagnosticSaved")
             path = Path(reveal.call_args.args[0])
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(path.parent, self.app.home / "Exports")
             return zipfile.ZipFile(path)
 
@@ -39,12 +41,13 @@ class SupportTests(unittest.TestCase):
             "UID: 123456789",
             "abc@example.com",
             "/Users/name/test",
+            r"C:\Users\Example\PrivateFile",
             "Step",
         ]
         self.app.latest = (time.monotonic(), self.img, WORLD, WORLD, 5, 12)
         with self.archive() as f:
             raw = f.read("diagnostics.json").decode()
-            for s in ["123456789", "abc@example.com", "/Users/"]:
+            for s in ["123456789", "abc@example.com", "/Users/", "PrivateFile"]:
                 self.assertNotIn(s, raw)
             data = json.loads(raw)
             self.assertTrue(data["session"]["paused"])

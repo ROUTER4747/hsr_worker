@@ -151,9 +151,7 @@ class WeeklyView(CurrencyView, FarmView):
                     self.rgb[511:553, x - 20 : x + 20].mean() > 52
                     for x in (559, 646, 733, 822)
                 ):
-                    return Move(
-                        "Select a squad of four characters manually and click Continue”"
-                    )
+                    return Move("Select four characters, then click Continue")
                 return Move("Starting world 9", 1050, 651)
             if h("path", "hunt") and src["PAGE_ROGUE_PATH"][0] > 0.79:
                 return Move("The Hunt", 871, 375)
@@ -321,7 +319,7 @@ class WeeklyRoutine(Routine):
             self.tap_limit = 220
         self.note(MODES[self.plan.mode])
         if self.match and self.plan.action != "open":
-            self.note("0.7.0 · match-up A0 · no repeat")
+            self.note("Single match · A0")
         try:
             if self.plan.action != "resume":
                 a = self.frame()
@@ -367,13 +365,15 @@ class WeeklyRoutine(Routine):
                     and self.s.age + 1000 * (time.monotonic() - started) < 600
                 ):
                     if attempt or self.count >= self.tap_limit:
-                        self.note(f"{step.stage} · miss · I’m looking for another way")
+                        self.note(
+                            f"{step.stage} · Move missed · trying a different path"
+                        )
                         self.match.moves.add(
                             (step.stage, step.kind, (step.x, step.y), step.end)
                         )
                         return False
                     self.check()
-                    self.note("The field hasn’t changed · repeat the transfer")
+                    self.note("Board unchanged · retrying the move")
                     self.s.drag((step.x, step.y), step.end, 0.85, self.stop)
                     self.count += 1
                     self.stop.wait(1.35)
@@ -401,7 +401,7 @@ class WeeklyRoutine(Routine):
                 stable = 0
             self.stop.wait(0.15)
         raise Halt(
-            f"{step.stage} · failed to confirm the exit {step.key[0]} In the field, check the lineup."
+            f"{step.stage} · Could not verify deployment of {step.key[0]}. Check the lineup."
         )
 
     def play(self):
@@ -441,7 +441,7 @@ class WeeklyRoutine(Routine):
                 if self.match:
                     fight_start = fight_start or last_fight
                     if last_fight - fight_start > 600:
-                        raise Halt("The fight lasts longer 10 Check auto-battle.")
+                        raise Halt("Battle exceeded 10 minutes. Check auto-battle.")
             if (
                 last
                 and last.kind == "loot"
@@ -452,7 +452,7 @@ class WeeklyRoutine(Routine):
                 status = "Orbs collected"
                 if a.drops:
                     status = (
-                        "part of the spheres remained"
+                        "Some orbs remain"
                         if a.field.has_bench_space
                         else "Bench full, some orbs remain"
                     )
@@ -486,27 +486,27 @@ class WeeklyRoutine(Routine):
                     and a.field.used < a.field.capacity
                 ):
                     raise Halt(
-                        f"{a.field.stage} · lineup {a.field.used}/{a.field.capacity} · Not a suitable hero for free space."
+                        f"{a.field.stage} · lineup {a.field.used}/{a.field.capacity} · No suitable character for the open slot."
                     )
                 if a and self.match and (a.overflowing or self.match.sale_check):
-                    raise Halt("Bench full · I couldn’t safely vacate the space.")
+                    raise Halt("Bench full · no safe sale available.")
                 if a and self.match and a.has("hide"):
                     stage = a.shop_board.stage if a.shop_board else "stage unrecognized"
                     raise Halt(
-                        f"Shop · {stage} · You’ve not confirmed the transition. Check the maps and press ’Continue.’”."
+                        f"Shop · {stage} · Could not verify the next screen. Check your cards and select Continue."
                     )
                 if last and last == step:
                     raise Halt(
                         f"The screen hasn’t changed · {last.description}. Automatic recovery disabled."
                     )
                 raise Halt(
-                    "You need a manual step. Check the game screen and press Continue in modes."
+                    "Complete this step on Game screen, then select Modes → Continue."
                 )
             retry = bool(step and step == last and not step.end)
             if retry and step.anchor and self.clock() - changed >= 2.5:
                 if retries >= 2:
                     raise Halt(
-                        f"The screen hasn’t changed · {step.label} · Two replays, check the game."
+                        f"The screen hasn’t changed · {step.label} · Two attempts made. Check the game."
                     )
             elif not step or retry:
                 self.stop.wait(0.26)
@@ -547,7 +547,7 @@ class WeeklyRoutine(Routine):
             if self.match and not retry:
                 if self.monitor.cycle(state, step):
                     self.match.visited.add(state.stage)
-                    self.note("Re-entry into the store · go on without shopping")
+                    self.note("Shop reopened · skipping purchases")
                     continue
                 if step.kind == "sellReserve" and step.balance is None:
                     raise Halt("The balance before the sale is not recognized")

@@ -65,10 +65,6 @@ def build():
     ]:
         args.extend(["--add-data", f"{root / f}:{Path(f).parent.as_posix()}"])
     run(*args, root / "desktop.py")
-    run(
-        spec / "dist/WorkerService" / ("WorkerService" + suffix),
-        input=b'{"op":"init"}\n',
-    )
     flutter = shutil.which("flutter")
     run(flutter, "pub", "get", cwd="ui")
     run(flutter, "build", target, "--release", cwd="ui")
@@ -91,10 +87,33 @@ def build():
         json.loads(line)["event"] == "data" for line in result.stdout.splitlines()
     ), result.stdout
     run(dest / "_internal" / adb.name, "version")
+    # Regression checks run without a live game or private fixtures.
+    run(
+        sys.executable,
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_accounts.py",
+    )
+    run(
+        sys.executable,
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_diagnostics.py",
+    )
     name = "HSR-Worker-" + target + "-x64"
     stage = work / "package" / name
     stage.parent.mkdir(exist_ok=True)
-    shutil.move(str(bundle), stage)
+    if stage.exists():
+        shutil.rmtree(stage)
+    shutil.copytree(bundle, stage, symlinks=True)
     fmt = "zip" if windows else "gztar"
     shutil.make_archive(str(work / name), fmt, stage.parent, stage.name)
 

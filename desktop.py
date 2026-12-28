@@ -313,7 +313,7 @@ class Desktop(SessionWorker):
                 snapshot(self.latest[1]).save(path)
             else:
                 path = path.with_suffix(".txt")
-                path.write_text("\n".join(self.history) + "\n")
+                path.write_text("\n".join(self.history) + "\n", encoding="utf-8")
             reveal(path)
         elif self.busy or self.live and self.stop.is_set():
             raise Halt("Wait for the action to be completed")

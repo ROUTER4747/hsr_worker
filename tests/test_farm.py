@@ -522,7 +522,7 @@ class Runner(unittest.TestCase):
         self.job.training = train
         self.assertTrue(self.job.run())
         self.job.start_batch.assert_called_once()
-        self.assertIn("Up to 500 left 300", self.job.summary())
+        self.assertIn("300 points short of 500", self.job.summary())
         self.assertEqual(self.job.actual, 30)
 
     def test_gui_launch_has_no_dialog_even_from_idle(self):

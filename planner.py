@@ -92,7 +92,7 @@ CATALOG = {
 
 def integer(value, lo, hi):
     if type(value) is not int or not lo <= value <= hi:
-        raise ValueError(f"You need a whole number {lo} up to {hi}")
+        raise ValueError(f"Enter a whole number from {lo} to {hi}")
     return value
 
 
@@ -178,11 +178,9 @@ class Settings:
             or len(self.targets) > 20
             or any(not isinstance(t, Target) for t in self.targets)
         ):
-            raise ValueError("Allowed 20 targets")
+            raise ValueError("Choose up to 20 targets")
         if len({t.id for t in self.targets}) != len(self.targets):
-            raise ValueError(
-                "That goal is already in the plan. Change the number in the line"
-            )
+            raise ValueError("This target is already in the queue. Edit its run count.")
 
         # No plan, including one saved by an older build, can launch a lower tier.
         object.__setattr__(
@@ -205,7 +203,7 @@ class Settings:
                 or self.day != 540
                 or t.count > 300 // t.dungeon.price
             ):
-                raise ValueError("Check the parameters of fast farming")
+                raise ValueError("Check the quick farming settings")
             if self.mode == "all" and (
                 t.count != 300 // t.dungeon.price or self.session != 300
             ):
@@ -235,7 +233,7 @@ class Settings:
             return cls(**data)
         except (ValueError, TypeError, KeyError, AttributeError) as e:
             raise ValueError(
-                "Plan’s damaged. Expenditure is blocked until the new plan is saved"
+                "Could not read the plan. Save a new plan to enable farming."
             ) from e
 
 
@@ -276,7 +274,7 @@ class Quote:
 
     def description(self):
         rows = [
-            f"{MODES[self.config.mode]} · {self.activity}/500 · energy {self.power}/300"
+            f"{MODES[self.config.mode]} · {self.activity}/500 · power {self.power}/300"
         ]
         for t in self.config.targets:
             if not t.enabled:
@@ -289,10 +287,12 @@ class Quote:
                 f"{t.label} · {runs} × {t.dungeon.price} = {sum(b.cost for b in groups)}"
             )
         rows.append(
-            f"Up to {self.total} power · will remain {self.power - self.total} starting balance"
+            f"Budget · {self.total} power · estimated remaining power {self.power - self.total}"
         )
         if self.config.mode == "daily":
-            rows.append("Primary 500/500 The number of points depends on the game.")
+            rows.append(
+                "Stop at 500/500. Actual points depend on completed Daily Training tasks."
+            )
         return "\n".join(rows)
 
 

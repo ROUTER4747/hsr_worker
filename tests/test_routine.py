@@ -1,5 +1,6 @@
 """Regression tests. Synthetic frames and simulated input only."""
 
+import os
 import threading
 import unittest
 from pathlib import Path
@@ -322,7 +323,8 @@ class TestRoutine(unittest.TestCase):
         with TemporaryDirectory() as dirname:
             file = save_report("Mail · no investment", Path(dirname))
             self.assertEqual(file.read_text(), "Mail · no investment\n")
-            self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":
+                self.assertEqual(file.stat().st_mode & 0o777, 0o600)
 
 
 class TestRoutes(unittest.TestCase):

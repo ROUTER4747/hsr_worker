@@ -117,9 +117,9 @@ class Match:
                 else []
             ),
             *([f"Lineup priority · {self.last_focus}"] if self.last_focus else []),
-            f"The final stage · {self.stage or '—'}",
-            f"Fighting for a session · victory {self.battles.count('victory')} · defeat {self.battles.count('loss')}",
-            f"Confirmed · cards {self.purchases} · experience {self.experience} · renewal {sum(self.refreshes.values())} paid and {sum(self.free_rolls.values())} free",
+            f"Final stage · {self.stage or '—'}",
+            f"Battles this session · victory {self.battles.count('victory')} · defeat {self.battles.count('loss')}",
+            f"Confirmed · cards {self.purchases} · experience {self.experience} · rerolls {sum(self.refreshes.values())} paid and {sum(self.free_rolls.values())} free",
             "",
         ]
 
@@ -989,7 +989,7 @@ class CurrencyView:
         exp = h("exp") or h("expTop") or h("price4") or h("priceAlt") or h("maxLevel")
         if h("cwname", "cwstart") and self.rgb[648, 853, 2] > 130:
             return (
-                Move(m.outcome or "Currency wars are open")
+                Move(m.outcome or "Currency Wars lobby open")
                 if opening or m.active or resume
                 else Move("Selection of format", 1004, 647)
             )
@@ -1125,7 +1125,7 @@ class CurrencyView:
                     stage=m.stage,
                 )
             return Move(
-                "I’m checking the incomplete squad",
+                "Checking incomplete lineup",
                 466,
                 470,
                 kind="reviewTeam",
@@ -1166,7 +1166,7 @@ class CurrencyView:
                 or h("rank", "match", "speed")
             )
         ):
-            return Move("No active match A0. For a new match, click ’Start.’”.")
+            return Move("No active A0 match. Select Start for a new match.")
         if h("standard", "over"):
             return Move("Accelerated format", 214, 336)
         if h("enter", "hurry"):
@@ -1245,7 +1245,7 @@ class CurrencyView:
                     )
             return
         if h("armor", "apply") and self.light(718, 655):
-            return Move("Affirmative hero", 637, 654)
+            return Move("Confirm character", 637, 654)
         if h("enemy", "foe"):
             return Move("Boss information", 640, 572, anchor="foe")
         if exp and h("prep", "store", "breaktime") and self.field:
@@ -1266,7 +1266,7 @@ class CurrencyView:
             return Move("Transition between plans", 637, 655, anchor="keep")
         if h("invest", "icons"):
             if h("accept") and self.light(866, 654):
-                return Move("I apply the terms", 775, 658)
+                return Move("Apply match modifiers", 775, 658)
             choices = []
             for x in (256, 640, 1024):
                 title = read_text(self.rgb, (x - 155, 239, x + 155, 271), 0.74).lower()

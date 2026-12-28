@@ -54,27 +54,27 @@ class FarmRoutine(Combat, Routine):
         text = super().summary().splitlines()
         cfg = self.plan.config
         text[0] = f"HSR Worker 0.7.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   " + (
-            "Verification of the plan" if not self.plan.collect else MODES[cfg.mode]
+            "Plan preview" if not self.plan.collect else MODES[cfg.mode]
         )
         text.extend(
             [
                 "",
-                f"Game day Europe · {self.day}",
+                f"Europe server day · {self.day}",
                 (
-                    "Regular energy at launch time · maximum difficulty"
+                    "Available Trailblaze Power · maximum difficulty"
                     if cfg.quick
                     else f"Session limit {cfg.session} · daily {cfg.day} · keep {cfg.keep}"
                 ),
             ]
         )
         if self.quoted:
-            text.extend(["", "Calculation before launch", self.quoted.description()])
+            text.extend(["", "Planned spending", self.quoted.description()])
         text.extend(
             [
                 "",
                 "Results",
                 *self.details,
-                f"Confirmed expenditure · {self.actual} regular power",
+                f"Power spent · {self.actual} regular power",
             ]
         )
         if self.key:
@@ -120,7 +120,7 @@ class FarmRoutine(Combat, Routine):
 
     def verify_clock(self):
         if not self.clock_sample:
-            raise Halt("Update timer not confirmed Europe")
+            raise Halt("Could not verify the daily reset timer for Europe")
         left, then = self.clock_sample
         remaining = left - (time.monotonic() - then) / 60
         if (
@@ -129,7 +129,7 @@ class FarmRoutine(Combat, Routine):
             or remaining < 36
         ):
             raise Halt(
-                "Resetting the day close or the game timer diverges from Europe. New fight is forbidden"
+                "Daily reset is near or the timer does not match Europe. No new battle will start."
             )
 
     def training(self):
@@ -139,7 +139,7 @@ class FarmRoutine(Combat, Routine):
             DAILY, when=lambda v: v.activity == a.activity and v.stages == a.stages
         )
         if self.activity is not None and a.activity < self.activity:
-            raise Halt("The training scale has decreased. Check the game day")
+            raise Halt("Daily Training points decreased. Check the server reset time.")
         self.activity = a.activity
         if not self.progress or self.progress[-1] != self.activity:
             self.progress.append(self.activity)
@@ -171,7 +171,7 @@ class FarmRoutine(Combat, Routine):
         if self.plan.collect and (
             b.reserve_balance is None or b.reserve_balance != self.initial_reserve
         ):
-            raise Halt("Reserve energy not confirmed or changed")
+            raise Halt("Reserved Trailblaze Power changed or could not be verified")
         return b.balance
 
     def inspect_targets(self):
@@ -187,11 +187,11 @@ class FarmRoutine(Combat, Routine):
                 self.back_from_prep(a)
                 continue
             result = (
-                f"{t.dungeon.label} · difficulty {ROMAN[a.difficulty]} · price {a.price} · replenishment "
-                + {True: "included", False: "disconnected", None: "unknown"}[a.refill]
+                f"{t.dungeon.label} · difficulty {ROMAN[a.difficulty]} · price {a.price} · Quick Refill "
+                + {True: "on", False: "off", None: "unknown"}[a.refill]
             )
             if a.difficulty != t.difficulty:
-                result += f" · before the fight will be chosen {ROMAN[t.difficulty]}"
+                result += f" · planned difficulty {ROMAN[t.difficulty]}"
             if (
                 a.attempts == 1
                 and a.price == t.dungeon.price
@@ -210,7 +210,7 @@ class FarmRoutine(Combat, Routine):
                         and v.balance >= v.price
                         else None
                     ),
-                    "Viewing the squad without launching",
+                    "Checking team without starting combat",
                 )
                 a = self.wait(TEAM, when=lambda v: bool(v.team))
                 result += f" · team {a.team:02d}"
@@ -238,9 +238,11 @@ class FarmRoutine(Combat, Routine):
         self.identified = True
         if self.plan.collect:
             if self.book.bound() not in (None, self.account):
-                raise Halt("Changed your account, check the link in the farming plan")
+                raise Halt(
+                    "This account differs from the linked farming profile. Check Settings."
+                )
             if self.book.pending():
-                raise Halt("Check the reserve in the farming plan before repeating")
+                raise Halt("Review the pending battle in Settings before farming again")
         self.details.append(
             "Spent before session · "
             + str(self.book.usage(self.account, self.day).spent)
@@ -264,7 +266,9 @@ class FarmRoutine(Combat, Routine):
                     "There’s an unfinished battle. New launch is blocked."
                 )
             if self.book.bound() not in (None, self.account):
-                self.details.append("The account does not match the binding")
+                self.details.append(
+                    "The current account differs from the linked profile"
+                )
             self.inspect_targets()
             self.home()
             self.set("Checked without a fight", "Farming plan")
@@ -273,9 +277,9 @@ class FarmRoutine(Combat, Routine):
             self.set(
                 "Already 500/500"
                 if cfg.mode == "daily" and self.activity == 500
-                else f"One pass is required {cfg.targets[0].dungeon.price} energy available {balance}"
+                else f"One run costs {cfg.targets[0].dungeon.price} power. Available power · {balance}"
                 if cfg.quick
-                else "No allowed series with current limits and balance"
+                else "No runs fit the current budget and balance"
             )
         else:
             self.verify_clock()
@@ -288,10 +292,10 @@ class FarmRoutine(Combat, Routine):
             self.approved = q
             for i, batch in enumerate(q.batches, 1):
                 if self.after_batch and self.after_batch.is_set():
-                    self.details.append("Stopped after a series on command")
+                    self.details.append("Stopped after the current batch as requested")
                     break
                 if cfg.mode == "daily" and self.activity == 500:
-                    self.details.append("500/500 The rest of the queue has been missed")
+                    self.details.append("500/500 · skipped the remaining targets")
                     break
                 self.verify_clock()
                 self.active = f"Batch {i}"
@@ -313,10 +317,10 @@ class FarmRoutine(Combat, Routine):
                 )
                 if recovered:
                     self.details.append(
-                        f"Balance with recovery · +{recovered} power during this batch"
+                        f"Power regenerated · +{recovered} power during this batch"
                     )
                 self.training()
-            self.set(f"Confirmed {self.actual} from {q.total} power", "Farming plan")
+            self.set(f"Spent {self.actual} of {q.total} planned power", "Farming plan")
         if "pass" in self.plan.tasks:
             self.active = TASKS["pass"]
             self.battle_pass()
@@ -327,7 +331,7 @@ class FarmRoutine(Combat, Routine):
             with exclusive(self.folder), Ledger(self.folder) as book:
                 self.book = book
                 self.run_farm()
-            self.note("Session complete · come back")
+            self.note("Session complete · returned to overworld")
             return True
         except Halt as e:
             self.problem = str(e)

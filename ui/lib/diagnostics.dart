@@ -36,7 +36,7 @@ extension SupportLog on DeskState {
         name = 'HSR-Worker-$id.json';
         final file = File.fromUri(folder.uri.resolve(name));
         final private = RegExp(
-          r'[^\s@]+@[^\s@]+|(?:token|password|serial|uid|bearer|authorization|cookie)\b[^\n]*|(?:/Users/|/home/|/private/)[^\n]*|\d{7,}|[a-f0-9]{16,}',
+          r'[^\s@]+@[^\s@]+|(?:token|password|serial|uid|bearer|authorization|cookie)\b[^\n]*|(?:/Users/|/home/|/private/|[a-zA-Z]:[\\/])[^\n]*|\d{7,}|[a-f0-9]{16,}',
           caseSensitive: false,
         );
         await file.writeAsString(
