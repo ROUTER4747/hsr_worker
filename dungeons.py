@@ -118,7 +118,7 @@ class FarmView(OrnamentView, View):
         return UNKNOWN
 
     @cached_property
-    def account(self):
+    def uid(self):
         if self.page != WORLD:
             return None
         values = [
@@ -127,8 +127,13 @@ class FarmView(OrnamentView, View):
         ]
         values = [v for v in values if re.fullmatch(r"UID:[0-9]{9,10}", v)]
         if len(values) >= 2 and len(set(values)) == 1:
+            return values[0]
+
+    @cached_property
+    def account(self):
+        if self.uid:
             return hashlib.sha256(
-                ("HSR Hybrid Europe " + values[0]).encode()
+                ("HSR Hybrid Europe " + self.uid).encode()
             ).hexdigest()
 
     @cached_property

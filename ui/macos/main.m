@@ -22,7 +22,7 @@
     w.contentMinSize = NSMakeSize(960,620);
     w.delegate = self;
     [w center];
-    w.title = @"HSR Worker   ·   0.7.0";
+    w.title = @"HSR Worker   ·   0.8.0";
     [w makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
 }

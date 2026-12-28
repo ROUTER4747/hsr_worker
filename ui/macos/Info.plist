@@ -5,8 +5,8 @@
 <key>CFBundleName</key><string>HSR Worker</string>
 <key>CFBundleExecutable</key><string>Worker</string>
 <key>CFBundleIdentifier</key><string>local.hsr.worker.flutter</string>
-<key>CFBundleShortVersionString</key><string>0.7.0</string>
-<key>CFBundleVersion</key><string>70000</string>
+<key>CFBundleShortVersionString</key><string>0.8.0</string>
+<key>CFBundleVersion</key><string>80000</string>
 <key>CFBundleIconFile</key><string>Worker</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

@@ -108,6 +108,16 @@ def build():
         "-p",
         "test_diagnostics.py",
     )
+    run(
+        sys.executable,
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_profiles.py",
+    )
     name = "HSR-Worker-" + target + "-x64"
     stage = work / "package" / name
     stage.parent.mkdir(exist_ok=True)

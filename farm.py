@@ -1,6 +1,7 @@
 """Farm orchestration. Preview and free modes cannot authorize combat."""
 
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
@@ -26,6 +27,7 @@ def server_minutes(now=None):
 class FarmRoutine(Combat, Routine):
     view_type = FarmView
     tap_limit = 530
+    expected_profile = None
 
     def __init__(self, *args, after_batch=None, folder=HOME, **kwargs):
         super().__init__(*args, **kwargs)
@@ -53,7 +55,7 @@ class FarmRoutine(Combat, Routine):
     def summary(self):
         text = super().summary().splitlines()
         cfg = self.plan.config
-        text[0] = f"HSR Worker 0.7.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   " + (
+        text[0] = f"HSR Worker 0.8.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   " + (
             "Plan preview" if not self.plan.collect else MODES[cfg.mode]
         )
         text.extend(
@@ -235,6 +237,8 @@ class FarmRoutine(Combat, Routine):
         if self.verified_europe:
             self.s.europe_verified = True
         self.account = self.profile()
+        if self.expected_profile and self.account != self.expected_profile:
+            raise Halt("Profile changed before farming")
         self.identified = True
         if self.plan.collect:
             if self.book.bound() not in (None, self.account):
@@ -328,7 +332,12 @@ class FarmRoutine(Combat, Routine):
 
     def run(self):
         try:
-            with exclusive(self.folder), Ledger(self.folder) as book:
+            # The group owns the lock across both accounts and the switch.
+            lock = nullcontext() if self.expected_profile else exclusive(self.folder)
+            with (
+                lock,
+                Ledger(self.folder, expected_profile=self.expected_profile) as book,
+            ):
                 self.book = book
                 self.run_farm()
             self.note("Session complete · returned to overworld")

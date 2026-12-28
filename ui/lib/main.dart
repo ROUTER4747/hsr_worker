@@ -15,6 +15,7 @@ part 'console.dart';
 part 'queue.dart';
 part 'weekly.dart';
 part 'updates.dart';
+part 'accounts.dart';
 
 typedef Json = Map<String, dynamic>;
 const types = {
@@ -131,7 +132,8 @@ class DeskState extends State<Desk> {
   Completer<String>? diagnosticReply;
   bool exporting = false;
   Timer? timer;
-  bool pair = false, checking = false;
+  final excluded = <String>{};
+  bool allAccounts = false, checking = false;
   final updateStatus = ValueNotifier<String>('Checking for updates…');
   final frame = ValueNotifier<Json?>(null);
   int page = 0, team = 1, count = 1;
@@ -152,6 +154,7 @@ class DeskState extends State<Desk> {
   Json? lastTeam;
   String? file;
   bool acceptTerms = false;
+  List<Json> profiles = [];
   bool live = false,
       busy = false,
       auto = false,
@@ -276,7 +279,7 @@ class DeskState extends State<Desk> {
 
   void send(String op, [Json? args]) {
     final authorize = acceptTerms && (op == 'run' || op == 'weekly');
-    if (authorize) acceptTerms = false;
+
     process?.stdin.writeln(
       jsonEncode({'op': op, ...?args, if (authorize) 'acceptTerms': true}),
     );
@@ -308,6 +311,8 @@ class DeskState extends State<Desk> {
           device = v['model'] ?? '';
           usbHint = v['error'] ?? 'Android ${v['android']}  ·  USB';
         case 'data':
+          if (v['profiles'] != null) profiles = List<Json>.from(v['profiles']);
+          if (v['acceptTerms'] != null) acceptTerms = v['acceptTerms'] == true;
           pending = v['pending'];
           spent = v['spent'];
           usage = Json.from(v['counts']);
@@ -430,14 +435,14 @@ class DeskState extends State<Desk> {
     bool hand = false,
   }) async {
     if (!available) return;
-    final both = pair && !hand && cfg == null;
-    if (both || ((cfg == null || !collect) && (!live || collect))) {
+    final multi = allAccounts && !hand && cfg == null;
+    if (multi || ((cfg == null || !collect) && (!live || collect))) {
       final ok = await confirm(
         collect ? 'Collect rewards?' : 'Open HSR?',
         [
           if (!live) 'The game will restart on a virtual display.',
-          if (both)
-            'Run on the current Europe profile, then sign in to the other saved account. The game stays on the second profile.',
+          if (multi)
+            'Check all ${profiles.length} saved Europe accounts, starting with the current one.',
           if (!hand && acceptTerms)
             'HSR Worker may accept the current Terms of Service and Privacy Policy for the selected accounts during this run.',
           if (!hand)
@@ -456,7 +461,7 @@ class DeskState extends State<Desk> {
       'tasks': tasks.where((s) => s != 'monthly').toList(),
       'monthly': tasks.contains('monthly'),
       'close': closeGame,
-      if (both) 'pair': true,
+      if (multi) 'allAccounts': true,
       if (cfg != null) 'config': cfg,
       if (only != null) 'only': only,
     });
@@ -538,6 +543,7 @@ class DeskState extends State<Desk> {
                               1 => rewardPage(),
                               2 => screenPage(),
                               4 => weeklyPage(),
+                              5 => accountsPage(),
                               _ => reportPage(),
                             },
                           );
@@ -558,8 +564,15 @@ class DeskState extends State<Desk> {
   }
 
   Widget header(bool narrow) {
-    const nav = ['Farm', 'Rewards', 'Game screen', 'Reports', 'Modes'];
-    const pics = ['farm', 'daily', 'screen', 'reports', 'guide'];
+    const nav = [
+      'Farm',
+      'Rewards',
+      'Game screen',
+      'Reports',
+      'Modes',
+      'Accounts',
+    ];
+    const pics = ['farm', 'daily', 'screen', 'reports', 'guide', 'team'];
     return Container(
       height: 68,
       decoration: const BoxDecoration(
@@ -603,7 +616,7 @@ class DeskState extends State<Desk> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final i in [0, 1, 4, 2, 3])
+                  for (final i in [0, 1, 5, 4, 2, 3])
                     InkWell(
                       onTap: () => go(i),
                       child: AnimatedContainer(

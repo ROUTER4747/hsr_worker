@@ -1,4 +1,4 @@
-"""Explicit, single-run consent for the two required HSR documents only."""
+"""Explicit opt-in for the two required HSR documents only."""
 
 from bridge import PACKAGE
 from screens import View

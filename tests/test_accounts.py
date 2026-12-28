@@ -6,26 +6,32 @@ from unittest.mock import Mock
 import numpy as np
 from test_routine import Device, fixture, job
 
-from accounts import PairPlan, PairRoutine, other_row
+from accounts import next_row, visible_rows
 from bridge import PACKAGE
 from consent import PROTOCOL, accept_notice, consent_target, sdk_status
 from desktop import make_plan
+from profiles import GroupPlan
 from routine import READY, Halt
 from screens import ACH, ACH_RESULTS, View
+from vision import TEMPLATES
 
 
 class TestAccountSelection(unittest.TestCase):
-    def test_other_row_requires_unique_match(self):
-        rng = np.random.default_rng(12)
-        rgb = rng.integers(0, 255, (720, 1280, 3), dtype=np.uint8)
-        patch = rgb[284:320, 467:812]
-        self.assertIsNone(other_row(rgb))
-        for y, other in ((400, 497), (497, 400)):
-            frame = rgb.copy()
-            frame[y - 18 : y + 18, 467:812] = patch
-            self.assertEqual(other_row(frame), other)
-            frame[other - 18 : other + 18, 467:812] = patch
-            self.assertIsNone(other_row(frame))
+    def test_variable_and_scrolled_rows(self):
+        rgb = np.zeros((720, 1280, 3), np.uint8)
+        rng = np.random.default_rng(15)
+        seen = []
+        for y in [400, 497, 594]:
+            icon = TEMPLATES["AC_ROW"][0]
+            rgb[y - 22 : y - 22 + icon.shape[0], 378:433] = icon[:, :, None]
+            label = rng.integers(0, 255, (36, 345, 3), dtype=np.uint8)
+            rgb[y - 18 : y + 18, 467:812] = label
+            self.assertEqual(next_row(rgb, seen)[0], y)
+            seen.append(label)
+        self.assertEqual(len(visible_rows(rgb)), 3)
+        self.assertIsNone(next_row(rgb, seen))
+        rgb[576:612, 467:812] = rng.integers(0, 255, (36, 345, 3), dtype=np.uint8)
+        self.assertEqual(next_row(rgb, seen)[0], 594)
 
     def test_pair_is_rewards_only(self):
         data = {
@@ -33,25 +39,11 @@ class TestAccountSelection(unittest.TestCase):
             "tasks": ["achievements"],
             "monthly": False,
             "close": False,
-            "pair": True,
+            "allAccounts": True,
         }
-        self.assertIsInstance(make_plan(data), PairPlan)
+        self.assertIsInstance(make_plan(data), GroupPlan)
         with self.assertRaises(Halt):
             make_plan(data, object())
-
-    def test_reports_and_duplicate_guard(self):
-        for second, ok in (("one", False), ("two", True)):
-            worker = PairRoutine(Mock(), PairPlan(), note=Mock())
-            worker.login = lambda worker=worker: worker.set("In game")
-            worker.switch = lambda worker=worker: setattr(
-                worker, "active", "Switch account"
-            )
-            worker.account_id = Mock(side_effect=["one", second])
-            worker.run_tasks = Mock()
-            self.assertEqual(worker.run(), ok)
-            self.assertEqual(worker.run_tasks.call_count, 2 if ok else 1)
-            self.assertEqual(worker.summary().count("Login  —  In game"), 2)
-            self.assertIn("Profile 2", worker.summary())
 
 
 def notice(checked=False):

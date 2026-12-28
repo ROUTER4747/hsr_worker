@@ -44,7 +44,7 @@ LINKS = {
     WORLD: (
         Link("MAIN_GOTO_MENU", MENU),
         Link("MAIN_GOTO_EVENT", EVENTS, alternatives=(CALENDAR,)),
-        Link("MAIN_GOTO_GUIDE", GUIDE, alternatives=(DAILY, INDEX)),
+        Link("MAIN_GOTO_GUIDE", GUIDE, 0.86, alternatives=(DAILY, INDEX)),
         Link("MAIN_GOTO_BATTLE_PASS", PASS, alternatives=(XP,)),
     ),
     ACH: (back(MENU, WORLD),),

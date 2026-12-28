@@ -66,22 +66,62 @@ void main() {
     return s;
   }
 
-  testWidgets('agreement permission is optional and expires after one run', (
-    t,
-  ) async {
+  testWidgets('agreement permission is optional and persistent', (t) async {
     final s = await boot(t, const Size(960, 620));
     expect(s.acceptTerms, isFalse);
     s.settings();
     await t.pumpAndSettle();
-    await t.tap(find.text('Accept HSR agreements on next run'));
+    await t.tap(find.text('Automatically accept HSR agreements'));
     await t.pumpAndSettle();
     expect(s.acceptTerms, isTrue);
     s.send('probe');
     expect(s.acceptTerms, isTrue);
     s.send('run');
-    expect(s.acceptTerms, isFalse);
+    expect(s.acceptTerms, isTrue);
   });
 
+  testWidgets('independent account editors in a compact window', (t) async {
+    final s = await boot(t, const Size(960, 620));
+    s.profiles = [
+      {
+        'key': 'a',
+        'suffix': '1111',
+        'linked': true,
+        'spent': 40,
+        'settings': {
+          'tasks': ['daily'],
+          'config': s.quick,
+        },
+      },
+      {
+        'key': 'b',
+        'suffix': '2222',
+        'linked': false,
+        'spent': 0,
+        'settings': {
+          'tasks': ['mail'],
+          'config': null,
+        },
+      },
+    ];
+    s.go(5);
+    await t.pumpAndSettle();
+    expect(find.text('Run all'), findsOneWidget);
+    expect(find.textContaining('…1111'), findsOneWidget);
+    await t.tap(find.text('Edit plan').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Set runs'));
+    await t.pumpAndSettle();
+    expect(find.byType(EditableText), findsOneWidget);
+    await t.tap(find.text('Queue'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Copy current queue'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(s.profiles.last['settings']['config'], isNull);
+    expect(s.profiles.first['settings']['config']['id'], 1217);
+  });
   for (final size in [
     const Size(960, 620),
     const Size(1080, 685),
@@ -96,7 +136,7 @@ void main() {
       await t.tap(find.text('Set runs'));
       await t.pumpAndSettle();
       expect(find.text('Up to 1 × 40 = 40'), findsOneWidget);
-      for (final i in [1, 4, 2, 3, 0]) {
+      for (final i in [1, 5, 4, 2, 3, 0]) {
         if (i == 3) {
           s.receive({
             'event': 'reports',

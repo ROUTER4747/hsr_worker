@@ -1,9 +1,11 @@
 name: Desktop builds
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/desktop.yml
+    inputs:
+      draft:
+        description: Optional existing release draft tag for this commit
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -37,3 +39,30 @@ jobs:
           path: build/HSR-Worker-*
           compression-level: 0
           if-no-files-found: error
+  attach:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft != '' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Verify archives and attach to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.draft }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$TAG" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA'
+          cd archives
+          unzip -tq HSR-Worker-windows-x64.zip
+          tar -tzf HSR-Worker-linux-x64.tar.gz > ../files
+          grep -Fx 'HSR-Worker-linux-x64/hsr_worker' ../files
+          grep -Fx 'HSR-Worker-linux-x64/WorkerService/WorkerService' ../files
+          sha256sum HSR-Worker-*
+          gh release upload "$TAG" HSR-Worker-windows-x64.zip HSR-Worker-linux-x64.tar.gz

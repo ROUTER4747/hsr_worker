@@ -1,22 +1,15 @@
-"""Two saved Europe profiles. Never enter credentials or change the farming ledger."""
-
-from dataclasses import dataclass
+"""Saved Europe profiles. Never enter credentials or change the farming ledger."""
 
 import cv2
 
 from bridge import PACKAGE
 from consent import sdk_status
-from dungeons import FarmView
-from routine import Halt, Plan, Routine
-from screens import MENU, START, WORLD, View
+from routine import Halt, Routine
+from screens import MENU, START, View
+from vision import TEMPLATES
 
 CONFIRM = PACKAGE + "/com.mihoyo.combo.ConfirmActivity"
 PICKER = PACKAGE + "/com.mihoyoos.sdk.platform.SdkActivity"
-
-
-@dataclass(frozen=True)
-class PairPlan(Plan):
-    pass
 
 
 def selected_label(rgb):
@@ -32,24 +25,92 @@ def matches(rgb, cy, patch):
     )
 
 
-def other_row(rgb):
-    # Match the selected masked label to exactly one of the two list entries.
-    # Only the image in RAM is compared. Do not OCR, log or persist account text.
-    patch = selected_label(rgb)
-    scores = [matches(rgb, y, patch) for y in (400, 497)]
-    if max(scores) < 0.89 or min(scores) > 0.84:
-        return None
-    return 497 if scores[0] > scores[1] else 400
+def visible_rows(rgb):
+    # Locate the saved-login icon, including rows revealed by scrolling.
+    icon = TEMPLATES["AC_ROW"][0]
+    area = cv2.cvtColor(rgb[350:700, 355:455], cv2.COLOR_RGB2GRAY)
+    heat = cv2.matchTemplate(area, icon, cv2.TM_CCOEFF_NORMED)
+    rows = []
+    for y, score in enumerate(heat.max(axis=1)):
+        if score >= 0.88 and (not rows or y + 350 + icon.shape[0] // 2 - rows[-1] > 65):
+            rows.append(y + 350 + icon.shape[0] // 2)
+    return rows
 
 
-class PairRoutine(Routine):
-    tap_limit = 145
+def next_row(rgb, seen):
+    for y in visible_rows(rgb):
+        if all(matches(rgb, y, label) < 0.84 for label in seen):
+            candidate = rgb[y - 18 : y + 18, 467:812].copy()
+            if candidate.std() >= 10:
+                return y, candidate
+    return None
 
-    def account_id(self):
-        a = self.wait(WORLD, when=lambda v: bool(FarmView(v.rgb).account), timeout=15)
-        value = FarmView(a.rgb).account
-        self.wait(WORLD, when=lambda v: value == FarmView(v.rgb).account, timeout=7)
-        return value
+
+class AccountRoutine(Routine):
+    def pick(self):
+        # Hidden labels live only in this run. Login order may change after each switch.
+        previous = None
+        pages = []
+        for _ in range(len(self.seen_labels) + 3):
+            self.hold()
+            a = self.s.read()
+            self.stop.wait(0.28)
+            b = self.s.read()
+            for frame in (a, b):
+                view = View(frame)
+                if not (
+                    view.hit("AC_LOGO", 0.90)
+                    and view.hit("AC_UP", 0.93)
+                    and visible_rows(frame)
+                ):
+                    raise Halt("Saved account list not recognized")
+            if not sdk_status(self.s, PICKER):
+                raise Halt("Login window changed")
+            label = selected_label(a)
+            if matches(b, 302, label) < 0.89:
+                raise Halt("Current login changed")
+            if previous is None:
+                self.seen_labels.append(label)
+            elif matches(b, 302, previous) < 0.89:
+                raise Halt("Current login changed while scrolling")
+            previous = label
+            target = next_row(a, self.seen_labels)
+            again = next_row(b, self.seen_labels)
+            self.check()
+            if self.pause.is_set() or not sdk_status(self.s, PICKER):
+                raise Halt("Account selection interrupted")
+            if (
+                target
+                and again
+                and abs(target[0] - again[0]) <= 2
+                and matches(b, again[0], target[1]) >= 0.89
+            ):
+                y, patch = again
+                self.s.adb.shell(
+                    f"input -d {int(self.s.display)} tap 580 {y}", timeout=4
+                )
+                self.stop.wait(1.15)
+                return patch
+            if target or again:
+                raise Halt("Account list changed during selection")
+            rows = visible_rows(b)
+            if any(
+                len(page) == len(rows)
+                and all(matches(b, y, p) >= 0.89 for y, p in zip(rows, page))
+                for page in pages
+            ):
+                break
+            pages.append([b[y - 18 : y + 18, 467:812].copy() for y in rows])
+            if len(rows) < 2:
+                break
+            self.s.adb.shell(
+                f"input -d {int(self.s.display)} swipe 580 {rows[-1]} 580 {rows[0]} 580",
+                timeout=4,
+            )
+            self.stop.wait(1)
+        raise Halt(
+            "No distinct saved login found. Check the account count and masked labels."
+        )
 
     def prompt(self, keys, activity=None, expected_label=None, timeout=20):
         deadline = self.clock() + timeout
@@ -69,13 +130,6 @@ class PairRoutine(Routine):
                 self.stop.wait(0.22)
                 continue
             x, y = v.point(keys[-1])
-            if keys[-1] == "AC_ROW":
-                y = other_row(rgb)
-                if not y or not v.hit("AC_UP", 0.93) or not v.hit("AC_LOGO", 0.9):
-                    raise Halt(
-                        "Could not distinguish two saved accounts. Select a profile manually."
-                    )
-                x = 580  # middle of the account row, away from the remove icon
             if expected_label is not None and matches(rgb, 302, expected_label) < 0.89:
                 raise Halt("Selected profile was not confirmed. Login cancelled.")
             if last != (x, y):
@@ -97,9 +151,7 @@ class PairRoutine(Routine):
             else:
                 self.s.input("tap", x, y)
             self.stop.wait(1.15)
-            if keys[-1] == "AC_ROW":
-                return rgb[y - 18 : y + 18, 467:812].copy()
-            return None
+            return
         raise Halt(
             "Saved account picker unavailable at "
             + keys[-1]
@@ -124,40 +176,9 @@ class PairRoutine(Routine):
         )
         self.prompt(["AC_SWITCH", "AC_OK"], CONFIRM)
         self.prompt(["AC_LOGO", "AC_LOGIN", "AC_DOWN"], PICKER)
-        label = self.prompt(["AC_UP", "AC_ROW"], PICKER)
+        label = self.pick()
         self.prompt(["AC_LOGO", "AC_DOWN", "AC_LOGIN"], PICKER, label)
         self.wait(START, timeout=100)
-
-    def run(self):
-        self.parts = []
-        seen = set()
-        for number in (1, 2):
-            self.note(f"Profile {number} of 2")
-            try:
-                if number == 2:
-                    self.switch()
-                    self.active = "Login"
-                self.login()
-                identity = self.account_id()
-                if identity in seen:
-                    raise Halt(
-                        "Same profile detected twice. No repeated reward actions."
-                    )
-                seen.add(identity)
-                self.run_tasks()
-                self.parts.append(f"Profile {number}\n" + super().summary())
-                if number == 1:
-                    self.results = dict.fromkeys(self.results, "Not checked")
-                    self.receipts = []
-                    self.active = "Login"
-            except Exception as e:
-                self.problem = str(e) if isinstance(e, Halt) else "Session interrupted"
-                self.parts.append(f"Profile {number}\n" + super().summary())
-                self.note("Stopped · " + self.problem)
-                if isinstance(e, Halt):
-                    return False
-                raise
-        return True
 
     def summary(self):
         return "\n\n".join(self.parts)

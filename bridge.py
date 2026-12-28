@@ -158,7 +158,24 @@ class Session:
         return self.client.request(cmd, **kw)[0]
 
     def read(self):
-        h, p = self.client.frame(encoding="rgb", timeout_ms=900)
+        try:
+            h, p = self.client.frame(encoding="rgb", timeout_ms=900)
+        except (ConnectionError, TimeoutError):
+            # Only retry reads. Never replay a touch or launch a new service.
+            if not self.handle or self.held or not self.display:
+                raise
+            self.client.close()
+            self.client = self.handle.connect(timeout=4)
+            status = self.ask("status")
+            dog = status.get("watchdog", {})
+            if (
+                dog.get("package") != PACKAGE
+                or dog.get("target_display_id") != self.display
+            ):
+                raise ConnectionError(
+                    "The original game display is no longer available"
+                ) from None
+            h, p = self.client.frame(encoding="rgb", timeout_ms=900)
         if (
             h["display_id"] != self.display
             or (h["width"], h["height"]) != SIZE

@@ -303,7 +303,7 @@ class WeeklyRoutine(Routine):
     def summary(self):
         return "\n".join(
             [
-                f"HSR Worker 0.7.0 · {self.started:%d.%m.%Y %H:%M}",
+                f"HSR Worker 0.8.0 · {self.started:%d.%m.%Y %H:%M}",
                 MODES[self.plan.mode],
                 *(self.match.report() if self.match else []),
                 *self.steps,

@@ -41,7 +41,7 @@ extension SupportLog on DeskState {
         );
         await file.writeAsString(
           const JsonEncoder.withIndent('  ').convert({
-            'version': '0.7.0',
+            'version': '0.8.0',
             'created': now.toIso8601String(),
             'source': 'Flutter fallback',
             'page': page,

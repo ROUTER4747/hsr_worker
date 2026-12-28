@@ -28,17 +28,20 @@ extension Console on DeskState {
                   builder: (context, update) => SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      'Accept HSR agreements on next run',
+                      'Automatically accept HSR agreements',
                       style: tx(15),
                     ),
                     subtitle: Text(
-                      'I agree to the current HSR Terms of Service and Privacy Policy for the selected accounts. Allow HSR Worker to accept both during the next automated run only.',
+                      'Accept the Terms of Service and Privacy Policy on all accounts, including future updates. Stays on until disabled.',
                       style: tx(13, color: sub),
                     ),
                     value: acceptTerms,
                     onChanged: busy || starting
                         ? null
-                        : (v) => update(() => acceptTerms = v),
+                        : (v) {
+                            update(() => acceptTerms = v);
+                            send("consent", {"enabled": v});
+                          },
                   ),
                 ),
                 gap(14),
@@ -228,21 +231,24 @@ extension Console on DeskState {
                           ),
                           gap(10),
                           Text(
-                            'Farming uses the same rewards on the linked profile only.',
+                            'Custom plans are under Accounts.',
                             style: tx(14, color: sub),
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             dense: true,
-                            title: Text('Both saved accounts', style: tx(15)),
+                            title: Text(
+                              'All accounts  ·  ${profiles.length}',
+                              style: tx(15),
+                            ),
                             subtitle: Text(
-                              'Europe · Rewards only · Current profile first',
+                              'Shared reward selection',
                               style: tx(12, color: sub),
                             ),
-                            value: pair,
-                            onChanged: busy || starting
+                            value: allAccounts,
+                            onChanged: busy || starting || profiles.isEmpty
                                 ? null
-                                : (v) => edit(() => pair = v),
+                                : (v) => edit(() => allAccounts = v),
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,

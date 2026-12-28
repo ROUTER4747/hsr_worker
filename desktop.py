@@ -13,7 +13,6 @@ from dataclasses import asdict, replace
 from datetime import datetime
 
 import diagnostics
-from accounts import PairPlan
 from bridge import usb
 from combat import NAMES
 from farm import FarmPlan
@@ -22,32 +21,16 @@ from planner import (
     HOME,
     QUICK_CONFIG,
     Settings,
-    Target,
     Usage,
     integer,
     schedule,
 )
+from profiles import GroupPlan, Profiles, config, profile_plan
 from reveal import reveal
 from routine import TASKS, Halt, Plan
 from session_worker import SessionWorker, message, snapshot
 from vision import GUIDE, WORLD
 from weekly import WeeklyPlan
-
-
-def config(data):
-    mode = data["mode"]
-    if mode in ("all", "runs"):
-        return Settings.single(
-            integer(data["id"], 1, 9999),
-            data["team"],
-            None if mode == "all" else integer(data["count"], 1, 30),
-        )
-    if mode not in ("queue", "daily"):
-        raise ValueError("Unknown mode")
-    targets = tuple(Target(**row) for row in data["targets"])
-    if any(t.support and t.support not in NAMES for t in targets):
-        raise ValueError("Unknown support character")
-    return Settings(targets, data["session"], data["day"], data["keep"], mode)
 
 
 def make_plan(data, cfg=None):
@@ -57,10 +40,10 @@ def make_plan(data, cfg=None):
     collect = action == "collect"
     tasks = tuple(k for k in TASKS if k in data["tasks"])
     opts = (data["monthly"] is True, data["close"] is True)
-    if data.get("pair") is True:
+    if data.get("allAccounts") is True:
         if cfg is not None:
             raise Halt("Use a single linked profile for farming")
-        return PairPlan(collect, tasks, *opts)
+        return GroupPlan(collect, tasks, *opts, shared=True)
     if cfg is None:
         return Plan(collect, tasks, *opts)
     if data.get("only") is not None:
@@ -79,7 +62,8 @@ def make_plan(data, cfg=None):
 
 def info(home, initial=False):
     data = {}
-    with Ledger(home) as book:
+    with Profiles(home) as book:
+        data.update(profiles=book.public(), acceptTerms=book.consent())
         profile = book.bound()
         used = book.usage(profile, game_day()) if profile else Usage()
         data.update(
@@ -258,7 +242,7 @@ class Desktop(SessionWorker):
         self.after_batch.clear()
         if plan:
             self.busy = self.auto = True
-            self.farming = isinstance(plan, FarmPlan) and plan.collect
+            self.farming = isinstance(plan, (FarmPlan, GroupPlan)) and plan.collect
             self.pending.put(("routine", (plan, True) if accept_terms else (plan,)))
         self.state()
         emit("started")
@@ -317,6 +301,37 @@ class Desktop(SessionWorker):
             reveal(path)
         elif self.busy or self.live and self.stop.is_set():
             raise Halt("Wait for the action to be completed")
+        elif op == "consent":
+            with Profiles(self.home) as store:
+                store.accept(d["enabled"])
+            self.sync()
+        elif op == "saveProfile":
+            value = {"tasks": d["tasks"], "config": d.get("config")}
+            profile_plan(value)
+            with exclusive(self.home), Profiles(self.home) as store:
+                store.save_profile(d["key"], value)
+            self.sync()
+            emit("saved")
+        elif op == "group":
+            action = d["action"]
+            if action not in ("detect", "check", "collect"):
+                raise ValueError("Invalid group action")
+            with Profiles(self.home) as store:
+                if action != "detect":
+                    store.jobs(action == "collect", d.get("keys"))
+                count = d.get("count", 1)
+                if type(count) is not int or count < 1:
+                    raise ValueError("Enter a positive account count")
+                self.run_plan(
+                    GroupPlan(
+                        collect=action == "collect",
+                        close=d.get("close") is True,
+                        discover=action == "detect",
+                        count=count,
+                        keys=tuple(d["keys"]) if "keys" in d else None,
+                    ),
+                    store.consent(),
+                )
         elif op in ("unbind", "ack"):
             with exclusive(self.home), Ledger(self.home) as book:
                 if op == "unbind":

@@ -5,10 +5,10 @@ import time
 
 from PIL import Image, ImageDraw
 
-from accounts import PairPlan, PairRoutine
 from bridge import Session, m7
 from checks import dual, tour
 from farm import FarmPlan, FarmRoutine
+from profiles import GroupPlan, GroupRoutine
 from routine import Routine, save_report
 from vision import classify, describe, measure
 from weekly import WeeklyPlan, WeeklyRoutine
@@ -49,7 +49,7 @@ class SessionWorker:
             # Keep masked account labels out of the desktop preview and exports.
             image = Image.fromarray(rgb)
             if scores.get("AC_LOGO", (0,))[0] >= 0.88:
-                ImageDraw.Draw(image).rectangle((380, 250, 904, 580), fill="#101621")
+                ImageDraw.Draw(image).rectangle((320, 250, 955, 720), fill="#101621")
             self.latest = (
                 time.monotonic(),
                 image,
@@ -101,17 +101,22 @@ class SessionWorker:
                             plan = args[0]
                             farming = isinstance(plan, FarmPlan)
                             routine_type = (
-                                FarmRoutine
+                                GroupRoutine
+                                if isinstance(plan, GroupPlan)
+                                else FarmRoutine
                                 if farming
                                 else WeeklyRoutine
                                 if isinstance(plan, WeeklyPlan)
-                                else PairRoutine
-                                if isinstance(plan, PairPlan)
                                 else Routine
                             )
                             options = (
                                 {"after_batch": self.after_batch} if farming else {}
                             )
+                            if isinstance(plan, GroupPlan):
+                                options = {
+                                    "after_batch": self.after_batch,
+                                    "folder": self.home,
+                                }
                             job = routine_type(
                                 s,
                                 plan,

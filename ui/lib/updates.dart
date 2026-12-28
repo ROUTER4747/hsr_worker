@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-const appVersion = '0.7.0';
+const appVersion = '0.8.0';
 const repository = 'ROUTER4747/hsr_worker';
 const releaseUrl = 'https://github.com/$repository/releases/latest';
 

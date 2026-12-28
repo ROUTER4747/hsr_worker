@@ -113,7 +113,7 @@ class Routine:
 
     def summary(self):
         title = "Collect rewards" if self.plan.collect else "Check only"
-        rows = [f"HSR Worker 0.7.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   {title}"]
+        rows = [f"HSR Worker 0.8.0   ·   {self.started:%d.%m.%Y %H:%M}   ·   {title}"]
         rows.extend(f"{k}  —  {v}" for k, v in self.results.items())
         if self.receipts:
             rows += [
@@ -497,7 +497,7 @@ class Routine:
         self.guide_tab(self.guide(), DAILY)
         a = self.wait(DAILY, when=lambda v: v.stages is not None)
         before = a.activity
-        if not self.plan.collect:
+        if not self.plan.collect or not getattr(self, "claim_training", True):
             text = (
                 READY
                 if a.card() or a.milestone()

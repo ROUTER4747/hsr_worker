@@ -18,7 +18,7 @@
 | :--- | :--- |
 | Check my balance without starting a battle | **Rewards → Clear all → Power → Check only** |
 | Claim Stellar Jade from completed achievements | **Rewards → Achievements → Collect rewards** |
-| Run my daily routine on two profiles | **Rewards → Both saved accounts** |
+| Run different plans across profiles | **Accounts → Run all** |
 | Spend available power on a relic set | **Farm → Relics → select a set → All power** |
 | Split power across multiple targets | **Farm → Queue & limits → Add target** |
 | Play a Currency Wars match | **Modes → Currency Wars → Start** |
@@ -62,15 +62,27 @@ Wait for **Reports** to show the balance. Check mode opens menus without startin
 </details>
 
 <a id="accounts"></a>
-## ✦ Two saved accounts
+## ✦ Accounts
 
-Save **exactly two** accounts in HSR on the phone. Both must be ready to sign in on Europe. Select **Rewards → Both saved accounts**, then choose **Check only** or **Collect rewards**.
+![Account cards with individual targets, teams and reward icons](docs/accounts.png)
 
-HSR Worker starts with the current profile, returns to the title screen and selects the other saved account. It checks that the in-game identity changed before running the second set of tasks. The report has a section for each profile. The second profile stays selected, so the starting order reverses on your next run.
+1. Save your Europe logins in HSR on one Android phone. Open **Accounts → Scan accounts**, enter the total number saved and select **Scan**. The scan checks each in-game UID without spending power. Repeat it after adding or removing logins. Existing plans follow their UID.
+2. Choose **Set up plan** on each card. Pick **Rewards only**, **All power**, **Set runs** or **Queue**, then select reward icons and save. For a queue, first prepare targets and limits under **Farm → Queue & limits**, then choose **Copy current queue**. Each copy is independent.
+3. Tick the profiles to include. **Check** previews the selection without battling. **Run all** or **Run selected** authorizes spending regular power as specified in each selected plan. Selection resets on app restart.
 
-- Pair mode only applies to **Rewards**. Farming stays linked to one profile. Modes use the current account.
-- The app compares masked account labels in memory. If it cannot distinguish them or the game asks for credentials, complete sign-in on the phone. Keep passwords and verification codes in the game.
-- **Settings → Accept HSR agreements on next run** is off by default. After reviewing the current HSR Terms of Service and Privacy Policy, enable it only if you agree for all selected accounts. It allows the app to press Accept on the recognized two-document notice for one automated run, including a check. The app recognizes the dialog layout and cannot verify the document revision.
+<details>
+<summary>View the plan editor</summary>
+
+![Farming controls and the reward picker](docs/editor.png)
+
+</details>
+
+The current login goes first. HSR Worker compares masked login labels in memory and checks the UID after each switch. It may sign into skipped accounts to identify them. Only selected plans run. Reports list completed and skipped accounts. The last visited login stays active.
+
+There is no fixed profile limit in the app. The game must retain the logins and display distinguishable saved entries. Scrolling through longer lists depends on the HSR login layout. An unknown or repeated UID, an ambiguous login or a pending battle can stop the run. Complete password and verification prompts in the game on the phone.
+
+- **Rewards → All accounts** applies the same reward selection across the scanned roster. **Farm** keeps its separate single-profile binding. Modes use the current account. A login pass pop-up before UID verification requires all scanned profiles to be selected and allow Express Supply Pass.
+- **Settings → Automatically accept HSR agreements** stays off until enabled. When enabled it persists across restarts and authorizes acceptance of the HSR Terms of Service and Privacy Policy for all accounts, including future updates. Disable it to review future changes manually. The app recognizes the two-document dialog and cannot verify document revisions.
 
 <a id="farming"></a>
 ## ✦ Plan your Trailblaze Power

@@ -105,7 +105,7 @@ class Toggle(tk.Canvas):
 class App(SessionWorker):
     def __init__(self, root):
         self.root = root
-        root.title("HSR Worker   •   0.7.0")
+        root.title("HSR Worker   •   0.8.0")
         root.configure(bg=BG)
         width = min(1210, root.winfo_screenwidth() - 60)
         root.geometry(f"{width}x{min(762, root.winfo_screenheight() - 96)}")
@@ -146,7 +146,7 @@ class App(SessionWorker):
         bar.pack(fill="x", padx=24, pady=(12, 9))
         label(bar, "HSR", 22, GREEN, True).pack(side="left")
         label(bar, " Worker", 22, TEXT, True).pack(side="left")
-        label(bar, "    /    Farm  0.7.0    /    EN  ·  Europe", 14, MUTED).pack(
+        label(bar, "    /    Farm  0.8.0    /    EN  ·  Europe", 14, MUTED).pack(
             side="left"
         )
         self.device = label(bar, "Verification USB…", 14, BLUE, True)

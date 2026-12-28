@@ -42,7 +42,8 @@ def exclusive(path=HOME):
 
 
 class Ledger:
-    def __init__(self, path=HOME):
+    def __init__(self, path=HOME, *, expected_profile=None):
+        self.expected_profile = expected_profile
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
         file = path / "farm.sqlite3"
         self.db = sqlite3.connect(file, timeout=1, isolation_level=None)
@@ -73,6 +74,8 @@ class Ledger:
             raise
 
     def bound(self):
+        if self.expected_profile:
+            return self.expected_profile
         row = self.db.execute("SELECT profile FROM binding").fetchone()
         return row[0] if row else None
 

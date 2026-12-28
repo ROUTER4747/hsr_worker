@@ -67,7 +67,7 @@ def export(app):
     now = datetime.now().astimezone()
     job = app.last_job
     data = {
-        "version": "0.7.0",
+        "version": "0.8.0",
         "created": now.isoformat(timespec="seconds"),
         "platform": platform.system(),
         "os_version": platform.mac_ver()[0]
