@@ -31,7 +31,16 @@ def usb():
     ready = [
         s[0]
         for s in lines
-        if len(s) > 1 and s[1] == "device" and any(v.startswith("usb:") for v in s)
+        if len(s) > 1
+        and s[1] == "device"
+        and (
+            any(v.startswith("usb:") for v in s)
+            or (
+                sys.platform == "win32"
+                and re.fullmatch(r"[a-zA-Z0-9_-]+", s[0])
+                and not s[0].startswith("emulator-")
+            )
+        )
     ]
     if not ready:
         raise RuntimeError(

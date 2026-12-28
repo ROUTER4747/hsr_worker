@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 import tempfile
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -16,7 +17,12 @@ from vendor.m7a.module.instance_limits import (
     STAGNANT_SHADOW,
 )
 
-_support = Path.home() / "Library/Application Support"
+if sys.platform == "win32":
+    _support = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+elif sys.platform == "darwin":
+    _support = Path.home() / "Library/Application Support"
+else:
+    _support = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
 # Reuse the same ledger and file lock on upgrades.
 HOME = (
     _support / "HSR Hybrid"

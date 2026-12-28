@@ -1,6 +1,11 @@
 """Local, durable reservation before the only permitted combat start tap."""
 
-import fcntl
+import sys
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 import os
 import sqlite3
 import time
@@ -26,8 +31,12 @@ def exclusive(path=HOME):
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (path / "farm.lock").open("a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as e:
+            if sys.platform == "win32":
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as e:
             raise Halt("Другой сеанс уже управляет фармом") from e
         yield
 

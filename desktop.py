@@ -5,7 +5,6 @@ import io
 import json
 import queue
 import sqlite3
-import subprocess
 import sys
 import threading
 import time
@@ -27,6 +26,7 @@ from planner import (
     integer,
     schedule,
 )
+from reveal import reveal
 from routine import TASKS, Halt, Plan
 from session_worker import SessionWorker, message, snapshot
 from vision import GUIDE, WORLD
@@ -283,7 +283,7 @@ class Desktop(SessionWorker):
             path = self.paths[d["file"]]
             emit("report", text=path.read_text(), file=path.name)
         elif op == "finder":
-            subprocess.Popen(["/usr/bin/open", "-R", str(self.paths[d["file"]])])
+            reveal(self.paths[d["file"]])
         elif op == "diagnostics":
             try:
                 path = diagnostics.export(self)
@@ -291,7 +291,7 @@ class Desktop(SessionWorker):
                 emit("diagnosticError")
             else:
                 emit("diagnosticSaved", file=path.name)
-                subprocess.Popen(["/usr/bin/open", "-R", str(path)])
+                reveal(path)
         elif op == "export":
             folder = self.home / "Exports"
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -309,7 +309,7 @@ class Desktop(SessionWorker):
             else:
                 path = path.with_suffix(".txt")
                 path.write_text("\n".join(self.history) + "\n")
-            subprocess.Popen(["/usr/bin/open", "-R", str(path)])
+            reveal(path)
         elif self.busy or self.live and self.stop.is_set():
             raise Halt("Дождитесь завершения действия")
         elif op in ("unbind", "ack"):

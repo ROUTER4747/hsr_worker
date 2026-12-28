@@ -276,9 +276,9 @@ class App(SessionWorker):
             path = self.report_path
 
             def finder():
-                import subprocess
+                from reveal import reveal
 
-                subprocess.Popen(["/usr/bin/open", "-R", str(path)])
+                reveal(path)
 
             Button(window, "Показать отчёт в Finder", finder)
         content = tk.Text(

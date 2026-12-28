@@ -208,7 +208,8 @@ class DeskState extends State<Desk> {
     try {
       final bin = File(Platform.resolvedExecutable).parent.parent.path;
       final p = await Process.start(
-        '$bin/Resources/WorkerService/WorkerService',
+        Platform.isMacOS ? '$bin/Resources/WorkerService/WorkerService' :
+          File(Platform.resolvedExecutable).parent.uri.resolve(Platform.isWindows ? 'WorkerService/WorkerService.exe' : 'WorkerService/WorkerService').toFilePath(),
         [],
         environment: {'PYTHONUTF8': '1'},
       );

@@ -25,11 +25,11 @@ class SupportTests(unittest.TestCase):
         self.img = Image.new("RGB", (1280, 720), "white")
 
     def archive(self):
-        with patch("desktop.emit") as emit, patch("desktop.subprocess.Popen") as reveal:
+        with patch("desktop.emit") as emit, patch("desktop.reveal") as reveal:
             self.app.command({"op": "diagnostics"})
             emit.assert_called_once()
             self.assertEqual(emit.call_args.args[0], "diagnosticSaved")
-            path = Path(reveal.call_args.args[0][-1])
+            path = Path(reveal.call_args.args[0])
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(path.parent, self.app.home / "Exports")
             return zipfile.ZipFile(path)
