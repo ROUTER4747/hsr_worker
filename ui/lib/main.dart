@@ -1,0 +1,693 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+// Use the Material implementation bundled with the pinned Flutter SDK.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+part 'design.dart';
+part 'diagnostics.dart';
+part 'farm.dart';
+part 'console.dart';
+part 'queue.dart';
+part 'weekly.dart';
+
+typedef Json = Map<String, dynamic>;
+const types = {
+  'cave': 'Реликвии',
+  'ornament': 'Планарки',
+  'gold': 'Опыт и кредиты',
+  'red': 'Следы',
+  'shade': 'Возвышение',
+};
+const full = {
+  'cave': 'Пещера коррозии',
+  'ornament': 'Планарные украшения',
+  'gold': 'Золотой Чашелист',
+  'red': 'Багровый Чашелист',
+  'shade': 'Застойная тень',
+};
+const fees = {'ornament': 40, 'cave': 40, 'gold': 10, 'red': 10, 'shade': 30};
+const tier = {
+  'ornament': 'V',
+  'cave': 'VI',
+  'gold': 'V',
+  'red': 'VI',
+  'shade': 'IV',
+};
+const flags = {
+  'assign': 'Поручения',
+  'daily': 'Ежедневная тренировка',
+  'mail': 'Почта',
+  'pass': 'Боевой пропуск',
+  'support': 'Поддержка',
+  'calendar': 'Календарь входа',
+  'energy': 'Энергия',
+  'monthly': 'Подписка при входе',
+};
+String iconFor(String k) =>
+    const {'pass': 'bp', 'energy': 'item11', 'monthly': 'item1'}[k] ?? k;
+String two(int n) => n.toString().padLeft(2, '0');
+
+class Dungeon {
+  final Json data;
+  Dungeon(this.data);
+  int get id => data['id'];
+  String get name => data['name'];
+  String get kind => data['kind'];
+  String get place => data['place'];
+  int get price => fees[kind]!;
+  List<Json> get loot => (data['loot'] as List).cast<Json>();
+  String get search => [
+    name,
+    place,
+    for (final l in loot) ...[l['ru'], l['en']],
+  ].join(' ').toLowerCase().replaceAll('ё', 'е');
+}
+
+Json itemLabels = {};
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final list =
+      jsonDecode(await rootBundle.loadString('assets/catalog.json')) as List;
+  itemLabels = jsonDecode(await rootBundle.loadString('assets/items.json'));
+  runApp(Worker(list.map((v) => Dungeon(v)).toList()));
+}
+
+class Worker extends StatelessWidget {
+  final List<Dungeon> catalog;
+  final bool offlineTest;
+  const Worker(this.catalog, {super.key, this.offlineTest = false});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'HSR Worker',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: gold,
+        secondary: gold,
+        surface: panel,
+        onPrimary: ink,
+      ),
+      fontFamily: 'Helvetica Neue',
+      scaffoldBackgroundColor: night,
+      textSelectionTheme: TextSelectionThemeData(
+        selectionColor: gold.withAlpha(75),
+        cursorColor: gold,
+      ),
+      tooltipTheme: const TooltipThemeData(
+        waitDuration: Duration(milliseconds: 450),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        width: 480,
+        backgroundColor: ivory,
+        contentTextStyle: TextStyle(color: ink, fontSize: 15),
+      ),
+    ),
+    home: Desk(catalog, offlineTest: offlineTest),
+  );
+}
+
+class Desk extends StatefulWidget {
+  final List<Dungeon> catalog;
+  final bool offlineTest;
+  const Desk(this.catalog, {super.key, required this.offlineTest});
+  @override
+  State<Desk> createState() => DeskState();
+}
+
+class DeskState extends State<Desk> {
+  Process? process;
+  Completer<String>? diagnosticReply;
+  bool exporting = false;
+  Timer? timer;
+  final frame = ValueNotifier<Json?>(null);
+  int page = 0, team = 1, count = 1;
+  bool runs = false,
+      advanced = false,
+      closeGame = false,
+      manual = false,
+      starting = false,
+      loaded = false;
+  String kind = 'cave',
+      query = '',
+      device = '',
+      usbHint = 'Проверяю подключение…',
+      report = '',
+      status = '',
+      matchLine = '',
+      stage = '';
+  Json? lastTeam;
+  String? file;
+  bool live = false,
+      busy = false,
+      auto = false,
+      paused = false,
+      farming = false,
+      after = false,
+      stopping = false;
+  final List<String> logs = [];
+  List<String> reports = [], supports = [];
+  List pending = [];
+  bool bound = false;
+  int spent = 0;
+  int weeklyIndex = 0;
+  bool openingMode = false;
+  bool openCurrencyOnConnect = false;
+  Json usage = {};
+  int? selected;
+  final picks = <String, int>{};
+  final tasks = flags.keys.toSet();
+  Json queue = {
+    'mode': 'queue',
+    'day': 240,
+    'session': 120,
+    'keep': 0,
+    'targets': <Json>[],
+  };
+  List<Json> get targets => (queue['targets'] as List).cast<Json>();
+  List<Dungeon> get catalog => widget.catalog;
+  Dungeon byId(int id) => catalog.firstWhere((d) => d.id == id);
+  Dungeon? get target => selected == null ? null : byId(selected!);
+  bool get available =>
+      loaded && !starting && !busy && !stopping && device.isNotEmpty;
+  bool get canPay => available && pending.isEmpty;
+  Json get quick => {
+    'mode': runs ? 'runs' : 'all',
+    'id': selected,
+    'team': team,
+    'count': count,
+  };
+  final search = TextEditingController();
+  void edit(VoidCallback fn) => setState(fn);
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.offlineTest) {
+      openCurrencyOnConnect =
+          Platform.environment['HSR_OPEN_MODE'] == 'currency';
+      connect();
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    process?.stdin.close();
+    frame.dispose();
+    search.dispose();
+    super.dispose();
+  }
+
+  Future<void> connect() async {
+    try {
+      final bin = File(Platform.resolvedExecutable).parent.parent.path;
+      final p = await Process.start(
+        '$bin/Resources/WorkerService/WorkerService',
+        [],
+        environment: {'PYTHONUTF8': '1'},
+      );
+      if (!mounted) {
+        p.stdin.close();
+        return;
+      }
+      process = p;
+      p.stderr.drain<void>();
+      p.stdout
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+            (line) {
+              if (!mounted || process != p) return;
+              try {
+                receive(jsonDecode(line));
+              } catch (e) {
+                if (line.startsWith('{')) notify('Ошибка чтения ответа службы');
+              }
+            },
+            onDone: () {
+              if (mounted && process == p) {
+                timer?.cancel();
+                setState(() {
+                  process = null;
+                  loaded = busy = live = starting = false;
+                  device = '';
+                  usbHint = 'Служба остановлена. Перезапустите приложение.';
+                });
+                notify(usbHint);
+              }
+            },
+          );
+      p.stdin.done.catchError((Object e) {});
+      send('init');
+      send('probe');
+      timer = Timer.periodic(const Duration(seconds: 4), (t) {
+        if (!live) send('probe');
+      });
+    } catch (e) {
+      if (mounted) setState(() => usbHint = 'Не удалось открыть службу USB');
+    }
+  }
+
+  void send(String op, [Json? args]) {
+    process?.stdin.writeln(jsonEncode({'op': op, ...?args}));
+  }
+
+  void notify(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void receive(Json v) {
+    final event = v['event'];
+    if (event == 'diagnosticSaved' || event == 'diagnosticError') {
+      final reply = diagnosticReply;
+      if (reply != null && !reply.isCompleted) reply.complete(v['file'] ?? '');
+      return;
+    }
+    if (event == 'frame') {
+      if (live) {
+        v['bytes'] = base64Decode(v.remove('image'));
+        frame.value = v;
+      }
+      return;
+    }
+    setState(() {
+      switch (event) {
+        case 'usb':
+          device = v['model'] ?? '';
+          usbHint = v['error'] ?? 'Android ${v['android']}  ·  USB';
+        case 'data':
+          pending = v['pending'];
+          spent = v['spent'];
+          usage = Json.from(v['counts']);
+          bound = v['bound'];
+          if (v.containsKey('queue')) {
+            queue = v['queue'];
+            supports = List<String>.from(v['supports']);
+            final q = v['quick'];
+            if (q != null) {
+              select(byId(q['id']));
+              team = q['team'];
+              runs = q['mode'] == 'runs';
+              count = q['count'];
+            }
+            loaded = true;
+          }
+        case 'reports':
+          reports = List<String>.from(v['items']);
+          if (reports.isNotEmpty && report.isEmpty)
+            send('read', {'file': reports.first});
+        case 'report':
+          file = v['file'];
+          report = v['text'];
+          if (v['finished'] == true) {
+            page = openingMode ? 2 : 3;
+            if (openingMode) status = report.trim().split('\n').last;
+            openingMode = false;
+            manual = false;
+          }
+        case 'state':
+          live = v['live'];
+          busy = v['busy'];
+          auto = v['auto'];
+          paused = v['paused'];
+          stopping = v['stopping'];
+          after = v['after'];
+          farming = v['farm'];
+          if (!live) {
+            manual = false;
+            frame.value = null;
+          }
+          if (!busy) {
+            stage = '';
+            matchLine = '';
+          }
+        case 'roster':
+          lastTeam = Json.from(v['team']);
+        case 'match':
+          matchLine = v['text'];
+        case 'started':
+          lastTeam = null;
+          starting = false;
+          manual = false;
+          page = 2;
+          status = 'Подключение к игре…';
+        case 'saved':
+          notify('План сохранён');
+        case 'note':
+        case 'stage':
+        case 'error':
+          status = v['text'];
+          if (event == 'stage') stage = status;
+          logs.insert(
+            0,
+            '${DateTime.now().toString().substring(11, 19)}   $status',
+          );
+          if (logs.length > 300) logs.removeLast();
+          if (event == 'error') {
+            openingMode = false;
+            starting = false;
+            notify(status);
+          }
+      }
+    });
+    // A one-shot launch shortcut only navigates to the Currency Wars lobby.
+    if (openCurrencyOnConnect && available && !live && event == 'usb') {
+      openCurrencyOnConnect = false;
+      openingMode = true;
+      starting = true;
+      send('weekly', {'mode': 'currency', 'action': 'open'});
+    }
+  }
+
+  void select(Dungeon d) {
+    selected = d.id;
+    kind = d.kind;
+    picks[kind] = d.id;
+    count = count.clamp(1, 300 ~/ d.price);
+  }
+
+  void go(int i) {
+    setState(() {
+      page = i;
+      manual = false;
+    });
+    if (i != 2) send('refresh');
+  }
+
+  Future<bool> confirm(String title, String text, String label) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: panel,
+          title: Text(title),
+          content: SizedBox(width: 405, child: Text(text, style: tx(15))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Отмена'),
+            ),
+            action(label, () => Navigator.pop(ctx, true), primary: true),
+          ],
+        ),
+      ) ??
+      false;
+  Future<void> launch({
+    bool collect = false,
+    Json? cfg,
+    int? only,
+    bool hand = false,
+  }) async {
+    if (!available) return;
+    if ((cfg == null || !collect) && (!live || collect)) {
+      final ok = await confirm(
+        collect ? 'Собрать награды?' : 'Открыть HSR?',
+        [
+          if (!live) 'Игра перезапустится на виртуальном экране Mac.',
+          if (!hand)
+            collect
+                ? 'Будут получены отмеченные бесплатные награды. Энергия не расходуется.'
+                : 'Программа проверит разделы без сбора наград и запуска боёв.',
+        ].join(' '),
+        'Продолжить',
+      );
+      if (!ok || !mounted || !available) return;
+    }
+    if (collect && cfg != null && !canPay) return;
+    setState(() => starting = true);
+    send(hand ? 'manual' : 'run', {
+      'action': collect ? 'collect' : 'check',
+      'tasks': tasks.where((s) => s != 'monthly').toList(),
+      'monthly': tasks.contains('monthly'),
+      'close': closeGame,
+      if (cfg != null) 'config': cfg,
+      if (only != null) 'only': only,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 1180;
+    final pad = narrow ? 18.0 : 30.0;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (live && ModalRoute.of(context)!.isCurrent) send('stop');
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              const Positioned.fill(
+                child: RepaintBoundary(child: CustomPaint(painter: Sky())),
+              ),
+              Column(
+                children: [
+                  header(narrow),
+                  if (live && page != 2) ...[
+                    Container(
+                      color: const Color(0xff29334b),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: pad,
+                        vertical: 5,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              stopping
+                                  ? 'Завершение…'
+                                  : paused
+                                  ? 'Сеанс на паузе'
+                                  : stage.isNotEmpty
+                                  ? stage
+                                  : 'Игра открыта на виртуальном экране',
+                              style: tx(14, color: gold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => go(2),
+                            child: const Text('К игре →'),
+                          ),
+                          if (auto)
+                            TextButton(
+                              onPressed: () => send('pause'),
+                              child: Text(paused ? 'Продолжить' : 'Пауза'),
+                            ),
+                          TextButton(
+                            onPressed: () => send('stop'),
+                            child: const Text('Завершить'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(pad, 18, pad, 18),
+                      child: LayoutBuilder(
+                        builder: (ctx, c) {
+                          final h = page == 0
+                              ? (advanced ? 548.0 : 536.0)
+                              : 530.0;
+                          final body = SizedBox(
+                            height: math.max(h, c.maxHeight),
+                            child: switch (page) {
+                              0 => advanced ? queuePage() : farmPage(),
+                              1 => rewardPage(),
+                              2 => screenPage(),
+                              4 => weeklyPage(),
+                              _ => reportPage(),
+                            },
+                          );
+                          return c.maxHeight < h
+                              ? SingleChildScrollView(child: body)
+                              : body;
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget header(bool narrow) {
+    const nav = ['Фарм', 'Награды', 'Экран игры', 'Отчёты', 'Режимы'];
+    const pics = ['farm', 'daily', 'screen', 'reports', 'guide'];
+    return Container(
+      height: 68,
+      decoration: const BoxDecoration(
+        color: Color(0x99101524),
+        border: Border(bottom: BorderSide(color: line)),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 16 : 28),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 37,
+            height: 39,
+            child: CustomPaint(painter: Emblem()),
+          ),
+          const SizedBox(width: 9),
+          SizedBox(
+            width: narrow ? 106 : 128,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  text: 'HSR ',
+                  style: tx(
+                    narrow ? 18 : 21,
+                    weight: FontWeight.w800,
+                    spacing: .3,
+                  ),
+                  children: const [
+                    TextSpan(
+                      text: 'Worker',
+                      style: TextStyle(color: gold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final i in [0, 1, 4, 2, 3])
+                    InkWell(
+                      onTap: () => go(i),
+                      child: AnimatedContainer(
+                        height: 65,
+                        duration: const Duration(milliseconds: 170),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: narrow ? 9 : 17,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: page == i
+                              ? const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0x29f8cf82),
+                                  ],
+                                )
+                              : null,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: page == i ? gold : Colors.transparent,
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            if (!narrow) ...[
+                              pic(pics[i], 24, tint: page == i ? gold : sub),
+                              const SizedBox(width: 7),
+                            ],
+                            Text(
+                              nav[i],
+                              style: tx(
+                                15,
+                                color: page == i ? gold : sub,
+                                weight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Tooltip(
+            message: 'Сохранить лог с диагностикой и доступными кадрами на Mac',
+            child: TextButton.icon(
+              onPressed: exporting ? null : saveLog,
+              icon: const Icon(Icons.bug_report_outlined, size: 19),
+              label: Text(
+                exporting ? 'Сохраняю…' : 'Сохранить лог',
+                style: tx(13, color: gold),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: gold,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Tooltip(
+            message: usbHint,
+            child: InkWell(
+              onTap: settings,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: line),
+                  borderRadius: BorderRadius.circular(20),
+                  color: night.withAlpha(125),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.usb_rounded,
+                      color: device.isEmpty ? sub : mint,
+                      size: 19,
+                    ),
+                    const SizedBox(width: 5),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 104),
+                      child: Text(
+                        device.isEmpty ? 'Нет USB' : device,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tx(
+                          13,
+                          color: device.isEmpty ? sub : mint,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          IconButton(
+            tooltip: 'Настройки и подключение',
+            onPressed: settings,
+            icon: pic('settings', 27, tint: ivory),
+          ),
+        ],
+      ),
+    );
+  }
+}

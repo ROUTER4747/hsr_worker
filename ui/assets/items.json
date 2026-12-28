@@ -1,0 +1,270 @@
+{
+  "Stellar Jade": {
+    "icon": "item1",
+    "ru": "Звёздный нефрит"
+  },
+  "Credit": {
+    "icon": "item2",
+    "ru": "Кредиты"
+  },
+  "Oneiric Shard": {
+    "icon": "item3",
+    "ru": "Сущность древних снов"
+  },
+  "Trailblaze Power": {
+    "icon": "item11",
+    "ru": "Энергия Освоения"
+  },
+  "Trailblaze EXP": {
+    "icon": "item22",
+    "ru": "Опыт Освоения"
+  },
+  "Star Rail Pass": {
+    "icon": "item101",
+    "ru": "Звёздный пропуск"
+  },
+  "Star Rail Special Pass": {
+    "icon": "item102",
+    "ru": "Особый звёздный пропуск"
+  },
+  "Adventure Log": {
+    "icon": "item212",
+    "ru": "Журнал приключений"
+  },
+  "Traveler's Guide": {
+    "icon": "item213",
+    "ru": "Путеводитель путешественника"
+  },
+  "Condensed Aether": {
+    "icon": "item222",
+    "ru": "Конденсированный эфир"
+  },
+  "Refined Aether": {
+    "icon": "item223",
+    "ru": "Очищенный эфир"
+  },
+  "Lost Lightdust": {
+    "icon": "item231",
+    "ru": "Потерянная пыль света"
+  },
+  "Lost Gold Fragment": {
+    "icon": "item232",
+    "ru": "Утраченные золотые частицы"
+  },
+  "Lost Crystal": {
+    "icon": "item233",
+    "ru": "Утраченный кристалл"
+  },
+  "Worldbreaker Blade": {
+    "icon": "item110113",
+    "ru": "Всеразрушающий клинок"
+  },
+  "Arrow of the Starchaser": {
+    "icon": "item110123",
+    "ru": "Стрела охотника за звёздами"
+  },
+  "Key of Wisdom": {
+    "icon": "item110133",
+    "ru": "Ключ к мудрости"
+  },
+  "Safeguard of Amber": {
+    "icon": "item110143",
+    "ru": "Страж янтаря"
+  },
+  "Obsidian of Obsession": {
+    "icon": "item110153",
+    "ru": "Обсидиан одержимости"
+  },
+  "Stellaris Symphony": {
+    "icon": "item110163",
+    "ru": "Симфония созвездий"
+  },
+  "Flower of Eternity": {
+    "icon": "item110173",
+    "ru": "Цветок вечности"
+  },
+  "Moon Rage Fang": {
+    "icon": "item110183",
+    "ru": "Клыки лунного озверения"
+  },
+  "Countertemporal Shot": {
+    "icon": "item110193",
+    "ru": "Выстрел против часовой"
+  },
+  "Exquisite Colored Draft": {
+    "icon": "item110203",
+    "ru": "Мастерский цветной набросок"
+  },
+  "Divine Amber": {
+    "icon": "item110213",
+    "ru": "Божественный янтарь"
+  },
+  "Heaven Incinerator": {
+    "icon": "item110223",
+    "ru": "Небесный крематор"
+  },
+  "Heavenly Melody": {
+    "icon": "item110233",
+    "ru": "Небесная мелодия"
+  },
+  "Myriad Fruit": {
+    "icon": "item110243",
+    "ru": "Плод многообразия"
+  },
+  "Flower of Ālaya": {
+    "icon": "item110253",
+    "ru": "Бутон сознания"
+  },
+  "The Fluffy Collector's Edition": {
+    "icon": "item110263",
+    "ru": "Коллекционное собрание «Пушистого скитальца»"
+  },
+  "Lance of Retribution": {
+    "icon": "item110273",
+    "ru": "Копьё возмездия"
+  },
+  "Omnicolor, Fool's Own": {
+    "icon": "item110283",
+    "ru": "Мириады оттенков: Судьба в руках Недотёпы"
+  },
+  "Cosmic Sandpit": {
+    "icon": "item110293",
+    "ru": "Космическая диорама"
+  },
+  "Heart of Phagousa": {
+    "icon": "item110313",
+    "ru": "Сердце Фагусы"
+  },
+  "Broken Teeth of Iron Wolf": {
+    "icon": "item110401",
+    "ru": "Сломанные зубы железного волка"
+  },
+  "Endotherm Chitin": {
+    "icon": "item110402",
+    "ru": "Эндотермический хитин"
+  },
+  "Horn of Snow": {
+    "icon": "item110403",
+    "ru": "Снежный рог"
+  },
+  "Lightning Crown of the Past Shadow": {
+    "icon": "item110404",
+    "ru": "Электрическая корона тени прошлого"
+  },
+  "Storm Eye": {
+    "icon": "item110405",
+    "ru": "Глаз бури"
+  },
+  "Void Cast Iron": {
+    "icon": "item110406",
+    "ru": "Чугун пустоты"
+  },
+  "Golden Crown of the Past Shadow": {
+    "icon": "item110407",
+    "ru": "Золотая корона тени прошлого"
+  },
+  "Netherworld Token": {
+    "icon": "item110411",
+    "ru": "Призрачный пропуск"
+  },
+  "Searing Steel Blade": {
+    "icon": "item110412",
+    "ru": "Раскалённое лезвие"
+  },
+  "Gelid Chitin": {
+    "icon": "item110413",
+    "ru": "Гелидный хитин"
+  },
+  "Shape Shifter's Lightning Staff": {
+    "icon": "item110414",
+    "ru": "Электрический посох оборотня"
+  },
+  "Ascendant Debris": {
+    "icon": "item110415",
+    "ru": "Прах вознёсшейся"
+  },
+  "Nail of the Ape": {
+    "icon": "item110416",
+    "ru": "Обезьяний шип"
+  },
+  "Suppressing Edict": {
+    "icon": "item110417",
+    "ru": "Усмиряющий талисман"
+  },
+  "IPC Work Permit": {
+    "icon": "item110421",
+    "ru": "Разрешение на работу КММ"
+  },
+  "Raging Heart": {
+    "icon": "item110422",
+    "ru": "Пылающее сердце"
+  },
+  "Dream Fridge": {
+    "icon": "item110423",
+    "ru": "Холодильник грёз"
+  },
+  "Nail of the Beast Coffin": {
+    "icon": "item110424",
+    "ru": "Гвоздь звериного гроба"
+  },
+  "A Glass of the Besotted Era": {
+    "icon": "item110425",
+    "ru": "Бокал пьяных времён"
+  },
+  "Dream Flamer": {
+    "icon": "item110426",
+    "ru": "Огнемёт грёз"
+  },
+  "Chordal Mirage": {
+    "icon": "item110427",
+    "ru": "Аккордный мираж"
+  },
+  "Invasive Clot": {
+    "icon": "item110431",
+    "ru": "Агрессивный сгусток"
+  },
+  "Radiant Prominence": {
+    "icon": "item110432",
+    "ru": "Ослепительный протуберанец"
+  },
+  "Sea Siren's Torn Fin": {
+    "icon": "item110433",
+    "ru": "Рваный плавник сирены"
+  },
+  "Thunder Strum": {
+    "icon": "item110434",
+    "ru": "Громовое бренчание"
+  },
+  "Charred Bud of Twilight": {
+    "icon": "item110435",
+    "ru": "Сумеречный бутон"
+  },
+  "Darkveil Moonlight": {
+    "icon": "item110436",
+    "ru": "Тусклый лунный блеск"
+  },
+  "Harbinger of Strife": {
+    "icon": "item110437",
+    "ru": "Предвестник раздора"
+  },
+  "Sneering Harlequin": {
+    "icon": "item110443",
+    "ru": "Ухмылка шута"
+  },
+  "Tatters of Thought": {
+    "icon": "item114011",
+    "ru": "Кусочки мыслей"
+  },
+  "Fear-Stomped Flesh": {
+    "icon": "item115001",
+    "ru": "Раздавленная страхом плоть"
+  },
+  "Ethereal Omen": {
+    "icon": "item115011",
+    "ru": "Зловещее предзнаменование"
+  },
+  "Whimsy Wax": {
+    "icon": "item116001",
+    "ru": "Мелок детства"
+  }
+}

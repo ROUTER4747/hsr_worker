@@ -1,0 +1,9 @@
+HSR Worker · local, unofficial desktop companion
+Game artwork, item names and icons © HoYoverse and their respective owners.
+Game UI icons, character splash illustrations, items and relics from Mar-7th/StarRailRes
+https://github.com/Mar-7th/StarRailRes/tree/03907e798b46f9eb109a1f882055cdf49ce3d374
+Source paths: icon/sign, icon/relic, icon/item, image/character_portrait,
+index_new/ru/items.json, index_new/en/items.json
+See StarRailRes-LICENSE.txt. No affiliation or endorsement.
+English instance and area data from LmeSzinc/StarRailCopilot.
+See README.md and bundled source notices for the automation backend.

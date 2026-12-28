@@ -1,0 +1,578 @@
+[
+  [
+    1028,
+    "gold",
+    "Bud of Memories",
+    "Graphia Academy"
+  ],
+  [
+    1029,
+    "gold",
+    "Bud of Aether",
+    "Dovebrook District"
+  ],
+  [
+    1030,
+    "gold",
+    "Bud of Treasures",
+    "Dovebrook District"
+  ],
+  [
+    1025,
+    "gold",
+    "Bud of Memories",
+    "\"Sanctum of Prophecy\" Janusopolis"
+  ],
+  [
+    1026,
+    "gold",
+    "Bud of Aether",
+    "\"Strife Ruins\" Castrum Kremnos"
+  ],
+  [
+    1027,
+    "gold",
+    "Bud of Treasures",
+    "\"Murmuring Woods\" Grove of Epiphany"
+  ],
+  [
+    1014,
+    "gold",
+    "Bud of Memories",
+    "Dream's Edge"
+  ],
+  [
+    1015,
+    "gold",
+    "Bud of Aether",
+    "A Child's Dream"
+  ],
+  [
+    1016,
+    "gold",
+    "Bud of Treasures",
+    "The Reverie (Dreamscape)"
+  ],
+  [
+    1011,
+    "gold",
+    "Bud of Memories",
+    "Cloudford"
+  ],
+  [
+    1012,
+    "gold",
+    "Bud of Aether",
+    "Divination Commission"
+  ],
+  [
+    1013,
+    "gold",
+    "Bud of Treasures",
+    "Artisanship Commission"
+  ],
+  [
+    1001,
+    "gold",
+    "Bud of Memories",
+    "Outlying Snow Plains"
+  ],
+  [
+    1002,
+    "gold",
+    "Bud of Aether",
+    "Backwater Pass"
+  ],
+  [
+    1003,
+    "gold",
+    "Bud of Treasures",
+    "Great Mine"
+  ],
+  [
+    1004,
+    "red",
+    "Bud of Destruction",
+    "Storage Zone"
+  ],
+  [
+    1018,
+    "red",
+    "Bud of Destruction",
+    "Scalegorge Waterscape"
+  ],
+  [
+    1035,
+    "red",
+    "Bud of Destruction",
+    "Inkford Hermitage"
+  ],
+  [
+    1005,
+    "red",
+    "Bud of Preservation",
+    "Supply Zone"
+  ],
+  [
+    1020,
+    "red",
+    "Bud of Preservation",
+    "Clock Studios Theme Park"
+  ],
+  [
+    1006,
+    "red",
+    "Bud of The Hunt",
+    "Outlying Snow Plains"
+  ],
+  [
+    1022,
+    "red",
+    "Bud of The Hunt",
+    "SoulGlad Scorchsand Audition Venue"
+  ],
+  [
+    1033,
+    "red",
+    "Bud of The Hunt",
+    "\"Memortis Shore\" Ruins of Time"
+  ],
+  [
+    1007,
+    "red",
+    "Bud of Abundance",
+    "Backwater Pass"
+  ],
+  [
+    1021,
+    "red",
+    "Bud of Abundance",
+    "Fyxestroll Garden"
+  ],
+  [
+    1008,
+    "red",
+    "Bud of Erudition",
+    "Rivet Town"
+  ],
+  [
+    1023,
+    "red",
+    "Bud of Erudition",
+    "Penacony Grand Theater"
+  ],
+  [
+    1034,
+    "red",
+    "Bud of Erudition",
+    "Seafeld TV Tower"
+  ],
+  [
+    1009,
+    "red",
+    "Bud of Harmony",
+    "Robot Settlement"
+  ],
+  [
+    1019,
+    "red",
+    "Bud of Harmony",
+    "The Reverie (Dreamscape)"
+  ],
+  [
+    1010,
+    "red",
+    "Bud of Nihility",
+    "Great Mine"
+  ],
+  [
+    1017,
+    "red",
+    "Bud of Nihility",
+    "Alchemy Commission"
+  ],
+  [
+    1032,
+    "red",
+    "Bud of Nihility",
+    "\"Radiant Scarwood\" Grove of Epiphany"
+  ],
+  [
+    1024,
+    "red",
+    "Bud of Remembrance",
+    "\"Strife Ruins\" Castrum Kremnos"
+  ],
+  [
+    1031,
+    "red",
+    "Bud of Elation",
+    "\"World's End\" Tavern"
+  ],
+  [
+    1101,
+    "shade",
+    "Shape of Quanta",
+    "Base Zone"
+  ],
+  [
+    1102,
+    "shade",
+    "Shape of Gust",
+    "Rivet Town"
+  ],
+  [
+    1103,
+    "shade",
+    "Shape of Fulmination",
+    "Corridor of Fading Echoes"
+  ],
+  [
+    1104,
+    "shade",
+    "Shape of Blaze",
+    "Silvermane Guard Restricted Zone"
+  ],
+  [
+    1105,
+    "shade",
+    "Shape of Spike",
+    "Great Mine"
+  ],
+  [
+    1106,
+    "shade",
+    "Shape of Rime",
+    "Corridor of Fading Echoes"
+  ],
+  [
+    1107,
+    "shade",
+    "Shape of Mirage",
+    "Backwater Pass"
+  ],
+  [
+    1108,
+    "shade",
+    "Shape of Icicle",
+    "Cloudford"
+  ],
+  [
+    1109,
+    "shade",
+    "Shape of Doom",
+    "Stargazer Navalia"
+  ],
+  [
+    1110,
+    "shade",
+    "Shape of Puppetry",
+    "Artisanship Commission"
+  ],
+  [
+    1111,
+    "shade",
+    "Shape of Abomination",
+    "Scalegorge Waterscape"
+  ],
+  [
+    1112,
+    "shade",
+    "Shape of Scorch",
+    "Great Mine"
+  ],
+  [
+    1113,
+    "shade",
+    "Shape of Celestial",
+    "Alchemy Commission"
+  ],
+  [
+    1114,
+    "shade",
+    "Shape of Perdition",
+    "Fyxestroll Garden"
+  ],
+  [
+    1115,
+    "shade",
+    "Shape of Nectar",
+    "The Reverie (Dreamscape)"
+  ],
+  [
+    1116,
+    "shade",
+    "Shape of Roast",
+    "Dream's Edge"
+  ],
+  [
+    1117,
+    "shade",
+    "Shape of Ire",
+    "Dewlight Pavilion"
+  ],
+  [
+    1118,
+    "shade",
+    "Shape of Duty",
+    "Clock Studios Theme Park"
+  ],
+  [
+    1119,
+    "shade",
+    "Shape of Timbre",
+    "Penacony Grand Theater"
+  ],
+  [
+    1120,
+    "shade",
+    "Shape of Mechwolf",
+    "The Shackling Prison"
+  ],
+  [
+    1121,
+    "shade",
+    "Shape of Gloam",
+    "Penacony Grand Theater"
+  ],
+  [
+    1122,
+    "shade",
+    "Shape of Sloggyre",
+    "\"Abyss of Fate\" Janusopolis"
+  ],
+  [
+    1123,
+    "shade",
+    "Shape of Gelidmoon",
+    "\"Murmuring Woods\" Grove of Epiphany"
+  ],
+  [
+    1124,
+    "shade",
+    "Shape of Deepsheaf",
+    "\"Dragonbone City\" Styxia"
+  ],
+  [
+    1125,
+    "shade",
+    "Shape of Cinders",
+    "\"Fortress of Dome\" Eye of Twilight"
+  ],
+  [
+    1126,
+    "shade",
+    "Shape of Sirens",
+    "\"Warbling Shores\" Styxia"
+  ],
+  [
+    1127,
+    "shade",
+    "Shape of Ashes",
+    "\"Sanctum of Prophecy\" Janusopolis"
+  ],
+  [
+    1128,
+    "shade",
+    "Shape of Soundburst",
+    "Dovebrook District"
+  ],
+  [
+    1129,
+    "shade",
+    "Shape of Devour",
+    "Inkford Hermitage"
+  ],
+  [
+    1217,
+    "cave",
+    "Path of the Secret Actor",
+    "Life Sciences Institute"
+  ],
+  [
+    1216,
+    "cave",
+    "Path of Insight",
+    "Lookout Cloud Station"
+  ],
+  [
+    1215,
+    "cave",
+    "Path of Possession",
+    "Graphia Academy"
+  ],
+  [
+    1214,
+    "cave",
+    "Path of Hidden Salvation",
+    "\"Universal Matrix\" Great Tomb of the Nameless Titan"
+  ],
+  [
+    1213,
+    "cave",
+    "Path of Thundersurge",
+    "\"Cloudedge Bastion Ruins\" Eye of Twilight"
+  ],
+  [
+    1212,
+    "cave",
+    "Path of Aria",
+    "\"Bloodbathed Battlefront\" Castrum Kremnos"
+  ],
+  [
+    1211,
+    "cave",
+    "Path of Uncertainty",
+    "The Shackling Prison"
+  ],
+  [
+    1210,
+    "cave",
+    "Path of Cavalier",
+    "Penacony Grand Theater"
+  ],
+  [
+    1209,
+    "cave",
+    "Path of Dreamdive",
+    "The Reverie (Dreamscape)"
+  ],
+  [
+    1208,
+    "cave",
+    "Path of Darkness",
+    "Fyxestroll Garden"
+  ],
+  [
+    1207,
+    "cave",
+    "Path of Elixir Seekers",
+    "Alchemy Commission"
+  ],
+  [
+    1206,
+    "cave",
+    "Path of Conflagration",
+    "Stargazer Navalia"
+  ],
+  [
+    1205,
+    "cave",
+    "Path of Holy Hymn",
+    "Cloudford"
+  ],
+  [
+    1204,
+    "cave",
+    "Path of Providence",
+    "Everwinter Hill"
+  ],
+  [
+    1203,
+    "cave",
+    "Path of Drifting",
+    "Corridor of Fading Echoes"
+  ],
+  [
+    1202,
+    "cave",
+    "Path of Jabbing Punch",
+    "Silvermane Guard Restricted Zone"
+  ],
+  [
+    1201,
+    "cave",
+    "Path of Gelid Wind",
+    "Storage Zone"
+  ],
+  [
+    370,
+    "ornament",
+    "Dramatis Personae",
+    "Divergent Universe"
+  ],
+  [
+    360,
+    "ornament",
+    "Bugs Incoming",
+    "Divergent Universe"
+  ],
+  [
+    350,
+    "ornament",
+    "Gilded Recollection",
+    "Divergent Universe"
+  ],
+  [
+    340,
+    "ornament",
+    "Within the West Wind",
+    "Divergent Universe"
+  ],
+  [
+    330,
+    "ornament",
+    "Moonlit Blood",
+    "Divergent Universe"
+  ],
+  [
+    320,
+    "ornament",
+    "Unceasing Strife",
+    "Divergent Universe"
+  ],
+  [
+    310,
+    "ornament",
+    "Famished Worker",
+    "Divergent Universe"
+  ],
+  [
+    300,
+    "ornament",
+    "Eternal Comedy",
+    "Divergent Universe"
+  ],
+  [
+    290,
+    "ornament",
+    "To Sweet Dreams",
+    "Divergent Universe"
+  ],
+  [
+    280,
+    "ornament",
+    "Pouring Blades",
+    "Divergent Universe"
+  ],
+  [
+    270,
+    "ornament",
+    "Fruit of Evil",
+    "Divergent Universe"
+  ],
+  [
+    260,
+    "ornament",
+    "Permafrost",
+    "Divergent Universe"
+  ],
+  [
+    250,
+    "ornament",
+    "Gentle Words",
+    "Divergent Universe"
+  ],
+  [
+    240,
+    "ornament",
+    "Smelted Heart",
+    "Divergent Universe"
+  ],
+  [
+    230,
+    "ornament",
+    "Untoppled Walls",
+    "Divergent Universe"
+  ]
+]
