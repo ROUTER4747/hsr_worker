@@ -1,115 +1,126 @@
-![HSR Worker — помощник для Honkai: Star Rail на Mac и Android](docs/cover.png)
+![HSR Worker • Your Honkai: Star Rail companion for Android](docs/cover.png)
 
 <div align="center">
 
-**[⬇ Скачать для Mac](https://github.com/ROUTER4747/hsr_worker/releases/latest/download/HSR-Worker-macOS-arm64.zip)**　 ✦ 　[Установка](#install)　 ✦ 　[Первый запуск](#start)　 ✦ 　[Если игра зависла](#help)
+**Download HSR Worker**
+
+[Windows x64](https://github.com/ROUTER4747/hsr_worker/releases/latest/download/HSR-Worker-windows-x64.zip)　 ✦ 　[Linux x64](https://github.com/ROUTER4747/hsr_worker/releases/latest/download/HSR-Worker-linux-x64.tar.gz)　 ✦ 　[macOS Apple Silicon](https://github.com/ROUTER4747/hsr_worker/releases/latest/download/HSR-Worker-macOS-arm64.zip)
+
+[Setup](#install)　·　[First run](#start)　·　[Two accounts](#accounts)　·　[Farming](#farming)　·　[Modes](#modes)　·　[Troubleshooting](#help)
 
 </div>
 
-**HSR Worker** собирает ежедневные награды, тратит энергию по вашему плану и показывает итоги сеанса на русском языке. Игра работает на Android. На Mac вы выбираете цели, наблюдаете за боем и при необходимости берёте управление на себя.
+**HSR Worker** collects rewards, spends Trailblaze Power on your chosen targets and writes a report after each session. Honkai: Star Rail runs on your Android phone. Your computer reads the game screen over USB, sends taps and lets you take over whenever you need to.
 
-![План фарма с подбором реликвий по комплекту и выбором отряда](docs/farm.png)
+![Farm a relic set by name, select a team and choose how much power to spend](docs/farm.png)
 
-| Задача | Где найти |
+| I want to… | Go to |
 | :--- | :--- |
-| Собрать поручения, почту, награды за поддержку и тренировку | **Награды** → отметьте нужные разделы → **Собрать награды** |
-| Потратить энергию на конкретный комплект | **Фарм** → **Реликвии** или **Планарки** → название комплекта → **Вся энергия** |
-| Распределить энергию между несколькими целями | **Фарм** → **Очередь и лимиты** → **Добавить цель** |
-| Сыграть матч Валютных войн | **Режимы** → **Валютные войны** → **Начать** |
-| Посмотреть результаты и расход энергии | **Отчёты** → выберите сеанс по времени |
+| Check my balance without starting a battle | **Rewards → Clear all → Power → Check only** |
+| Claim Stellar Jade from completed achievements | **Rewards → Achievements → Collect rewards** |
+| Run my daily routine on two profiles | **Rewards → Both saved accounts** |
+| Spend available power on a relic set | **Farm → Relics → select a set → All power** |
+| Split power across multiple targets | **Farm → Queue & limits → Add target** |
+| Play a Currency Wars match | **Modes → Currency Wars → Start** |
+| Review a session or share a report | **Reports → Show in folder** |
 
 <a id="install"></a>
-## ✦ Установка
+## ✦ Set up your computer and phone
 
-| Что понадобится | Требования |
+Download the archive for your computer from [Releases](https://github.com/ROUTER4747/hsr_worker/releases/latest). Each package includes the desktop app, recognition models, Android service and ADB. Keep the extracted files together. You can verify the archive against `SHA256SUMS.txt` in the same release.
+
+| Computer | Installation |
 | :--- | :--- |
-| Mac | Apple Silicon (серия M), macOS 14 или новее |
-| Телефон | Android 10 или новее, отладка по USB, кабель с передачей данных |
-| Игра | Международная Honkai: Star Rail, сервер **Europe**, язык текста **English**. Озвучка любая |
+| Windows x64 | Extract the ZIP to a local folder and open **hsr_worker.exe**. If the phone is missing, check the manufacturer's Android USB driver. |
+| Linux x64 | Extract with `tar -xzf HSR-Worker-linux-x64.tar.gz`, enter the extracted directory and run `./hsr_worker`. Built on Ubuntu 22.04. Requires GTK 3 and permission to access the USB device. |
+| macOS 14+ · Apple Silicon | Extract the ZIP and move **HSR Worker.app** to Applications. The app is locally signed and has no Apple notarization. If you trust the release, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. |
 
-1. Скачайте **[HSR-Worker-macOS-arm64.zip](https://github.com/ROUTER4747/hsr_worker/releases/latest/download/HSR-Worker-macOS-arm64.zip)**. Распакуйте архив и перенесите **HSR Worker.app** в «Программы». Все компоненты для запуска входят в сборку.
-2. Откройте HSR на телефоне. Скачайте обновления, войдите в нужный аккаунт и оставьте персонажа в безопасной зоне открытого мира. Пароли и коды вводите только в игре на телефоне.
-3. Включите [режим разработчика и отладку по USB](https://developer.android.com/studio/debug/dev-options). Обычно для этого нужно семь раз нажать «Номер сборки» в сведениях о телефоне, затем включить «Отладку по USB» в параметрах разработчика.
-4. Подключите один разблокированный телефон к Mac. Подтвердите отладку только для своего компьютера. Откройте **HSR Worker** и дождитесь названия телефона в верхней панели.
-
-<details>
-<summary>macOS не удаётся проверить разработчика</summary>
-
-Сборка подписана локально и не заверена Apple. Если вы доверяете источнику, после первой попытки запуска откройте «Системные настройки» → «Конфиденциальность и безопасность» и разрешите открытие именно HSR Worker. Оставьте системную защиту включённой.
-
-Для проверки архива откройте Терминал и выполните команду ниже. Сравните результат с файлом **SHA256SUMS.txt** на [странице выпуска](https://github.com/ROUTER4747/hsr_worker/releases/latest).
-
-```sh
-shasum -a 256 ~/Downloads/HSR-Worker-macOS-arm64.zip
-```
-
-</details>
+1. Use an **Android 10 or newer** phone with the international version of Honkai: Star Rail. Download game updates, set text to **English** and select **Europe**. Voice language is up to you.
+2. Sign in on the phone and reach a safe area in the overworld. Finish any tutorial, update or verification prompt first.
+3. Enable [Developer options and USB debugging](https://developer.android.com/studio/debug/dev-options). Connect one unlocked phone with a data cable. Authorize only a computer you trust.
+4. Open HSR Worker. Wait for the phone model to appear in the top bar. Keep the device unlocked and connected throughout the run.
 
 <a id="start"></a>
-## ✦ Первый запуск без расхода энергии
+## ✦ First run
 
-1. Откройте **Награды**. Снимите все отметки и выберите **Энергия**.
-2. Нажмите **Только проверить** и подтвердите перезапуск игры. Текущая сессия на телефоне закроется. HSR появится на вкладке **Экран игры** на Mac. На самом телефоне может остаться рабочий стол.
-3. Дождитесь отчёта с балансом. Проверка открывает меню без запуска боёв и нажатия кнопок получения. Сама игра может отметить вход за день.
-4. Вернитесь в **Награды**, отметьте нужные разделы и нажмите **Собрать награды**. Выбор разделов также учитывается при фарме.
+Open **Rewards**, choose **Clear all**, select **Power** and click **Check only**. Confirm the restart. The current game session closes and HSR opens on a virtual display visible under **Game screen**. Seeing your phone's home screen is normal.
 
-Держите телефон разблокированным и не отсоединяйте кабель. **Пауза** приостанавливает следующие действия помощника. Игра при этом продолжает работать. **Esc** завершает сеанс и закрывает виртуальный экран.
+Wait for **Reports** to show the balance. Check mode opens menus without starting battles or pressing reward buttons. The game itself may register a daily login. To collect rewards, return to **Rewards**, select the sections you want and choose **Collect rewards**.
+
+**Pause** suspends further automated input while the game keeps running. **Esc** ends the session and closes the virtual display. **Close game on success** does this automatically after the entire rewards run.
 
 <details>
-<summary>Какие награды можно получить</summary>
+<summary>Which rewards are supported?</summary>
 
-- **Поручения** — готовые награды с сохранением текущего состава.
-- **Поддержка и почта** — кредиты за помощь другим игрокам и доступные вложения.
-- **Ежедневная тренировка** — готовые очки и награды за заполненные этапы. Отдельные ежедневные миссии помощник не проходит.
-- **Боевой пропуск** — очки заданий и бесплатные награды уровней при заблокированной платной дорожке. Подарки с выбором предмета заберите вручную.
-- **Вход** — окно действующей подписки и поддерживаемый календарь *Aha Reckons You Need This*. Другие календари могут потребовать ручного сбора.
+- **Assignments** collects completed assignments and sends the same teams out again.
+- **Mail** and **Support** collect eligible attachments and support credits.
+- **Achievements** uses Claim All Rewards, confirms the results and checks that the claim button disappeared. It only claims achievements you already earned.
+- **Daily Training** collects available activity points and milestone rewards. Individual daily missions remain manual.
+- **Nameless Honor** collects mission EXP and eligible free levels with the paid track locked. Selectable rewards may need your input.
+- **Express Supply Pass** handles the pop-up for an active pass. **Login calendar** supports *Aha Reckons You Need This*. Other calendars may require manual collection.
 
 </details>
 
-## ✦ План фарма
+<a id="accounts"></a>
+## ✦ Two saved accounts
 
-В каталоге 96 целей. Найдите нужный комплект, материал или локацию, укажите номер готового отряда и нажмите **Проверить без трат**. Помощник сверит доступность цели и цену. Для боя нужна открытая максимальная сложность категории.
+Save **exactly two** accounts in HSR on the phone. Both must be ready to sign in on Europe. Select **Rewards → Both saved accounts**, then choose **Check only** or **Collect rewards**.
 
-| Вариант | Как расходуется энергия |
+HSR Worker starts with the current profile, returns to the title screen and selects the other saved account. It checks that the in-game identity changed before running the second set of tasks. The report has a section for each profile. The second profile stays selected, so the starting order reverses on your next run.
+
+- Pair mode only applies to **Rewards**. Farming stays linked to one profile. Modes use the current account.
+- The app compares masked account labels in memory. If it cannot distinguish them or the game asks for credentials, complete sign-in on the phone. Keep passwords and verification codes in the game.
+- **Settings → Accept HSR agreements on next run** is off by default. After reviewing the current HSR Terms of Service and Privacy Policy, enable it only if you agree for all selected accounts. It allows the app to press Accept on the recognized two-document notice for one automated run, including a check. The app recognizes the dialog layout and cannot verify the document revision.
+
+<a id="farming"></a>
+## ✦ Plan your Trailblaze Power
+
+Search 96 targets by set, material, location or dungeon. Pick a prepared team. The app checks the maximum difficulty and reads the current power balance from the game before spending. The first battle links your farming profile.
+
+| Plan | How it works |
 | :--- | :--- |
-| **Вся энергия** | Максимум полных прохождений. При 116 единицах и цене 40 получится два боя, останется 36. |
-| **По количеству** | До указанного числа прохождений при достаточном балансе. |
-| **Очередь → По плану** | Цели по порядку с лимитами на сеанс и день. Можно задать остаток, который нужно сохранить. |
-| **Очередь → До 500** | Сначала готовые очки тренировки, затем короткие серии с проверкой прогресса до 500 очков или исчерпания плана. |
+| **All power** | Runs as many full attempts as the current balance allows. At 116 power and 40 per run, two runs leave 36. |
+| **Set runs** | Stops at the chosen count or when the remaining balance is too low. |
+| **Queue & limits → In order** | Runs targets by priority within session and daily limits, preserving your chosen minimum balance. |
+| **Queue & limits → Up to 500** | Checks Daily Training between short batches. Stops at 500 points or when the plan runs out. |
 
 > [!IMPORTANT]
-> **Начать фарм** и **Запустить очередь** сразу разрешают расход обычной энергии. Баланс считывается в игре. Помощник отключает быстрое пополнение и не покупает энергию. Лимиты очереди и защищённый остаток действуют только в очереди. Чтобы закончить текущие бои, нажмите **Остановить после серии**.
+> **Start farming** and **Start queue** authorize spending regular Trailblaze Power immediately. Queue limits and the minimum balance apply only to the queue. HSR Worker checks Quick Refill and does not buy power. Select **Stop after batch** to finish the current fights before stopping.
 
-Для **планарок** выберите номер *Preset Lineup* из режима извлечения украшений. Нужны четыре героя, активное сохранение Расходящейся вселенной и нулевой запас погружателей. Заранее отключите быстрое пополнение. Если игра предлагает оплату предметом, сценарий остановится.
+For **Ornaments**, prepare an active Divergent Universe save and a four-character **Preset Lineup** in Planar Ornament Extraction. Select that preset number, switch off Quick Refill and use a balance of zero Immersifiers. The run stops if the game offers item payment.
 
-## ✦ Режимы
+<a id="modes"></a>
+## ✦ Weekly modes
 
-**Открыть** переносит в меню режима. **Начать** запускает один сценарий на текущем аккаунте Europe. **Продолжить** подхватывает игру в открытом сеансе после ручного действия.
+![Currency Wars and the weekly mode controls](docs/modes.png)
 
-![Выбор режима и управление матчем Валютных войн](docs/modes.png)
+**Open** goes to the lobby. **Start** runs one scenario. **Continue** resumes after a manual step in an open session.
 
-- **Валютные войны · Overclock Gambit A0** — один матч с магазином, расстановкой, усилениями, сбором сфер и боями. **Экран игры → Состав** показывает распознанных героев. При переполнении помощник может продать дешёвую карту из запаса внутри матча.
-- **Виртуальная вселенная · Мир 9, IV** — путь Охоты, благословения, резонанс и часть боевых зон. Для поворотов, порталов и событий может понадобиться ваше участие.
-- **Расходящаяся вселенная · Циклическая экстраполяция V** — вход с готовым отрядом и проверка автобоя. Маршрут, особые решения и сохранения остаются за игроком.
+- **Currency Wars · Overclock Gambit A0** resumes a match or starts one. It handles shopping, placement, upgrades, orbs and battles. If the bench overflows, it may sell one inexpensive reserve card per stage. **Game screen → Lineup** shows the recognized team.
+- **Simulated Universe · World 9, IV** assists with The Hunt, blessings, resonance and combat. Navigate between zones and handle unfamiliar events yourself.
+- **Divergent Universe · Cyclical Extrapolation V** opens the challenge with a prepared team and checks auto-battle. Exploration, special choices and save management stay manual.
 
-При незнакомом событии дождитесь остановки помощника. Откройте **Экран игры → Ввод мышью**, выполните нужное действие и выберите **Режимы → Продолжить**.
+If a scenario pauses on an unfamiliar screen, open **Game screen → Mouse input**, complete the step and select **Modes → Continue**.
 
 <a id="help"></a>
-## ✦ Если игра зависла
+## ✦ Reports, updates and troubleshooting
 
-**До перезапуска нажмите «Сохранить лог» вверху окна.** Finder выделит один файл. Проверьте его содержимое и передайте файл целиком тому, кто разбирает ошибку. По возможности уточните, какого действия вы ждали.
+**If the game gets stuck, click Save log before restarting.** The file manager opens the export location. Review the file before sharing it and describe what you expected to happen. Nothing is submitted automatically.
 
-В ZIP входят версия, сведения о подключении, план, последние действия, распознанные экраны и состояние сценария. Для знакомых игровых экранов могут добавляться снимки с масками в областях UID. Если служба не отвечает, интерфейс сохранит сокращённый JSON без снимков. Автоматической отправки нет. На изображениях могут остаться имена игроков и другие личные данные.
+A diagnostic ZIP includes the version, connection status, plan, recent actions and recognized screens. It can include screenshots with common UID areas masked. Player names and other personal details may still be visible. If the service is unresponsive, the app saves a smaller JSON file without images.
 
-| Симптом | Что проверить |
+| Symptom | What to do |
 | :--- | :--- |
-| «Нет USB» | Разблокируйте телефон, проверьте кабель, подтвердите запрос отладки. Оставьте подключённым один телефон. |
-| Остановка при входе | Нажмите Esc, откройте игру на телефоне и проверьте обновления, соглашения, аккаунт, English и Europe. |
-| Фарм заблокирован после обрыва | Сверьте результат боя и баланс в игре. Затем откройте настройки → **Проверить незавершённый бой**. При закрытии записи вся стоимость серии остаётся в расходах дня. |
-| Нужен обычный отчёт | **Отчёты → Показать в Finder**. Отчёт описывает один сеанс. Распознанный список предметов может быть неполным. |
+| No USB | Unlock the phone, check the cable, authorize debugging and disconnect additional devices. |
+| Login stops | Press Esc. Open HSR on the phone and check game updates, account access, agreements, English text and Europe. |
+| Farming blocked after a disconnect | Verify the battle result and balance in the game. Open **Settings → Review pending battle**. Closing the record counts the full batch cost toward today's spending. |
+| Missing item in the report | Check the in-game inventory. Text recognition can miss items. Each saved report covers one session. |
+| Update check unavailable | Open **Settings → Check for updates** or visit [Releases](https://github.com/ROUTER4747/hsr_worker/releases). Private releases require repository access and a signed-in [GitHub CLI](https://cli.github.com/) for in-app checks. |
+
+The app checks for stable releases on startup. Updates are downloaded and installed manually. Reports, plans and local spending history are kept in the HSR Worker folder under Windows Local AppData, Linux XDG data home or macOS Application Support.
 
 ---
 
-HSR Worker — неофициальный проект, не связанный с HoYoverse. Автоматизация может нарушать правила игры и повлечь ограничения аккаунта. Совместимость зависит от прошивки телефона и версии игры.
+HSR Worker is an unofficial project with no affiliation to HoYoverse. Game automation may put your account at risk. Compatibility varies with game updates and Android firmware.
 
-[Сборка из исходников](docs/build.md)　·　[Компоненты и лицензии](docs/credits.md)　·　[Выпуски](https://github.com/ROUTER4747/hsr_worker/releases)
+[Build from source](docs/build.md)　·　[Credits and licenses](docs/credits.md)　·　[All releases](https://github.com/ROUTER4747/hsr_worker/releases)
